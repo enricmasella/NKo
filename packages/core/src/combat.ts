@@ -306,10 +306,12 @@ function doHack(battle: BattleState, side: 0 | 1, hack: Hack, rng: ReturnType<ty
   }
   let text = `${me.name} ejecuta ${hack.name}`;
   if (e.damage) {
-    const raw = (e.damage + me.stats.hackPower * 1.0) * (e.ignoreDefense ? 1 : 100 / (100 + target.stats.hackResist * 5));
+    // Los hacks también pueden ser críticos (mitad de probabilidad, ×1.5): la sangre fría del ghost sirve en la red.
+    const hcrit = rng.chance((me.stats.crit + me.critBonus) / 2);
+    const raw = (e.damage + me.stats.hackPower * 1.0) * (hcrit ? 1.5 : 1) * (e.ignoreDefense ? 1 : 100 / (100 + target.stats.hackResist * 5));
     const dmg = damageTo(target, raw, true);
     target.hp -= dmg;
-    text += `: −${dmg}`;
+    text += `${hcrit ? " (¡crítico!)" : ""}: −${dmg}`;
   }
   if (e.status) {
     const resisted = !e.self && !e.ignoreDefense && e.status === "stun" && foe.abilities.includes("unstoppable") && foe.hp < foe.stats.hp / 2;

@@ -65,6 +65,13 @@ export function perksOf(build: BuildState, content: ContentBundle): Perk[] {
   return build.perks.map((id) => content.perks.find((p) => p.id === id)).filter((p): p is Perk => !!p);
 }
 
+/** Multiplica los bonus numéricos salvo capacidad y acciones. */
+export function scaleMods(m: StatMods, k: number): StatMods {
+  const out: StatMods = {};
+  for (const [key, v] of Object.entries(m) as [keyof StatMods, number][]) out[key] = key === "capacity" || key === "actions" ? v : v * k;
+  return out;
+}
+
 export function sumMods(list: StatMods[]): Required<StatMods> {
   const out: Required<StatMods> = { hp: 0, armor: 0, attack: 0, speed: 0, ram: 0, ramRegen: 0, crit: 0, dodge: 0, hackPower: 0, hackResist: 0, capacity: 0, actions: 0 };
   for (const m of list) for (const k of Object.keys(out) as (keyof StatMods)[]) out[k] += m[k] ?? 0;
@@ -137,19 +144,22 @@ export interface CombatStats {
 
 export function combatStats(build: BuildState, level: number, content: ContentBundle, speciesBonus: StatMods = {}): CombatStats {
   const a = build.attributes;
-  const m = sumMods([speciesBonus, ...equippedImplants(build, content).map((i) => i.mods), ...perksOf(build, content).map((p) => p.mods)]);
+  // Tech calibra los implantes: cada punto mejora un 1,5 % sus bonus (no la capacidad ni las acciones).
+  const calib = 1 + a.tech * 0.015;
+  const tuned = equippedImplants(build, content).map((i) => scaleMods(i.mods, calib));
+  const m = sumMods([speciesBonus, ...tuned, ...perksOf(build, content).map((p) => p.mods)]);
   const over = Math.max(0, usedCapacity(build, content) - capacity(build, level, content));
   return {
-    hp: 100 + Math.round(a.body * 2.5) + level * 3 + m.hp,
-    armor: Math.floor(a.body / 4) + m.armor,
-    attack: 8 + Math.floor(a.body / 4) + Math.floor(a.reflexes / 2) + Math.floor(a.cool / 2) + Math.floor(a.tech / 3) + m.attack + over,
-    speed: 10 + a.reflexes * 2 + m.speed,
-    ram: (deckSize(build, content) > 0 ? 6 : 0) + a.int + m.ram,
-    ramRegen: 2 + Math.floor(a.int / 5) + m.ramRegen,
-    crit: 0.05 + a.cool * 0.02 + m.crit,
+    hp: 100 + Math.round(a.body * 3) + level * 3 + Math.round(m.hp),
+    armor: Math.floor(a.body / 3) + Math.round(m.armor),
+    attack: 8 + Math.floor(a.body / 2) + Math.floor(a.reflexes / 2) + Math.floor(a.cool / 2) + Math.floor(a.tech / 3) + Math.round(m.attack) + over,
+    speed: 10 + a.reflexes * 2 + Math.round(m.speed),
+    ram: (deckSize(build, content) > 0 ? 6 : 0) + a.int + Math.round(m.ram),
+    ramRegen: 2 + Math.floor(a.int / 5) + Math.round(m.ramRegen),
+    crit: 0.05 + a.cool * 0.016 + m.crit,
     dodge: 0.03 + a.reflexes * 0.006 + m.dodge,
-    hackPower: Math.round(a.int * 1.4) + m.hackPower,
-    hackResist: Math.floor(a.cool / 4) + m.hackResist,
+    hackPower: Math.round(a.int * 1.4 + a.cool * 0.8) + Math.round(m.hackPower),
+    hackResist: Math.floor(a.cool / 4) + Math.floor(a.body / 6) + Math.round(m.hackResist),
     actions: 2 + m.actions,
   };
 }
