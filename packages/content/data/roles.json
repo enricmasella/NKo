@@ -1,0 +1,7 @@
+[
+  { "id": "netrunner", "name": "Netrunner", "attribute": "int", "fantasy": "Hacker de la Red. Gana sin tocar al rival." },
+  { "id": "solo", "name": "Solo", "attribute": "body", "fantasy": "Mercenario de combate y tanque." },
+  { "id": "samurai", "name": "Street Samurai", "attribute": "reflexes", "fantasy": "Velocidad, cuchillas y turnos extra." },
+  { "id": "techie", "name": "Techie", "attribute": "tech", "fantasy": "Ingeniero: cyberware, drones y gadgets." },
+  { "id": "ghost", "name": "Ghost", "attribute": "cool", "fantasy": "Infiltrador: sigilo y críticos." }
+]

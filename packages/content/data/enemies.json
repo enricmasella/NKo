@@ -1,0 +1,10 @@
+[
+  { "id": "rata-chatarra", "name": "Rata Chatarrera", "species": "hamster", "level": 1, "attributes": { "body": 4, "reflexes": 4 }, "implants": ["brazos-hidraulicos"], "hacks": [], "perks": [] },
+  { "id": "dron-vigilante", "name": "Dron Vigilante", "species": "monkey", "level": 2, "attributes": { "int": 6, "reflexes": 4 }, "implants": ["deck-mk1", "cola-antena"], "hacks": ["ping", "exploit"], "perks": [] },
+  { "id": "matona-mercado", "name": "Osa del Mercado", "species": "bear", "level": 3, "attributes": { "body": 8, "reflexes": 4 }, "implants": ["overdrive-1", "blindaje-subdermico", "biomonitor"], "hacks": [], "perks": ["so-aguante"] },
+  { "id": "jefe-chatarra", "name": "Gran Chatarrero", "species": "bear", "level": 5, "attributes": { "body": 10, "reflexes": 5, "tech": 6 }, "implants": ["overdrive-2", "placas-dermicas", "huesos-titanio", "brazos-hidraulicos"], "hacks": [], "perks": ["so-aguante", "so-contragolpe", "so-blindaje"] },
+  { "id": "script-kiddie", "name": "Script Kiddie", "species": "axolotl", "level": 4, "attributes": { "int": 9, "cool": 5 }, "implants": ["deck-mk1", "ram-plus", "cortafuegos-neural"], "hacks": ["exploit", "ddos", "firewall"], "perks": ["nr-cola"] },
+  { "id": "guardia-corpo", "name": "Guardia Corporativo", "species": "otter", "level": 6, "attributes": { "body": 8, "reflexes": 8, "cool": 6 }, "implants": ["speedware-1", "smartlink", "piel-malla", "cuchillas-antebrazo"], "hacks": [], "perks": ["sa-doble-paso", "sa-esquiva"] },
+  { "id": "jefa-torre", "name": "Directora Byte", "species": "monkey", "level": 8, "attributes": { "int": 13, "cool": 8, "body": 6 }, "implants": ["deck-mk2", "coprocesador", "acelerador-sinaptico", "cortafuegos-neural", "cola-cable"], "hacks": ["port-scan", "worm", "blue-screen", "ice", "buffer-overflow"], "perks": ["nr-cola", "nr-recolector", "nr-overclock"] },
+  { "id": "sparring", "name": "Sparring", "species": "hamster", "level": 1, "attributes": {}, "implants": [], "hacks": [], "perks": [] }
+]

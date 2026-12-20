@@ -1,0 +1,14 @@
+{
+  "greeting": ["¡Hola! Te estaba esperando.", "¡Has vuelto! ¿Jugamos?", "Hey, {name} reportándose."],
+  "hungry": ["Mi estómago hace bip-bip…", "¿Hay croquetas de neón?", "Tengo la batería de la barriga en rojo.", "Huele a ramen… ¿o lo he soñado?"],
+  "sleepy": ["Zzz… cinco minutos más…", "Mis párpados pesan como un cyberdeck.", "Modo ahorro de energía activado."],
+  "dirty": ["Creo que tengo polvo en los puertos.", "¿Me das un baño de espuma iónica?", "Huelo a cable quemado."],
+  "happy": ["¡Hoy es un buen día!", "Te quiero un 100 %. Sin redondear.", "Me siento más brillante que un neón.", "¡Mira, sé hacer una voltereta!"],
+  "bored": ["¿Vamos a hackear algo?", "Estoy contando los píxeles de tu fondo de pantalla.", "¿Una batalla rápida?", "Me aburro en binario: 0 0 0 0…"],
+  "night": ["Ya es tarde… ¿no deberías dormir?", "La ciudad brilla bonita de noche.", "Shhh, que los servidores duermen."],
+  "lowTernura": ["Sistemas… operativos.", "Afecto: 0x00. Recalibrando…", "¿Sigo siendo yo? Error 404: abrazo no encontrado."],
+  "away": ["(Se ha ido de viaje. Llámala para que vuelva.)"],
+  "battleWin": ["¡GG! ¿Otra?", "Ni me ha despeinado.", "Victoria registrada en la blockchain de mi corazón."],
+  "battleLose": ["Uff… necesito un parche.", "La próxima vez le gano, palabra.", "Reiniciando orgullo…"],
+  "idle": ["…", "¿Qué haces?", "Me gusta estar aquí contigo.", "*mira el cursor*", "¿Sabías que tengo una cola?"]
+}
