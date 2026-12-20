@@ -7,3 +7,8 @@ import { Overlay } from "./Overlay";
 const isOverlay = location.hash.startsWith("#overlay");
 document.documentElement.dataset.mode = isOverlay ? "overlay" : "app";
 createRoot(document.getElementById("root")!).render(<StrictMode>{isOverlay ? <Overlay /> : <App />}</StrictMode>);
+
+// Service worker solo en web (http/https); en Electron (app://) y Capacitor no hace falta.
+if ("serviceWorker" in navigator && location.protocol === "https:" && !isOverlay) {
+  void import("virtual:pwa-register").then(({ registerSW }) => registerSW({ immediate: true }));
+}
