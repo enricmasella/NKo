@@ -23,7 +23,17 @@ Cada especie tiene 5 pelajes naturales para elegir al empezar.
 | Oso | pardo, negro, polar, panda, malayo (media luna dorada) | ![](ref/11-oso-colores.png) |
 | Hámster | dorado, blanco, ruso gris con raya, panda, canela | ![](ref/12-hamster-colores.png) |
 | Mapache | gris clásico, plateado, melánico, canela, albino | ![](ref/13-mapache-colores.png) |
-| Mono | marrón, dorado, negro, plateado, rojizo | pendiente |
-| Ajolote | leucístico rosa, salvaje, dorado albino, melánico, cobre | pendiente |
+| Mono | marrón, dorado, negro, plateado, rojizo | ![](ref/14-mono-colores.png) |
+| Ajolote | leucístico rosa, salvaje, dorado albino, melánico, cobre | ![](ref/15-ajolote-colores.png) |
 
-Siguiente: hoja de cyberware por mascota (cómo se ven los implantes de cada ranura en cada especie).
+## Cyberware
+
+Cómo se ven los implantes en cada especie: 4 piezas sueltas + versión "full chrome". Grafito mate y cromo cepillado, líneas de panel y una sola luz de acento por especie.
+
+| Especie | Acento | Implantes de muestra | Referencia |
+|---|---|---|---|
+| Oso | teal | cyberdeck en la espalda con cable al cuello, ojo cibernético, antebrazo hidráulico, blindaje subdérmico | ![](ref/21-oso-cyberware.png) |
+| Hámster | coral | mofletes cromados, visor holográfico, implante de columna (reflejos), patas de muelle | ![](ref/22-hamster-cyberware.png) |
+| Mapache | mostaza | **pendiente**: Gemini rechaza "mapache + cibernética" por parecido con un personaje de terceros (Rocket Raccoon). Hay que darle una línea propia y evitar ese parecido. | — |
+| Mono | lila | cola cromada con pinza, cascos con cable de hackeo, manos cibernéticas, mochila propulsora | ![](ref/24-mono-cyberware.png) |
+| Ajolote | menta | branquias de fibra óptica, collar respirador con tanque, piel blindada hexagonal, cola con hélice | ![](ref/25-ajolote-cyberware.png) |
