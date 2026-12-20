@@ -7,10 +7,16 @@ export class Spring {
     this.value = v;
     this.target = v;
   }
+  /** Avanza en subpasos fijos de 1/240 s: el movimiento es idéntico a 60, 120 o 144 Hz y estable aunque caiga un frame. */
   step(dt: number) {
-    const f = -this.stiffness * (this.value - this.target) - this.damping * this.velocity;
-    this.velocity += (f / this.mass) * dt;
-    this.value += this.velocity * dt;
+    let left = Math.min(dt, 0.05);
+    while (left > 1e-6) {
+      const h = Math.min(left, 1 / 240);
+      const f = -this.stiffness * (this.value - this.target) - this.damping * this.velocity;
+      this.velocity += (f / this.mass) * h;
+      this.value += this.velocity * h;
+      left -= h;
+    }
     return this.value;
   }
   kick(v: number) {

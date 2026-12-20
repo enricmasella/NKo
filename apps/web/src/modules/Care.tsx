@@ -62,14 +62,14 @@ export function Care() {
 
       <section>
         <h2 className="h2">Acciones</h2>
-        <div className="grid2">
-          <button className="btn" onClick={() => act("play")} disabled={pet.care.sleeping}>jugar</button>
-          <button className="btn" onClick={() => act("clean")}>bañar</button>
+        <div className="grid2 actions">
+          <button className="btn" onClick={() => act("play")} disabled={pet.care.sleeping}><span>jugar</span><span className="hint">+ánimo −energía</span></button>
+          <button className="btn" onClick={() => act("clean")}><span>bañar</span><span className="hint">+higiene</span></button>
           {pet.care.sleeping
-            ? <button className="btn" onClick={() => act("wake")}>despertar</button>
-            : <button className="btn" onClick={() => act("sleep")}>dormir</button>}
+            ? <button className="btn" onClick={() => act("wake")}><span>despertar</span><span className="hint">sigue con el día</span></button>
+            : <button className="btn" onClick={() => act("sleep")}><span>dormir</span><span className="hint">+energía con el tiempo</span></button>}
           <button className="btn" disabled={pet.lastDaily === today} onClick={() => dispatch({ type: "daily", day: today }) && say("¡Paga del día! Gracias.", 2500)}>
-            {pet.lastDaily === today ? "paga cobrada" : "cobrar paga diaria"}
+            <span>{pet.lastDaily === today ? "paga cobrada" : "cobrar paga diaria"}</span><span className="hint">{pet.lastDaily === today ? "vuelve mañana" : "+créditos"}</span>
           </button>
         </div>
       </section>

@@ -28,7 +28,7 @@ export function Onboarding() {
             {content.species.map((s) => (
               <button key={s.id} className={`card hover ${species === s.id ? "sel" : ""}`} style={{ padding: 6, display: "grid", justifyItems: "center" }} aria-pressed={species === s.id}
                 onClick={() => { setSpecies(s.id); setCoat(s.coats[0]!.id); }}>
-                <Pet species={s.id} fur={s.coats[0]!.fur} belly={s.coats[0]!.belly} accent={s.coats[0]!.accent} coatId={s.coats[0]!.id} mood="happy" look={look} cyber={{}} size={72} still />
+                <Pet ambient="#2a2f33" species={s.id} fur={s.coats[0]!.fur} belly={s.coats[0]!.belly} accent={s.coats[0]!.accent} coatId={s.coats[0]!.id} mood="happy" look={look} cyber={{}} size={72} still />
                 <span className="small">{s.name}</span>
               </button>
             ))}
@@ -59,7 +59,7 @@ export function Onboarding() {
       <div className="screen" style={{ margin: 16, background: FIELDS[look.field], minHeight: 420 }}>
         <Scene look={look} field={FIELDS[look.field]}>
           <div className="pet-stage" style={{ cursor: "default" }}>
-            <Pet species={species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={look} cyber={{}} size={280} />
+            <Pet ambient="#2a2f33" species={species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={look} cyber={{}} size={280} />
           </div>
         </Scene>
         <div className="screen-hud tl">[contenedor 7]<div className="screen-name">{name || sp.name}</div></div>

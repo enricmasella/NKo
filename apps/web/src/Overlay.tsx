@@ -16,7 +16,6 @@ export function Overlay() {
   const [bubble, setBubble] = useState<string | null>(null);
   const [poke, setPoke] = useState(0);
   const [reaction, setReaction] = useState<"pet" | "jump" | null>(null);
-  const [facing, setFacing] = useState(1);
   const [walking, setWalking] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const x = useRef(new Spring(300, 14, 9));
@@ -31,41 +30,51 @@ export function Overlay() {
     document.body.style.overflow = "hidden";
   }, []);
 
-  // Paseo: elige destinos al azar; velocidad limitada para que ande, no que vuele.
+  // Paseo: elige destinos al azar. Control de velocidad con aceleración limitada:
+  // arranca y frena con suavidad (sin el tirón del muelle recortado), balanceo y pasos según la velocidad.
+  const walkingRef = useRef(false);
+  const turn = useRef(new Spring(1, 120, 16));
   useEffect(() => {
     const reduce = prefersReducedMotion();
-    let raf = 0, last = performance.now(), nextWander = last + 3000;
+    const MAX = 90, ACC = 160;
+    let raf = 0, last = performance.now(), nextWander = last + 3000, v = 0, phase = 0, face = 1;
     const frame = (t: number) => {
       const dt = Math.min(0.033, (t - last) / 1000);
       last = t;
       const st = useStore.getState().pet;
       const sleeping = !st || st.care.sleeping || st.care.away;
       const W = window.innerWidth;
+      const pos = x.current;
       if (!drag.current && !sleeping && !reduce && t > nextWander) {
-        const target = Math.max(size / 2, Math.min(W - size / 2, x.current.value + (Math.random() * 2 - 1) * W * 0.35));
-        x.current.target = target;
-        setFacing(target >= x.current.value ? 1 : -1);
+        pos.target = Math.max(size / 2, Math.min(W - size / 2, pos.value + (Math.random() * 2 - 1) * W * 0.35));
         nextWander = t + 6000 + Math.random() * 12000;
       }
       if (!drag.current) {
-        const before = x.current.value;
-        x.current.step(dt);
-        // Limita la velocidad de paseo a ~90 px/s.
-        const maxStep = 90 * dt;
-        if (Math.abs(x.current.value - before) > maxStep) { x.current.value = before + Math.sign(x.current.value - before) * maxStep; x.current.velocity = Math.sign(x.current.velocity) * 90; }
-        const moving = Math.abs(x.current.value - x.current.target) > 2;
-        setWalking((w) => (w !== moving ? moving : w));
-      }
+        const d = pos.target - pos.value;
+        // Velocidad deseada: la que permite frenar justo en el destino.
+        const want = Math.abs(d) < 0.5 ? 0 : Math.sign(d) * Math.min(MAX, Math.sqrt(2 * ACC * Math.abs(d)));
+        v += Math.max(-ACC * dt, Math.min(ACC * dt, want - v));
+        pos.value += v * dt;
+        if (Math.abs(v) > 4) face = Math.sign(v);
+        const moving = Math.abs(v) > 6;
+        if (moving !== walkingRef.current) { walkingRef.current = moving; setWalking(moving); }
+      } else { v = 0; }
+      turn.current.target = face;
+      turn.current.step(dt);
+      const speed = Math.abs(v) / MAX;
+      phase += dt * (4 + speed * 5);
       if (box.current) {
-        const bob = walking && !reduce ? Math.abs(Math.sin(t / 140)) * -5 : 0;
+        const bob = reduce ? 0 : -Math.abs(Math.sin(phase * Math.PI)) * 5 * speed;
+        const lean = reduce ? 0 : (v / MAX) * 4;
         const y = yDrag.current ?? 0;
-        box.current.style.transform = `translate3d(${(x.current.value - size / 2).toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0)`;
+        box.current.style.transform = `translate3d(${(pos.value - size / 2).toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0) rotate(${lean.toFixed(2)}deg)`;
+        box.current.style.setProperty("--turn", turn.current.value.toFixed(3));
       }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [size, walking]);
+  }, [size]);
 
   // Click-through: solo es interactiva cuando el cursor está sobre la mascota.
   useEffect(() => {
@@ -138,8 +147,8 @@ export function Overlay() {
       <div ref={box} style={{ position: "absolute", left: 0, bottom: 0, width: size, height: size, pointerEvents: "auto", cursor: "grab" }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onDoubleClick={() => bridge()?.openApp()} onContextMenu={(e) => { e.preventDefault(); bridge()?.showMenu(); }}>
         {bubble && <div className="bubble" style={{ bottom: size - 6, position: "absolute", whiteSpace: "normal", width: "max-content", maxWidth: 260 }}>{bubble}</div>}
-        <div style={{ transform: `scaleX(${facing})`, transition: "transform 240ms var(--ease-out)" }}>
-          <Pet species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={currentMood(pet.care)} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size} />
+        <div style={{ transform: "scaleX(var(--turn, 1))", transformOrigin: "50% 100%" }}>
+          <Pet ambient="#7d8a86" species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={currentMood(pet.care)} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size} />
         </div>
       </div>
     </div>

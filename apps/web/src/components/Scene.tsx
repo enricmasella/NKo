@@ -48,20 +48,28 @@ export function Scene({ look, field, children }: { look: Look; field: string; ch
     <div ref={ref} style={{ position: "absolute", inset: 0 }}>
       {/* Fondo */}
       <div className="layer" ref={(e) => { layers.current[0] = e; }}>
-        <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden style={{ overflow: "visible" }}>
           {look.scene === "room" && (
             <g>
-              <rect x="430" y="80" width="250" height="230" rx="6" fill={win} />
+              {/* Ventana: todo dentro de la franja central x 160-640, visible en vertical y en horizontal */}
+              <rect x="420" y="80" width="190" height="220" rx="6" fill={win} />
               <g fill={d3} opacity={night ? 0.95 : 0.55}>
-                <rect x="440" y="200" width="40" height="110" /><rect x="486" y="160" width="34" height="150" /><rect x="526" y="220" width="52" height="90" /><rect x="584" y="140" width="30" height="170" /><rect x="620" y="190" width="50" height="120" />
+                <rect x="428" y="200" width="34" height="100" /><rect x="466" y="160" width="30" height="140" /><rect x="500" y="214" width="40" height="86" /><rect x="544" y="146" width="26" height="154" /><rect x="574" y="196" width="30" height="104" />
               </g>
               <g fill={lit} opacity={night ? 0.9 : 0.35}>
-                {[[492, 176], [504, 196], [590, 160], [598, 188], [630, 206], [452, 220], [540, 236]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="5" height="7" />)}
+                {[[472, 176], [482, 198], [550, 164], [556, 190], [582, 210], [438, 218], [514, 230]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="5" height="7" />)}
               </g>
-              <rect x="430" y="80" width="250" height="230" rx="6" fill="none" stroke={d3} strokeWidth="10" />
-              <path d="M555 80 V310 M430 195 H680" stroke={d3} strokeWidth="6" />
-              <path d="M90 60 C140 130 60 180 130 250 S110 360 160 420" stroke={d2} strokeWidth="5" fill="none" strokeLinecap="round" />
-              <path d="M120 40 C150 120 220 140 210 240" stroke={d2} strokeWidth="3" fill="none" strokeLinecap="round" />
+              <rect x="420" y="80" width="190" height="220" rx="6" fill="none" stroke={d3} strokeWidth="10" />
+              <path d="M515 80 V300 M420 190 H610" stroke={d3} strokeWidth="6" />
+              {/* Póster */}
+              <rect x="292" y="118" width="74" height="96" rx="3" fill={d1} stroke={d2} strokeWidth="3" />
+              <circle cx="329" cy="156" r="18" fill={d2} />
+              <path d="M306 192 H352 M306 202 H338" stroke={d2} strokeWidth="4" strokeLinecap="round" />
+              {/* Lámpara colgante */}
+              <path d="M228 0 V142" stroke={d3} strokeWidth="3" />
+              {night && <ellipse cx="228" cy="190" rx="70" ry="46" fill="#f3dc9a" opacity="0.12" />}
+              <path d="M208 142 H248 L262 168 H194 Z" fill={d3} />
+              <circle cx="228" cy="172" r="7" fill={night ? "#f3dc9a" : l1} />
             </g>
           )}
           {look.scene === "rooftop" && (
@@ -89,15 +97,16 @@ export function Scene({ look, field, children }: { look: Look; field: string; ch
       </div>
       {/* Medio */}
       <div className="layer" ref={(e) => { layers.current[1] = e; }}>
-        <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden style={{ overflow: "visible" }}>
           {look.scene !== "rooftop" && (
             <g>
-              <rect x="60" y="300" width="230" height="12" rx="2" fill={d3} />
-              <rect x="82" y="250" width="34" height="50" rx="4" fill={d2} />
-              <path d="M99 250 C90 220 70 222 76 204 M99 250 C106 216 126 214 124 196 M99 250 C104 230 92 214 102 200" stroke={d3} strokeWidth="4" fill="none" strokeLinecap="round" />
-              <rect x="150" y="262" width="58" height="38" rx="3" fill={d2} />
-              <rect x="158" y="270" width="42" height="22" rx="2" fill={night ? "#3a4f49" : l1} />
-              <rect x="226" y="276" width="44" height="24" rx="3" fill={d2} />
+              <rect x="176" y="300" width="200" height="12" rx="2" fill={d3} />
+              <rect x="190" y="256" width="30" height="44" rx="4" fill={d2} />
+              <path d="M205 256 C197 230 180 232 185 216 M205 256 C211 226 228 224 226 208 M205 256 C209 238 199 224 207 212" stroke={d3} strokeWidth="4" fill="none" strokeLinecap="round" />
+              <rect x="238" y="264" width="56" height="36" rx="3" fill={d2} />
+              <rect x="245" y="271" width="42" height="21" rx="2" fill={night ? "#3a4f49" : l1} />
+              <rect x="310" y="278" width="50" height="22" rx="3" fill={d2} />
+              <rect x="318" y="270" width="34" height="8" rx="2" fill={d3} />
             </g>
           )}
           {look.scene === "rooftop" && (
@@ -111,11 +120,13 @@ export function Scene({ look, field, children }: { look: Look; field: string; ch
       </div>
       {/* Suelo */}
       <div className="layer" ref={(e) => { layers.current[2] = e; }}>
-        <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden style={{ overflow: "visible" }}>
           <rect x="-50" y="455" width="900" height="200" fill={d1} />
           <path d="M-50 455 H850" stroke={d2} strokeWidth="3" />
-          {look.scene === "room" && <path d="M610 455 C640 420 700 470 740 440 S800 460 820 450" stroke={d3} strokeWidth="5" fill="none" strokeLinecap="round" />}
-          <ellipse cx="400" cy="540" rx="190" ry="26" fill={d2} opacity="0.6" />
+          {look.scene === "room" && <path d="M500 478 C530 462 570 490 610 474 S670 482 720 470" stroke={d3} strokeWidth="5" fill="none" strokeLinecap="round" />}
+          {/* Luz que entra por la ventana y cae en el suelo, detrás de la mascota */}
+          <path d="M470 455 L640 455 L560 600 L300 600 Z" fill={l1} opacity={night ? 0.06 : 0.22} />
+          <ellipse cx="400" cy="548" rx="170" ry="22" fill={d2} opacity="0.35" />
         </svg>
       </div>
       {children}

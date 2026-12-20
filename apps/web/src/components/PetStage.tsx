@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { currentMood, type SlotId } from "@nko/core";
 import { useStore } from "../store";
+import { FIELDS } from "../look";
+import { shade } from "./color";
 import { coatOf } from "../content";
 import { Pet } from "./Pet";
 import { Spring, prefersReducedMotion } from "../hooks/spring";
@@ -11,10 +13,21 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
   const [size, setSize] = useState(maxSize);
   const pet = useStore((s) => s.pet)!;
   const look = useStore((s) => s.look);
+  const ambient = shade(FIELDS[look.field], -0.12);
   const dispatch = useStore((s) => s.dispatch);
   const say = useStore((s) => s.say);
   const [poke, setPoke] = useState(0);
-  const [reaction, setReaction] = useState<"eat" | "pet" | "hit" | "jump" | null>(null);
+  const [reaction, setReaction] = useState<"eat" | "pet" | "hit" | "jump" | "notice" | null>(null);
+  const lastNotice = useRef(0);
+  // Al pasar el cursor por encima se da cuenta (como mucho cada 4 s, para que no sea un tic).
+  const onEnter = () => {
+    const now = Date.now();
+    if (now - lastNotice.current < 4000 || reaction) return;
+    lastNotice.current = now;
+    setReaction("notice");
+    setPoke((v) => v + 1);
+    setTimeout(() => setReaction((r) => (r === "notice" ? null : r)), 400);
+  };
   const stage = useRef<HTMLDivElement>(null);
   const x = useRef(new Spring(0, 90, 11));
   const drag = useRef<{ startX: number; base: number; moved: boolean; lastX: number; lastT: number; v: number } | null>(null);
@@ -120,9 +133,9 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
   }
 
   return (
-    <div ref={stage} className="pet-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onDoubleClick={onDouble}
+    <div ref={stage} className="pet-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerEnter={onEnter} onDoubleClick={onDouble}
       role="button" tabIndex={0} aria-label={`acariciar a ${pet.name}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onUp(); } }}>
-      <Pet species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={mood} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size * look.size} title={pet.name} />
+      <Pet species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={mood} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size * look.size} title={pet.name} ambient={ambient} light={1} grade={0.12} />
     </div>
   );
 }

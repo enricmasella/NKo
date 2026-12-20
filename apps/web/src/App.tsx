@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { currentMood, pickPhrase, createRng, ternura, remainingMs } from "@nko/core";
 import { useStore, type Module } from "./store";
 import { content, speciesById } from "./content";
@@ -70,6 +70,19 @@ function Device() {
   const s = useStore();
   const pet = s.pet!;
   const View = VIEWS[s.module];
+  // Subrayado de pestaña que se desliza (transform, sin animar layout).
+  const tabsRef = useRef<HTMLElement>(null);
+  const [ink, setInk] = useState<CSSProperties>({ opacity: 0 });
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (!el) return;
+      setInk({ transform: `translateX(${el.offsetLeft + 9}px) scaleX(${Math.max(1, el.offsetWidth - 18)})` });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [s.module]);
   const field = FIELDS[s.look.field];
   const mood = currentMood(pet.care);
   const sp = speciesById(pet.species);
@@ -120,7 +133,8 @@ function Device() {
       </div>
 
       <div className="side">
-        <nav className="tabs" role="tablist" aria-label="módulos">
+        <nav className="tabs" role="tablist" aria-label="módulos" ref={tabsRef}>
+          <span className="tab-ink" aria-hidden style={ink} />
           {MODULES.map(([m, label], i) => (
             <button key={m} role="tab" className="tab" aria-selected={s.module === m} onClick={() => s.setModule(m)}>
               <span className="k">{i + 1}</span>{label}{(m === "battle" && s.battle && !s.battle.state.done) || (m === "deck" && (pet.build.attributePoints > 0 || pet.build.perkPoints > 0)) ? <span className="dot" aria-label="pendiente" /> : null}

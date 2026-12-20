@@ -36,6 +36,6 @@ Cómo se ven los implantes en cada especie: 4 piezas sueltas + versión "full ch
 |---|---|---|---|
 | Oso | teal | cyberdeck en la espalda con cable al cuello, ojo cibernético, antebrazo hidráulico, blindaje subdérmico | ![](ref/21-oso-cyberware.png) |
 | Hámster | coral | mofletes cromados, visor holográfico, implante de columna (reflejos), patas de muelle | ![](ref/22-hamster-cyberware.png) |
-| Nutria | mostaza | pendiente (límite de Gemini): sensor de sonar en el hocico, guantes de presión, piedra-dron, cola propulsora | — |
+| Nutria | mostaza | generada en Gemini (sin descargar): sensor de sonar en el hocico, guantes de presión, piedra-dron, cola propulsora | — |
 | Mono | lila | cola cromada con pinza, cascos con cable de hackeo, manos cibernéticas, mochila propulsora | ![](ref/24-mono-cyberware.png) |
 | Ajolote | menta | branquias de fibra óptica, collar respirador con tanque, piel blindada hexagonal, cola con hélice | ![](ref/25-ajolote-cyberware.png) |

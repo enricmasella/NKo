@@ -1,8 +1,8 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { createContext, useContext, useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Mood, SlotId, SpeciesId } from "@nko/core";
 import { Spring, prefersReducedMotion } from "../hooks/spring";
 import type { Look } from "../look";
-import { luminance, shade } from "./color";
+import { luminance, mix, shade } from "./color";
 
 export interface PetProps {
   species: SpeciesId;
@@ -17,14 +17,22 @@ export interface PetProps {
   /** Cambia para provocar una reacción (clic, comer…). */
   poke?: number;
   /** "eat" hincha mofletes, "pet" cierra los ojos de gusto, "hit" encoge. */
-  reaction?: "eat" | "pet" | "hit" | "jump" | null;
+  reaction?: "eat" | "pet" | "hit" | "jump" | "notice" | null;
   size?: number;
   className?: string;
   style?: CSSProperties;
   /** Desactiva seguir el cursor (miniaturas). */
   still?: boolean;
   title?: string;
+  /** Color del entorno: tiñe sombras y luz de borde para que la mascota viva en la escena. */
+  ambient?: string;
+  /** De dónde viene la luz de la escena: -1 izquierda, 1 derecha (la sombra cel cae al lado contrario). */
+  light?: -1 | 1;
+  /** Cuánto se tiñe el pelaje con el color del entorno (0-0.3): la mascota recibe la luz de la escena. */
+  grade?: number;
 }
+
+const Light = createContext<-1 | 1>(-1);
 
 const GILLS: Record<string, string> = { leucistico: "#ee8fa1", salvaje: "#9c7a55", dorado: "#f3a37e", melanico: "#6a5b78", cobre: "#d77f6a" };
 const INK = "#1d1b1e";
@@ -37,6 +45,7 @@ export function Pet(p: PetProps) {
   const lids = useRef<SVGGElement>(null);
   const shadow = useRef<SVGEllipseElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const uid = useId().replace(/:/g, "");
   const tail = useRef<SVGGElement>(null);
   const cheeks = useRef<SVGGElement>(null);
   const state = useRef({ reaction: p.reaction, mood: p.mood });
@@ -47,6 +56,8 @@ export function Pet(p: PetProps) {
     gx: new Spring(0, 120, 16), gy: new Spring(0, 120, 16),
     sq: new Spring(1, 260, 14), hop: new Spring(0, 200, 16), tilt: new Spring(0, 90, 12),
     cheek: new Spring(1, 220, 12), tail: new Spring(0, 40, 4),
+    // La cabeza sigue a los ojos con retraso (los ojos se adelantan, como en la animación tradicional).
+    hx: new Spring(0, 45, 11), hy: new Spring(0, 45, 11),
   });
 
   // Reacción al "poke".
@@ -54,7 +65,8 @@ export function Pet(p: PetProps) {
     if (!p.poke) return;
     const s = springs.current;
     const r = state.current.reaction;
-    if (r === "hit") { s.sq.kick(-3); s.tilt.kick(-80); }
+    if (r === "notice") { s.sq.kick(-1.2); s.cheek.kick(3); s.tilt.kick(28); }
+    else if (r === "hit") { s.sq.kick(-3); s.tilt.kick(-80); }
     else if (r === "eat") { s.cheek.kick(9); s.sq.kick(-1.5); }
     else { s.sq.kick(-4.5); s.hop.kick(-260); s.tilt.kick(40 * (Math.random() > 0.5 ? 1 : -1)); }
   }, [p.poke]);
@@ -69,6 +81,9 @@ export function Pet(p: PetProps) {
     let lastPointer = last;
     let wander = { x: 0, y: 0, until: 0 };
     let nextHop = last + 4000;
+    let nextIdle = last + 9000 + Math.random() * 8000;
+    let blinkStart = -1;
+    const tailSeed = Math.random() * 1000;
     let px = 0, py = 0;
 
     const onMove = (e: PointerEvent) => {
@@ -104,24 +119,52 @@ export function Pet(p: PetProps) {
       // Saltitos de alegría.
       if (!reduce && mood === "happy" && t > nextHop) { s.hop.kick(-140); s.sq.kick(-2); nextHop = t + 5000 + Math.random() * 6000; }
 
+      s.hx.target = s.gx.value; s.hy.target = s.gy.value;
+
+      // Gestos sueltos cuando está tranquila: mirar alrededor, estirarse o sacudirse.
+      if (!reduce && !sleeping && t > nextIdle && t - lastPointer > 2000) {
+        const g = Math.random();
+        if (g < 0.4) { wander = { x: -0.9, y: 0.1, until: t + 700 }; setTimeout(() => { wander = { x: 0.9, y: 0.1, until: performance.now() + 800 }; }, 700); }
+        else if (g < 0.7) { s.sq.kick(1.6); s.hop.kick(-40); }
+        else { s.tilt.kick(70); setTimeout(() => s.tilt.kick(-110), 120); setTimeout(() => s.tilt.kick(60), 240); }
+        nextIdle = t + 12000 + Math.random() * 14000;
+      }
+
       for (const sp of Object.values(s)) sp.step(dt);
 
-      const breath = reduce ? 0 : Math.sin(t / (sleeping ? 900 : 520)) * (sleeping ? 0.025 : 0.014);
+      // Respiración asimétrica: inspira más rápido de lo que espira.
+      const bp = (t / (sleeping ? 5600 : 3300)) % 1;
+      const bw = bp < 0.4 ? Math.sin((bp / 0.4) * Math.PI / 2) : Math.cos(((bp - 0.4) / 0.6) * Math.PI / 2);
+      const breath = reduce ? 0 : (bw - 0.5) * 2 * (sleeping ? 0.025 : 0.014);
       const sq = s.sq.value;
       const sy = sq + breath;
       const sx = 1 + (1 - sq) * 0.6 - breath * 0.5;
       const hop = Math.min(0, s.hop.value * 0.1);
       root.current?.setAttribute("transform", `translate(100 ${190 + hop}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-100 -190)`);
-      head.current?.setAttribute("transform", `rotate(${s.tilt.value.toFixed(2)} 100 120) translate(${(s.gx.value * 3).toFixed(2)} ${(s.gy.value * 2).toFixed(2)})`);
-      eyes.current?.setAttribute("transform", `translate(${(s.gx.value * 5).toFixed(2)} ${(s.gy.value * 4).toFixed(2)})`);
+      head.current?.setAttribute("transform", `rotate(${s.tilt.value.toFixed(2)} 100 104) translate(${(s.hx.value * 3).toFixed(2)} ${(s.hy.value * 2).toFixed(2)})`);
+      // Parpadeo con cierre rápido y apertura más lenta (no un corte seco).
+      let lid = 1;
+      if (blinkStart >= 0) {
+        const e = t - blinkStart;
+        lid = e < 55 ? 1 - e / 55 : e < 75 ? 0 : e < 175 ? (e - 75) / 100 : 1;
+        if (e >= 175) blinkStart = -1;
+      }
+      const ly = Math.max(0.08, lid);
+      eyes.current?.setAttribute("transform", `translate(${(s.gx.value * 5).toFixed(2)} ${(s.gy.value * 4).toFixed(2)}) translate(0 62) scale(1 ${ly.toFixed(3)}) translate(0 -62)`);
       const sh = 1 + hop / 60;
       shadow.current?.setAttribute("transform", `translate(100 196) scale(${(sx * sh).toFixed(3)} ${sh.toFixed(3)}) translate(-100 -196)`);
-      cheeks.current?.setAttribute("transform", `translate(100 100) scale(${s.cheek.value.toFixed(3)}) translate(-100 -100)`);
-      if (tail.current && !reduce) tail.current.setAttribute("transform", `rotate(${(Math.sin(t / 700) * 6 + s.tail.value).toFixed(2)} 140 170)`);
+      cheeks.current?.setAttribute("transform", `translate(100 80) scale(${s.cheek.value.toFixed(3)}) translate(-100 -80)`);
+      if (tail.current && !reduce) {
+        // Dos ondas que no se repiten igual + amplitud según el ánimo: la cola no parece un metrónomo.
+        const amp = sleeping ? 1.5 : mood === "happy" ? 9 : mood === "sad" ? 2.5 : 5;
+        const tt = t + tailSeed;
+        const wave = Math.sin(tt / 640) * 0.7 + Math.sin(tt / 1730 + 1.3) * 0.3;
+        tail.current.setAttribute("transform", `rotate(${(wave * amp + s.tail.value).toFixed(2)} 140 170)`);
+      }
 
       // Parpadeo (a veces doble).
-      if (!sleeping && t > nextBlink) { blinkUntil = t + 110; nextBlink = t + (Math.random() < 0.2 ? 220 : 2200 + Math.random() * 4200); }
-      const closed = sleeping || t < blinkUntil || state.current.reaction === "pet";
+      if (!sleeping && t > nextBlink) { blinkStart = t; blinkUntil = t + 75; nextBlink = t + (Math.random() < 0.2 ? 260 : 2200 + Math.random() * 4200); }
+      const closed = sleeping || state.current.reaction === "pet";
       lids.current?.setAttribute("data-closed", closed ? "1" : "0");
 
       raf = requestAnimationFrame(frame);
@@ -130,84 +173,127 @@ export function Pet(p: PetProps) {
     return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); };
   }, [p.still]);
 
-  const { species, fur, belly, accent, look, mood, cyber } = p;
-  const line = shade(fur, luminance(fur) > 0.75 ? -0.45 : -0.38);
-  const inner = species === "hamster" ? "#f2b7b5" : belly;
+  const { species, look, mood, cyber } = p;
+  const fur = p.grade ? mix(p.fur, p.ambient ?? p.fur, p.grade) : p.fur;
+  const belly = p.grade ? mix(p.belly, p.ambient ?? p.belly, p.grade * 0.8) : p.belly;
+  const coat = p.coatId;
+  const sleeping = mood === "sleeping";
+  const dirty = mood === "dirty";
+  const darkFur = luminance(fur) < 0.3;
+  const amb = p.ambient ?? "#a9d4c1";
+  // Estilo de las referencias: colores planos, una sombra dura (cel) abajo a la derecha y contorno oscuro uniforme del propio pelaje.
+  const line = mix(shade(fur, darkFur ? -0.55 : -0.66), "#1a1416", 0.35);
+  const furSh = mix(shade(fur, darkFur ? 0.1 : -0.16), amb, 0.06);
+  const bellySh = mix(shade(belly, -0.13), amb, 0.05);
+  const eyeColor = "#17131a";
   const led = look.led;
   const metal = "#9aa3a8";
-  const sw = 3;
-  const stroke = { stroke: line, strokeWidth: sw, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
-  const darkFur = luminance(fur) < 0.3;
-  const eyeColor = darkFur ? "#0d0c0e" : INK;
-  const dirty = mood === "dirty";
-  const sleeping = mood === "sleeping";
+  const metalSh = "#6f787e";
+  const panda = coat === "panda" && species === "bear";
+  const limb = panda ? belly : fur, limbSh = panda ? shade(belly, 0.12) : furSh;
+  const patch = panda ? belly : null;
+  const crescent = species === "bear" && (coat === "negro" || coat === "malayo");
+
+  // Proporciones por especie (en una caja de 200; suelo en y=191).
+  const G = {
+    bear:    { hw: 58, hh: 45, hy: 60, bw: 42, by: 96,  eyeX: 23, eyeY: 62 },
+    hamster: { hw: 54, hh: 42, hy: 66, bw: 54, by: 92,  eyeX: 22, eyeY: 62 },
+    otter:   { hw: 48, hh: 46, hy: 60, bw: 36, by: 96,  eyeX: 18, eyeY: 58 },
+    monkey:  { hw: 50, hh: 44, hy: 60, bw: 38, by: 96,  eyeX: 16, eyeY: 60 },
+    axolotl: { hw: 62, hh: 40, hy: 62, bw: 36, by: 96,  eyeX: 30, eyeY: 62 },
+  }[species];
+  const { hw, hh, hy, bw, by, eyeX, eyeY } = G;
+
+  const headD = species === "hamster"
+    ? `M100 ${hy - hh} C${100 + hw * 0.75} ${hy - hh} ${100 + hw} ${hy - hh * 0.4} ${100 + hw} ${hy + hh * 0.2} C${100 + hw} ${hy + hh} ${100 + hw * 0.6} ${hy + hh * 1.15} 100 ${hy + hh * 1.15} C${100 - hw * 0.6} ${hy + hh * 1.15} ${100 - hw} ${hy + hh} ${100 - hw} ${hy + hh * 0.2} C${100 - hw} ${hy - hh * 0.4} ${100 - hw * 0.75} ${hy - hh} 100 ${hy - hh} Z`
+    : species === "otter"
+    ? `M100 ${hy - hh} C${100 + hw * 0.8} ${hy - hh} ${100 + hw} ${hy - hh * 0.5} ${100 + hw} ${hy + hh * 0.05} C${100 + hw} ${hy + hh * 0.75} ${100 + hw * 0.6} ${hy + hh} 100 ${hy + hh} C${100 - hw * 0.6} ${hy + hh} ${100 - hw} ${hy + hh * 0.75} ${100 - hw} ${hy + hh * 0.05} C${100 - hw} ${hy - hh * 0.5} ${100 - hw * 0.8} ${hy - hh} 100 ${hy - hh} Z`
+    : `M100 ${hy - hh} C${100 + hw * 0.72} ${hy - hh} ${100 + hw} ${hy - hh * 0.62} ${100 + hw} ${hy - hh * 0.05} C${100 + hw} ${hy + hh * 0.66} ${100 + hw * 0.6} ${hy + hh} 100 ${hy + hh} C${100 - hw * 0.6} ${hy + hh} ${100 - hw} ${hy + hh * 0.66} ${100 - hw} ${hy - hh * 0.05} C${100 - hw} ${hy - hh * 0.62} ${100 - hw * 0.72} ${hy - hh} 100 ${hy - hh} Z`;
+  const bodyD = `M100 ${by} C${100 + bw * 0.7} ${by} ${100 + bw} ${by + 26} ${100 + bw} ${by + 50} C${100 + bw} ${by + 72} ${100 + bw * 0.62} ${by + 80} 100 ${by + 80} C${100 - bw * 0.62} ${by + 80} ${100 - bw} ${by + 72} ${100 - bw} ${by + 50} C${100 - bw} ${by + 26} ${100 - bw * 0.7} ${by} 100 ${by} Z`;
+  const armD = (side: -1 | 1) => {
+    const x = 100 + side * (bw - 3), y = by + 12;
+    return `M${x} ${y} C${x + side * 9} ${y + 3} ${x + side * 13} ${y + 28} ${x + side * 11} ${y + 42} C${x + side * 9} ${y + 52} ${x - side * 3} ${y + 51} ${x - side * 4} ${y + 40} C${x - side * 5} ${y + 26} ${x - side * 5} ${y + 6} ${x} ${y} Z`;
+  };
+  const legD = (side: -1 | 1) => {
+    const x = 100 + side * 18;
+    return `M${x - 14} 166 C${x - 14} 158 ${x + 14} 158 ${x + 14} 166 L${x + 14} 183 C${x + 14} 193 ${x - 14} 193 ${x - 14} 183 Z`;
+  };
+  const showCw = look.showCyberware;
 
   return (
+    <Light.Provider value={p.light ?? -1}>
     <svg ref={svg} viewBox="-10 -10 220 220" width={p.size ?? 220} height={p.size ?? 220} className={p.className} style={p.style} role="img" aria-label={p.title ?? "mascota"}>
       <defs>
-        <radialGradient id="pet-led" cx="50%" cy="50%" r="50%">
+        <radialGradient id={`${uid}-led`} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#fff" />
           <stop offset="45%" stopColor={led} />
           <stop offset="100%" stopColor={led} stopOpacity="0" />
         </radialGradient>
+        <filter id={`${uid}-soft`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
       </defs>
-      <ellipse ref={shadow} cx="100" cy="196" rx="52" ry="7" fill="#000" opacity="0.22" />
+      {/* Sombra de contacto: núcleo oscuro + halo, teñida con el color del suelo */}
+      <ellipse ref={shadow} cx={100 - (p.light ?? -1) * 4} cy="192" rx="50" ry="7" fill={mix("#000000", amb, 0.3)} opacity="0.32" filter={`url(#${uid}-soft)`} />
       <g ref={root}>
-        {/* Cola */}
+        {/* Cola (detrás) */}
         <g ref={tail}>
-          {species === "monkey" && <path d="M138 168 C172 170 186 140 170 122 C158 110 144 124 156 134" fill="none" {...stroke} stroke={line} strokeWidth="9" />}
-          {species === "monkey" && <path d="M138 168 C172 170 186 140 170 122 C158 110 144 124 156 134" fill="none" stroke={fur} strokeWidth="5" strokeLinecap="round" />}
-          {species === "otter" && <path d="M136 176 C168 186 190 176 196 160 C182 170 160 170 140 162 Z" fill={fur} {...stroke} />}
-          {species === "axolotl" && <path d="M134 172 C164 182 186 172 194 150 C176 162 156 164 138 158 Z" fill={fur} {...stroke} />}
-          {species === "bear" && <circle cx="142" cy="172" r="8" fill={fur} {...stroke} />}
-          {species === "hamster" && <ellipse cx="144" cy="176" rx="6" ry="4" fill={fur} {...stroke} />}
-          {cyber.tail && look.showCyberware && (
+          {species === "monkey" && <path d="M128 172 C164 176 182 146 168 126 C158 112 140 122 150 136" fill="none" stroke={line} strokeWidth="10" strokeLinecap="round" />}
+          {species === "monkey" && <path d="M128 172 C164 176 182 146 168 126 C158 112 140 122 150 136" fill="none" stroke={fur} strokeWidth="6" strokeLinecap="round" />}
+          {species === "otter" && <Cel id={`${uid}-t`} d="M126 170 C156 182 182 178 192 160 C176 168 152 166 132 158 Z" fill={fur} sh={furSh} line={line} />}
+          {species === "axolotl" && <Cel id={`${uid}-t`} d="M128 168 C158 178 184 170 192 148 C174 160 154 160 134 154 Z" fill={fur} sh={furSh} line={line} />}
+                              {cyber.tail && showCw && (
             <g>
-              <path d="M148 166 L176 136" stroke={metal} strokeWidth="3" strokeLinecap="round" />
-              <circle cx="178" cy="133" r="4" fill={metal} stroke={shade(metal, -0.4)} strokeWidth="1.5" />
-              <circle cx="178" cy="133" r="6" fill="url(#pet-led)" className="led-pulse" />
+              <path d="M146 162 L172 134" stroke={metal} strokeWidth="3" strokeLinecap="round" />
+              <circle cx="174" cy="131" r="4" fill={metal} stroke={line} strokeWidth="1.5" />
+              <circle cx="174" cy="131" r="6" fill={`url(#${uid}-led)`} className="led-pulse" />
             </g>
           )}
         </g>
 
-        {/* Cuerpo */}
-        <ellipse cx="100" cy="152" rx={species === "hamster" ? 52 : 46} ry="40" fill={fur} {...stroke} />
-        <ellipse cx="100" cy="160" rx={species === "hamster" ? 36 : 30} ry="26" fill={belly} />
-        {species === "bear" && <path d="M86 140 Q100 152 114 140 Q100 147 86 140 Z" fill={shade(belly, 0.35)} />}
-        {cyber.integumentary && look.showCyberware && <path d="M72 150 L80 146 M120 146 L128 150 M96 178 L104 178" stroke={shade(fur, -0.5)} strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />}
-        {look.body === "chaqueta-reflectante" && (
-          <g>
-            <path d="M58 140 Q100 120 142 140 L146 178 Q100 194 54 178 Z" fill="#2c3236" stroke="#15181a" strokeWidth="2.5" strokeLinejoin="round" />
-            <path d="M100 128 L100 190" stroke="#15181a" strokeWidth="2" />
-            <path d="M57 162 Q100 176 143 162" stroke="#d9e0e3" strokeWidth="4" fill="none" opacity="0.9" />
-          </g>
-        )}
-        {/* Piedra de la nutria */}
-        {species === "otter" && <ellipse cx="100" cy="170" rx="11" ry="8" fill="#8e9399" stroke="#5e6267" strokeWidth="2" />}
-
-        {/* Brazos */}
-        <ellipse cx="60" cy="156" rx="10" ry="15" transform="rotate(18 60 156)" fill={fur} {...stroke} />
-        {cyber.arms && look.showCyberware ? (
-          <g transform="rotate(-18 140 156)">
-            <rect x="130" y="142" width="20" height="30" rx="8" fill={metal} stroke={shade(metal, -0.45)} strokeWidth="2.5" />
-            <path d="M133 156 H147" stroke={shade(metal, -0.35)} strokeWidth="1.5" />
-            <circle cx="140" cy="149" r="2.2" fill={led} />
-          </g>
-        ) : (
-          <ellipse cx="140" cy="156" rx="10" ry="15" transform="rotate(-18 140 156)" fill={fur} {...stroke} />
-        )}
-
-        {/* Pies */}
-        {[76, 124].map((x) => (
-          <g key={x}>
-            <ellipse cx={x} cy="188" rx="15" ry="8" fill={cyber.legs && look.showCyberware ? metal : fur} {...stroke} stroke={cyber.legs && look.showCyberware ? shade(metal, -0.45) : line} />
-            {cyber.legs && look.showCyberware && <circle cx={x} cy="186" r="2" fill={led} />}
+        {/* Piernas */}
+        {([-1, 1] as const).map((sd) => (
+          <g key={sd}>
+            <Cel id={`${uid}-leg${sd}`} d={legD(sd)} fill={cyber.legs && showCw ? metal : limb} sh={cyber.legs && showCw ? metalSh : limbSh} line={line} />
+            {cyber.legs && showCw && <circle cx={100 + sd * 17} cy="176" r="2" fill={led} />}
           </g>
         ))}
 
-        {/* Bufanda */}
-        {look.neck === "bufanda-neon" && (
+        {/* Cuerpo */}
+        <Cel id={`${uid}-body`} d={bodyD} fill={fur} sh={furSh} line={line}>
+          {/* Barriga / pecho */}
+          {crescent
+            ? <path d={`M${100 - 20} ${by + 20} Q100 ${by + 36} ${100 + 20} ${by + 20} Q100 ${by + 28} ${100 - 20} ${by + 20} Z`} fill={belly} />
+            : !panda && <ellipse cx="100" cy={by + 46} rx={bw * (species === "hamster" ? 0.72 : 0.6)} ry={species === "hamster" ? 32 : 26} fill={belly} />}
+          {species === "bear" && !crescent && !panda && <path d={`M${100 - 20} ${by + 24} Q100 ${by + 32} ${100 + 20} ${by + 24} Q100 ${by + 40} ${100 - 20} ${by + 24} Z`} fill={shade(belly, 0.25)} />}
+          {/* Sombra dura bajo la barbilla */}
+          <path d={`M${100 - bw} ${by} H${100 + bw} V${by + 9} Q100 ${by + 18} ${100 - bw} ${by + 9} Z`} fill={furSh} />
+        </Cel>
+        {cyber.integumentary && showCw && <path d={`M${100 - bw + 10} ${by + 40} l7 -3 M${100 + bw - 10} ${by + 40} l-7 -3 M96 ${by + 74} h8`} stroke={line} strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />}
+        {look.body === "chaqueta-reflectante" && (
+          <g transform={`translate(0 ${by - 128})`}>
+            <path d="M62 138 Q100 120 138 138 L142 176 Q100 190 58 176 Z" fill="#2c3236" stroke="#15181a" strokeWidth="2.5" strokeLinejoin="round" />
+            <path d="M100 126 L100 186" stroke="#15181a" strokeWidth="2" />
+            <path d="M61 160 Q100 174 139 160" stroke="#d9e0e3" strokeWidth="4" fill="none" opacity="0.9" />
+          </g>
+        )}
+
+        {/* Brazos */}
+        <Cel id={`${uid}-armL`} d={armD(-1)} fill={limb} sh={limbSh} line={line} />
+        {cyber.arms && showCw ? (
           <g>
+            <Cel id={`${uid}-armR`} d={armD(1)} fill={metal} sh={metalSh} line={line} />
+            <path d={`M${100 + bw - 2} ${by + 30} h12`} stroke={metalSh} strokeWidth="1.5" />
+            <circle cx={100 + bw + 3} cy={by + 22} r="2.2" fill={led} />
+          </g>
+        ) : <Cel id={`${uid}-armR`} d={armD(1)} fill={limb} sh={limbSh} line={line} />}
+        {species === "otter" && (
+          <g>
+            <Cel id={`${uid}-peb`} d={E(100, by + 38, 11, 14)} fill="#8f969c" sh="#737a80" line={shade("#8f969c", -0.55)} />
+            {([-1, 1] as const).map((sd) => <Cel key={sd} id={`${uid}-paw${sd}`} d={E(100 + sd * 11, by + 38, 7, 6)} fill={fur} sh={furSh} line={line} />)}
+          </g>
+        )}
+
+        {look.neck === "bufanda-neon" && (
+          <g transform={`translate(0 ${by - 122})`}>
             <path d="M62 120 Q100 136 138 120 L136 132 Q100 148 64 132 Z" fill="#c25b5b" stroke="#7c3434" strokeWidth="2.5" strokeLinejoin="round" />
             <path d="M118 132 L124 160 L134 156 L128 128" fill="#c25b5b" stroke="#7c3434" strokeWidth="2.5" strokeLinejoin="round" />
             <path d="M68 128 Q100 142 132 128" stroke={led} strokeWidth="1.5" fill="none" opacity="0.9" />
@@ -217,111 +303,144 @@ export function Pet(p: PetProps) {
         {/* Cabeza */}
         <g ref={head}>
           {/* Orejas */}
-          {species === "bear" && [58, 142].map((x) => <g key={x}><circle cx={x} cy="46" r="17" fill={fur} {...stroke} /><circle cx={x} cy="46" r="8.5" fill={inner} /></g>)}
-          {species === "hamster" && [64, 136].map((x) => <g key={x}><circle cx={x} cy="44" r="12" fill={fur} {...stroke} /><circle cx={x} cy="44" r="6" fill={inner} /></g>)}
-          {species === "otter" && [60, 140].map((x) => <circle key={x} cx={x} cy="58" r="8" fill={fur} {...stroke} />)}
-          {species === "monkey" && [46, 154].map((x) => <g key={x}><circle cx={x} cy="88" r="16" fill={fur} {...stroke} /><circle cx={x} cy="88" r="8" fill={belly} /></g>)}
-          {species === "axolotl" && [-1, 1].map((d) => (
-            <g key={d} fill="none" stroke={GILLS[p.coatId] ?? "#ee8fa1"} strokeWidth="7" strokeLinecap="round">
-              <path d={`M${100 + d * 44} 66 L${100 + d * 64} 50`} />
-              <path d={`M${100 + d * 48} 80 L${100 + d * 72} 74`} />
-              <path d={`M${100 + d * 46} 94 L${100 + d * 68} 100`} />
+          {species === "bear" && ([-1, 1] as const).map((sd) => <g key={sd}><Cel id={`${uid}-ear${sd}`} d={E(100 + sd * (hw - 8), hy - hh + 8, 16, 16)} fill={patch ?? fur} sh={patch ? shade(patch, 0.12) : furSh} line={line} /><circle cx={100 + sd * (hw - 11)} cy={hy - hh + 11} r="8" fill={patch ? shade(patch, 0.25) : belly} /></g>)}
+          {species === "hamster" && ([-1, 1] as const).map((sd) => <g key={sd}><Cel id={`${uid}-ear${sd}`} d={E(100 + sd * (hw - 12), hy - hh + 4, 12, 15)} fill={fur} sh={furSh} line={line} /><ellipse cx={100 + sd * (hw - 13)} cy={hy - hh + 6} rx="6.5" ry="9" fill="#f0aaa6" /></g>)}
+          {species === "otter" && ([-1, 1] as const).map((sd) => <Cel key={sd} id={`${uid}-ear${sd}`} d={E(100 + sd * (hw - 4), hy - hh + 14, 8, 8)} fill={fur} sh={furSh} line={line} />)}
+          {species === "monkey" && ([-1, 1] as const).map((sd) => <g key={sd}><Cel id={`${uid}-ear${sd}`} d={E(100 + sd * (hw + 6), hy + 4, 15, 17)} fill={fur} sh={furSh} line={line} /><ellipse cx={100 + sd * (hw + 6)} cy={hy + 4} rx="8" ry="10" fill={belly} /></g>)}
+          {species === "axolotl" && ([-1, 1] as const).map((sd) => (
+            <g key={sd} stroke={line} strokeWidth="2.2" strokeLinejoin="round" fill={GILLS[coat] ?? "#ee8fa1"}>
+              {([[-14, -30], [-2, -36], [10, -32]] as [number, number][]).map(([dy, ang], i) => (
+                <path key={i} transform={`rotate(${sd * ang} ${100 + sd * (hw - 8)} ${hy + dy})`} d={`M${100 + sd * (hw - 10)} ${hy + dy} q${sd * 14} -6 ${sd * 26} -2 q${sd * -4} 4 0 7 q${sd * -4} 3 0 7 q${sd * -14} 2 ${sd * -26} -4 Z`} />
+              ))}
             </g>
           ))}
 
-          <ellipse cx="100" cy="86" rx={species === "axolotl" ? 54 : 50} ry={species === "axolotl" ? 44 : 47} fill={fur} {...stroke} />
+          <Cel id={`${uid}-head`} d={headD} fill={fur} sh={furSh} line={line}>
+            {/* Máscaras faciales */}
+            {species === "monkey" && <path d={`M100 ${hy - 6} C92 ${hy - 22} 66 ${hy - 20} 68 ${hy + 4} C70 ${hy + 28} 88 ${hy + 38} 100 ${hy + 38} C112 ${hy + 38} 130 ${hy + 28} 132 ${hy + 4} C134 ${hy - 20} 108 ${hy - 22} 100 ${hy - 6} Z`} fill={belly} />}
+            {species === "otter" && <ellipse cx="100" cy={hy + 24} rx="27" ry="18" fill={belly} />}
+            {species === "otter" && ([-1, 1] as const).map((sd) => <ellipse key={sd} cx={100 + sd * 14} cy={hy - 14} rx="3.5" ry="2.5" fill={belly} />)}
+            {species === "hamster" && <path d={`M${100 - hw} ${hy + 14} C${100 - 30} ${hy + 4} ${100 - 10} ${hy + 10} 100 ${hy + 16} C${100 + 10} ${hy + 10} ${100 + 30} ${hy + 4} ${100 + hw} ${hy + 14} V${hy + 60} H${100 - hw} Z`} fill={belly} />}
+            {species === "bear" && <ellipse cx="100" cy={hy + 22} rx="22" ry="15.5" fill={panda ? shade(fur, -0.02) : belly} />}
+            {patch && ([-1, 1] as const).map((sd) => <ellipse key={sd} cx={100 + sd * eyeX} cy={eyeY + 1} rx="9" ry="11" transform={`rotate(${sd * -22} ${100 + sd * eyeX} ${eyeY})`} fill={patch} />)}
+            {/* Sombra dura en la parte baja de la cara */}
+            <path d={`M${100 - hw} ${hy + hh * 0.55} Q100 ${hy + hh * 1.25} ${100 + hw} ${hy + hh * 0.55} V${hy + hh * 1.3} H${100 - hw} Z`} fill={shade(species === "hamster" ? belly : fur, -0.12)} opacity="0.55" />
+          </Cel>
+          {species === "hamster" && <path d={`M96 ${hy - hh + 2} q4 -8 6 -1 q3 -6 4 2`} fill="none" stroke={line} strokeWidth="2" strokeLinecap="round" />}
+          {species === "monkey" && <path d={`M96 ${hy - hh + 1} q2 -9 7 -3 q2 -5 4 1`} fill={fur} stroke={line} strokeWidth="2" strokeLinejoin="round" />}
 
-          {/* Máscaras faciales */}
-          {species === "monkey" && <path d="M100 78 C86 58 58 66 64 94 C68 116 88 124 100 122 C112 124 132 116 136 94 C142 66 114 58 100 78 Z" fill={belly} />}
-          {species === "otter" && <ellipse cx="100" cy="106" rx="24" ry="15" fill={belly} />}
-          {species === "bear" && <ellipse cx="100" cy="106" rx="18" ry="13" fill={shade(belly, 0.15)} />}
-
-          {/* Mofletes (hámster) y rubor */}
+          {/* Rubor */}
           <g ref={cheeks}>
-            {species === "hamster" && [56, 144].map((x) => <ellipse key={x} cx={x} cy="102" rx="17" ry="14" fill={belly} {...stroke} />)}
-            {look.blush && [70, 130].map((x) => <ellipse key={x} cx={x} cy="104" rx="7" ry="4" fill="#f08c8c" opacity={darkFur ? 0.55 : 0.4} />)}
+            {look.blush && ([-1, 1] as const).map((sd) => <ellipse key={sd} cx={100 + sd * (eyeX + 9)} cy={eyeY + 13} rx="7" ry="4" fill="#f08c8c" opacity={darkFur ? 0.5 : 0.38} />)}
           </g>
 
           {/* Ojos */}
           <g ref={eyes}>
             <g ref={lids} className="pet-eyes">
-              {[82, 118].map((x) => (
-                <g key={x} className="eye-open">
-                  <ellipse cx={x} cy="88" rx="6.5" ry={look.eyeShape === "sleepy" ? 5.5 : 8} fill={eyeColor} />
-                  <circle cx={x + 2} cy={look.eyeShape === "sleepy" ? 86 : 84.5} r="2.4" fill="#fff" />
-                  {look.eyeShape === "sparkle" && <circle cx={x - 2.2} cy="91" r="1.2" fill="#fff" />}
-                  {look.eyeShape === "sleepy" && <path d={`M${x - 8} 84 L${x + 8} 84`} stroke={line} strokeWidth="2.5" strokeLinecap="round" />}
-                </g>
-              ))}
-              {[82, 118].map((x) => (
-                <path key={x} className="eye-closed" d={p.reaction === "pet" && !sleeping ? `M${x - 7} 90 Q${x} 82 ${x + 7} 90` : `M${x - 7} 88 Q${x} 93 ${x + 7} 88`} fill="none" stroke={eyeColor} strokeWidth="3" strokeLinecap="round" />
-              ))}
+              {([-1, 1] as const).map((sd) => {
+                const x = 100 + sd * eyeX;
+                const sleepy = look.eyeShape === "sleepy";
+                return (
+                  <g key={sd} className="eye-open">
+                    <ellipse cx={x} cy={eyeY} rx="5.4" ry={sleepy ? 4.2 : 6.6} fill={patch ? "#0e0c10" : eyeColor} />
+                    <circle cx={x + 1.9} cy={eyeY - (sleepy ? 1.2 : 2.4)} r="2" fill="#fff" />
+                    {look.eyeShape === "sparkle" && <circle cx={x - 1.6} cy={eyeY + 2.4} r="0.9" fill="#fff" />}
+                    {sleepy && <path d={`M${x - 6} ${eyeY - 3.6} L${x + 6} ${eyeY - 3.6}`} stroke={line} strokeWidth="2" strokeLinecap="round" />}
+                  </g>
+                );
+              })}
+              {([-1, 1] as const).map((sd) => {
+                const x = 100 + sd * eyeX;
+                return <path key={sd} className="eye-closed" d={p.reaction === "pet" && !sleeping ? `M${x - 5} ${eyeY + 2} Q${x} ${eyeY - 4} ${x + 5} ${eyeY + 2}` : `M${x - 5} ${eyeY} Q${x} ${eyeY + 4} ${x + 5} ${eyeY}`} fill="none" stroke={patch ? "#f4f1ea" : eyeColor} strokeWidth="2.4" strokeLinecap="round" />;
+              })}
             </g>
           </g>
 
-          {/* Nariz y boca */}
-          {species !== "axolotl" && <ellipse cx="100" cy="100" rx={species === "otter" ? 6 : 4.5} ry="3.4" fill={eyeColor} />}
-          {species === "otter" && <g stroke={line} strokeWidth="1.5" strokeLinecap="round">{[-1, 1].map((d) => <g key={d}><path d={`M${100 + d * 14} 104 L${100 + d * 34} 100`} /><path d={`M${100 + d * 14} 108 L${100 + d * 34} 110`} /></g>)}</g>}
-          <Mouth mood={mood} species={species} color={eyeColor} eating={p.reaction === "eat"} />
+          {/* Nariz, bigotes y boca */}
+          {species === "bear" && <ellipse cx="100" cy={hy + 15} rx="6.6" ry="4.6" fill={eyeColor} />}
+          {species === "otter" && <ellipse cx="100" cy={hy + 14} rx="6.4" ry="4.6" fill={eyeColor} />}
+          {species === "hamster" && <path d={`M97 ${hy + 13} h6 l-3 3.4 Z`} fill="#e48d8d" stroke="#b86464" strokeWidth="1" strokeLinejoin="round" />}
+          {species === "monkey" && <g fill={line}><circle cx="97.5" cy={hy + 14} r="1.3" /><circle cx="102.5" cy={hy + 14} r="1.3" /></g>}
+          {species !== "axolotl" && species !== "monkey" && <ellipse cx="98.2" cy={hy + (species === "otter" ? 12.6 : species === "bear" ? 13.4 : 12)} rx="1.6" ry="0.9" fill="#fff" opacity="0.5" />}
+          {species === "otter" && <g stroke={line} strokeWidth="1.1" strokeLinecap="round" opacity="0.8">{([-1, 1] as const).map((sd) => <g key={sd}><path d={`M${100 + sd * 16} ${hy + 20} L${100 + sd * 36} ${hy + 16}`} /><path d={`M${100 + sd * 16} ${hy + 24} L${100 + sd * 37} ${hy + 25}`} /></g>)}</g>}
+          <Mouth mood={mood} species={species} color={eyeColor} eating={p.reaction === "eat"} y={species === "axolotl" ? hy + 14 : species === "bear" ? hy + 23 : hy + 20} />
 
-          {/* Suciedad */}
-          {dirty && <g fill={shade(fur, -0.55)} opacity="0.5"><circle cx="74" cy="66" r="3" /><circle cx="128" cy="112" r="2.5" /><circle cx="118" cy="62" r="1.8" /></g>}
+          {dirty && <g fill={shade(fur, -0.55)} opacity="0.5"><circle cx="74" cy={hy - 20} r="3" /><circle cx="128" cy={hy + 26} r="2.5" /><circle cx="118" cy={hy - 24} r="1.8" /></g>}
 
-          {/* Cyberware de cabeza */}
-          {look.showCyberware && cyber.os && (
-            <g>
-              <rect x="138" y="70" width="12" height="16" rx="3" fill={metal} stroke={shade(metal, -0.45)} strokeWidth="2" />
-              <circle cx="144" cy="78" r="5" fill="url(#pet-led)" className="led-pulse" />
-            </g>
-          )}
-          {look.showCyberware && cyber.ocular && (
-            <g>
-              <circle cx="118" cy="88" r="11" fill="none" stroke={metal} strokeWidth="3" />
-              <circle cx="118" cy="88" r="11" fill={led} opacity="0.18" />
-              <path d="M129 88 L140 88" stroke={metal} strokeWidth="2.5" />
-            </g>
-          )}
-          {look.showCyberware && cyber.cortex && <path d="M88 46 L88 54 M100 44 L100 53 M112 46 L112 54" stroke={shade(fur, -0.45)} strokeWidth="2" strokeLinecap="round" />}
-
-          {/* Accesorios */}
-          {look.ears === "auriculares-gato" && (
-            <g>
-              <path d="M52 78 Q100 20 148 78" fill="none" stroke="#2c3236" strokeWidth="6" strokeLinecap="round" />
-              {[52, 148].map((x) => <rect key={x} x={x - 9} y="72" width="18" height="24" rx="7" fill="#2c3236" stroke="#15181a" strokeWidth="2" />)}
-              {[52, 148].map((x) => <circle key={x} cx={x} cy="84" r="3" fill={led} />)}
-            </g>
-          )}
-          {look.hat === "gorro-led" && (
-            <g>
-              <path d="M54 66 Q100 4 146 66 Z" fill="#3a4a55" stroke="#1f2a31" strokeWidth="2.5" strokeLinejoin="round" />
-              <rect x="50" y="60" width="100" height="12" rx="5" fill="#2b3840" stroke="#1f2a31" strokeWidth="2.5" />
-              {[64, 82, 100, 118, 136].map((x) => <circle key={x} cx={x} cy="66" r="2" fill={led} className="led-pulse" />)}
-            </g>
-          )}
-          {look.eyes === "gafas-visor" && (
-            <g>
-              <rect x="66" y="78" width="68" height="18" rx="7" fill={led} opacity="0.35" stroke="#2c3236" strokeWidth="3" />
-              <path d="M72 82 L84 82" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
-            </g>
-          )}
+          {/* Cyberware y accesorios de cabeza (diseñados en la cabeza antigua, centro y=86) */}
+          <g transform={`translate(0 ${hy - 86})`}>
+            {showCw && cyber.os && (
+              <g>
+                <rect x={100 + hw - 16} y="70" width="12" height="16" rx="3" fill={metal} stroke={line} strokeWidth="1.8" />
+                <circle cx={100 + hw - 10} cy="78" r="5" fill={`url(#${uid}-led)`} className="led-pulse" />
+              </g>
+            )}
+            {showCw && cyber.ocular && (
+              <g>
+                <circle cx={100 + eyeX} cy="88" r="10" fill="none" stroke={metal} strokeWidth="3" />
+                <circle cx={100 + eyeX} cy="88" r="10" fill={led} opacity="0.18" />
+                <path d={`M${110 + eyeX} 88 L${122 + eyeX} 88`} stroke={metal} strokeWidth="2.5" />
+              </g>
+            )}
+            {showCw && cyber.cortex && <path d="M88 48 L88 56 M100 46 L100 55 M112 48 L112 56" stroke={line} strokeWidth="2" strokeLinecap="round" />}
+            {look.ears === "auriculares-gato" && (
+              <g>
+                <path d="M52 80 Q100 22 148 80" fill="none" stroke="#2c3236" strokeWidth="6" strokeLinecap="round" />
+                {[52, 148].map((x) => <rect key={x} x={x - 9} y="74" width="18" height="24" rx="7" fill="#2c3236" stroke="#15181a" strokeWidth="2" />)}
+                {[52, 148].map((x) => <circle key={x} cx={x} cy="86" r="3" fill={led} />)}
+              </g>
+            )}
+            {look.hat === "gorro-led" && (
+              <g>
+                <path d="M54 62 Q100 0 146 62 Z" fill="#3a4a55" stroke="#1f2a31" strokeWidth="2.5" strokeLinejoin="round" />
+                <rect x="50" y="56" width="100" height="12" rx="5" fill="#2b3840" stroke="#1f2a31" strokeWidth="2.5" />
+                {[64, 82, 100, 118, 136].map((x) => <circle key={x} cx={x} cy="62" r="2" fill={led} className="led-pulse" />)}
+              </g>
+            )}
+            {look.eyes === "gafas-visor" && (
+              <g>
+                <rect x={100 - eyeX - 12} y="80" width={eyeX * 2 + 24} height="16" rx="7" fill={led} opacity="0.35" stroke="#2c3236" strokeWidth="3" />
+                <path d={`M${100 - eyeX - 6} 84 L${100 - eyeX + 6} 84`} stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+              </g>
+            )}
+          </g>
         </g>
       </g>
       {sleeping && (
-        <g className="zzz" fill="none" stroke={led} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M150 40 h10 l-10 10 h10" />
-          <path d="M166 22 h7 l-7 7 h7" opacity="0.7" />
+        <g className="zzz" fill="none" stroke={line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M150 22 h10 l-10 10 h10" />
+          <path d="M166 6 h7 l-7 7 h7" opacity="0.7" />
         </g>
       )}
     </svg>
+    </Light.Provider>
   );
 }
 
-function Mouth({ mood, species, color, eating }: { mood: Mood; species: SpeciesId; color: string; eating: boolean }) {
-  const y = species === "axolotl" ? 102 : 107;
-  if (eating) return <ellipse cx="100" cy={y + 3} rx="5" ry="4" fill={color} />;
-  if (mood === "hungry") return <ellipse cx="100" cy={y + 3} rx="4" ry="5" fill={color} />;
-  if (mood === "sad" || mood === "dirty") return <path d={`M92 ${y + 5} Q100 ${y} 108 ${y + 5}`} fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round" />;
-  if (mood === "sleepy" || mood === "sleeping") return <path d={`M95 ${y + 2} H105`} stroke={color} strokeWidth="2.6" strokeLinecap="round" />;
-  if (species === "axolotl") return <path d={`M80 ${y} Q100 ${y + 12} 120 ${y}`} fill="none" stroke={color} strokeWidth="2.8" strokeLinecap="round" />;
-  return <path d={`M91 ${y} Q95.5 ${y + 5} 100 ${y} Q104.5 ${y + 5} 109 ${y}`} fill="none" stroke={color} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />;
+/** Elipse como path (para recortes y sombras cel). */
+const E = (cx: number, cy: number, rx: number, ry: number) => `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${rx * 2} 0 a${rx} ${ry} 0 1 0 ${-rx * 2} 0 Z`;
+
+/** Forma con sombra dura: base en sombra, luz desplazada arriba-izquierda recortada a la forma, contorno encima. */
+function Cel({ id, d, fill, sh, line, children }: { id: string; d: string; fill: string; sh: string; line: string; children?: ReactNode }) {
+  const lx = useContext(Light);
+  return (
+    <g>
+      <clipPath id={id}><path d={d} /></clipPath>
+      <path d={d} fill={sh} />
+      <g clipPath={`url(#${id})`}>
+        <path d={d} fill={fill} transform={`translate(${lx * 3.2} -3.6)`} />
+        {children}
+      </g>
+      <path d={d} fill="none" stroke={line} strokeWidth="2.6" strokeLinejoin="round" />
+    </g>
+  );
+}
+
+function Mouth({ mood, species, color, eating, y }: { mood: Mood; species: SpeciesId; color: string; eating: boolean; y: number }) {
+  if (eating) return <ellipse cx="100" cy={y + 3} rx="4.5" ry="3.6" fill={color} />;
+  if (mood === "hungry") return <ellipse cx="100" cy={y + 3} rx="3.4" ry="4.4" fill={color} />;
+  if (mood === "sad" || mood === "dirty") return <path d={`M93 ${y + 5} Q100 ${y} 107 ${y + 5}`} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" />;
+  if (mood === "sleepy" || mood === "sleeping") return <path d={`M96 ${y + 2} H104`} stroke={color} strokeWidth="2.2" strokeLinecap="round" />;
+  if (species === "axolotl") return <path d={`M86 ${y} Q100 ${y + 10} 114 ${y}`} fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" />;
+  return <path d={`M100 ${y - 4} V${y - 1} M92 ${y - 1} Q96 ${y + 4} 100 ${y - 1} Q104 ${y + 4} 108 ${y - 1}`} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />;
 }
