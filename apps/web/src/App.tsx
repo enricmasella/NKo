@@ -92,7 +92,7 @@ function Device() {
   return (
     <div className="device">
       <div className="device-top">
-        <div className="brand"><b>NKo</b><span className="mono serial">os 0.1 · unidad {pet.id.slice(4, 10)}</span></div>
+        <div className="brand"><b>NKo</b><span className="mono serial">os 0.1 · unidad {pet.id.slice(4, 8)}</span></div>
         <div className="top-right mono">
           {focusing && <button className="btn sm ghost" onClick={() => s.setModule("focus")}>● {s.focus.phase === "focus" ? "foco" : "descanso"} {String(Math.floor(rem / 60000)).padStart(2, "0")}:{String(Math.floor((rem % 60000) / 1000)).padStart(2, "0")}</button>}
           <span>{pet.wallet.credits}c</span>
@@ -112,7 +112,7 @@ function Device() {
             <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               {LABEL[k]}
               <span style={{ width: 44, height: 5, background: "rgba(0,0,0,0.18)", borderRadius: 1, overflow: "hidden" }}>
-                <span style={{ display: "block", height: "100%", width: `${pet.care.stats[k]}%`, background: pet.care.stats[k] < 25 ? "#a5473b" : "var(--field-ink)", transition: "width 600ms var(--ease-out)" }} />
+                <span className="hudbar" style={{ ["--v" as string]: pet.care.stats[k] / 100, background: pet.care.stats[k] < 25 ? "#a5473b" : "var(--field-ink)" }} />
               </span>
             </span>
           ))}

@@ -90,8 +90,8 @@ export function Deck() {
       {tab === "ware" && (
         <section>
           <div className="card" style={{ marginBottom: 12 }}>
-            <div className="meter" style={{ gridTemplateColumns: "88px 1fr 60px" }}><span className="mono">capacidad</span><div className={`bar`}><div className="fill" style={{ width: `${Math.min(100, (used / cap) * 100)}%`, ["--c" as string]: used > cap ? "var(--bad)" : undefined }} /></div><span className="mono num" style={{ textAlign: "right" }}>{used}/{cap}</span></div>
-            <div className="meter" style={{ gridTemplateColumns: "88px 1fr 60px", marginTop: 10 }}><span className="mono">ternura</span><div className="bar"><div className="fill" style={{ width: `${t}%`, ["--c" as string]: "#f2b7c6" }} /></div><span className="mono num" style={{ textAlign: "right" }}>{t}</span></div>
+            <div className="meter" style={{ gridTemplateColumns: "88px 1fr 60px" }}><span className="mono">capacidad</span><div className={`bar`}><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, (Math.min(100, (used / cap) * 100)) / 100)), ["--c" as string]: used > cap ? "var(--bad)" : undefined }} /></div><span className="mono num" style={{ textAlign: "right" }}>{used}/{cap}</span></div>
+            <div className="meter" style={{ gridTemplateColumns: "88px 1fr 60px", marginTop: 10 }}><span className="mono">ternura</span><div className="bar"><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, (t) / 100)), ["--c" as string]: "#f2b7c6" }} /></div><span className="mono num" style={{ textAlign: "right" }}>{t}</span></div>
             {used > cap && <p className="small" style={{ color: "var(--bad)", margin: "8px 0 0" }}>Sobrecarga: más daño, pero la Ternura cae rápido.</p>}
           </div>
           <div style={{ display: "grid", gap: 8 }}>

@@ -117,8 +117,8 @@ export function Focus() {
           <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 80, marginTop: 12 }} aria-label="minutos de foco por día">
             {stats.week.map((w) => (
               <div key={w.day} style={{ flex: 1, display: "grid", gap: 4, justifyItems: "center" }} title={`${w.day}: ${w.minutes} min`}>
-                <div style={{ width: "100%", height: Math.max(2, (w.minutes / maxWeek) * 60), background: w.day === today ? "var(--field)" : "#3c434a", borderRadius: 2, transition: "height 500ms var(--ease-out)" }} />
-                <span className="mono" style={{ fontSize: 10, color: "var(--ink-3)" }}>{"dlmxjvs"[new Date(w.day + "T12:00").getDay()]}</span>
+                <div style={{ width: "100%", height: 60, transformOrigin: "bottom", transform: `scaleY(${Math.max(2, (w.minutes / maxWeek) * 60) / 60})`, background: w.day === today ? "var(--field)" : "#3c434a", borderRadius: 2, transition: "transform 500ms var(--ease-out)" }} />
+                <span className="mono" style={{ fontSize: 11, color: "var(--ink-3)" }}>{"dlmxjvs"[new Date(w.day + "T12:00").getDay()]}</span>
               </div>
             ))}
           </div>
@@ -132,7 +132,7 @@ export function Focus() {
             {Object.entries(stats.byLabel).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([l, m]) => (
               <div key={l} className="meter" style={{ gridTemplateColumns: "120px 1fr 54px" }}>
                 <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l}</span>
-                <div className="bar"><div className="fill" style={{ width: `${(m / stats.total) * 100}%` }} /></div>
+                <div className="bar"><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, ((m / stats.total) * 100) / 100)) }} /></div>
                 <span className="mono num" style={{ textAlign: "right" }}>{m}m</span>
               </div>
             ))}

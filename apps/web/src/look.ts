@@ -29,5 +29,5 @@ export const COSMETIC_SLOT: Record<string, keyof Pick<Look, "hat" | "neck" | "ey
   "auriculares-gato": "ears",
 };
 
-export const LED_COLORS = ["#7fe0c8", "#f2a3b3", "#9cc6ff", "#f1d27a", "#c9b6ff", "#ffffff"];
+export const LED_COLORS = ["#7fe0c8", "#f2a3b3", "#9cc6ff", "#f1d27a", "#ffb38a", "#ffffff"];
 export const FIELDS = { mint: "#a9d4c1", pink: "#e6c3c0", ice: "#c5d8e3", mustard: "#e0c27a" } as const;

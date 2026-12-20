@@ -19,7 +19,7 @@ export function Onboarding() {
     <div className="onb">
       <div className="onb-left">
         <div className="row"><b style={{ fontSize: 19, letterSpacing: "-0.03em" }}>NKo</b><span className="tag">dispositivo rescatado · nº 07</span></div>
-        <h1 className="onb-title">Alguien vive<br />dentro de <em>este aparato</em>.</h1>
+        <h1 className="onb-title">Alguien vive<br />dentro de este aparato.</h1>
         <p className="lede" style={{ fontSize: 17 }}>Una mascota de escritorio y móvil que te acompaña mientras trabajas, te recuerda descansar, y por la noche se instala cyberware para pelear en la Red. Elige quién sale del contenedor.</p>
 
         <section>

@@ -121,7 +121,7 @@ function FighterCard({ f, side, pet, shaking }: { f: Fighter; side: "me" | "them
       <div style={{ transform: side === "them" ? "scaleX(-1)" : undefined }}>{pet}</div>
       <div style={{ minWidth: 0 }}>
         <div className="card-head"><span className="card-title">{f.name}</span><span className="mono num">{Math.max(0, f.hp)}/{f.stats.hp}</span></div>
-        <div className="hp" style={{ marginTop: 6 }}><i style={{ width: `${pct}%`, background: pct < 30 ? "var(--bad)" : pct < 60 ? "var(--warn)" : "var(--ok)" }} /></div>
+        <div className="hp" style={{ marginTop: 6 }}><i style={{ ["--v" as string]: Math.max(0, Math.min(1, (pct) / 100)), background: pct < 30 ? "var(--bad)" : pct < 60 ? "var(--warn)" : "var(--ok)" }} /></div>
         <div className="mono muted" style={{ marginTop: 6 }}>ram {f.ram}/{f.stats.ram}</div>
         <div className="row" style={{ gap: 4, marginTop: 6, minHeight: 20 }}>
           {(Object.keys(f.statuses) as StatusId[]).map((s) => <span key={s} className="chip">{STATUS_LABEL[s]} {f.statuses[s]}</span>)}

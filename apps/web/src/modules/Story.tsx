@@ -85,7 +85,7 @@ export function Story() {
               </button>
             );
           })}
-          <div className="card muted small">03 · Subsuelo de servidores — próximamente.</div>
+          <div className="card muted small">03 · Subsuelo de servidores: próximamente.</div>
         </div>
       </section>
       {pet.story.flags.length > 0 && <p className="mono muted">decisiones: {pet.story.flags.join(", ")}</p>}

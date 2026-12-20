@@ -42,20 +42,20 @@ export function Care() {
         </button>
       )}
 
-      <section className="card" aria-label="estado">
+      <section className="readout" aria-label="estado">
         {STATS.map(([k, label]) => {
           const v = Math.round(pet.care.stats[k]);
           return (
             <div key={k} className={`meter ${v < 25 ? "low" : ""}`} style={{ marginTop: k === "hunger" ? 0 : 12 }}>
               <span className="mono">{label}</span>
-              <div className="bar" role="meter" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label}><div className="fill" style={{ width: `${v}%` }} /></div>
+              <div className="bar" role="meter" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label}><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, (v) / 100)) }} /></div>
               <span className="mono num" style={{ textAlign: "right" }}>{v}</span>
             </div>
           );
         })}
         <div className="meter" style={{ marginTop: 12 }}>
           <span className="mono">ternura</span>
-          <div className="bar"><div className="fill" style={{ width: `${t}%`, ["--c" as string]: "#f2b7c6" }} /></div>
+          <div className="bar"><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, (t) / 100)), ["--c" as string]: "#f2b7c6" }} /></div>
           <span className="mono num" style={{ textAlign: "right" }}>{t}</span>
         </div>
       </section>
@@ -90,7 +90,7 @@ export function Care() {
 
       <section className="card">
         <div className="card-head"><span className="card-title">Nivel {pet.level}</span><span className="mono num">{pet.xp}/{xpNeed} xp</span></div>
-        <div className="meter" style={{ gridTemplateColumns: "1fr", marginTop: 10 }}><div className="bar"><div className="fill" style={{ width: `${(pet.xp / xpNeed) * 100}%` }} /></div></div>
+        <div className="meter" style={{ gridTemplateColumns: "1fr", marginTop: 10 }}><div className="bar"><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, ((pet.xp / xpNeed) * 100) / 100)) }} /></div></div>
         <div className="row mono" style={{ marginTop: 12, color: "var(--ink-2)" }}>
           <span>{pet.wallet.credits} créditos</span><span>{pet.wallet.scrap} chatarra</span><span>{pet.wallet.blueprints} planos</span>
           <span className="spacer" /><span>{pet.stats.battlesWon}v · {pet.stats.battlesLost}d</span>
