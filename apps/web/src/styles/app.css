@@ -278,3 +278,100 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 .pet-lids .eye-closed { opacity: 0; }
 .pet-lids[data-closed="1"] .lid { transform: scaleY(1); }
 .pet-lids[data-closed="1"] .eye-closed { opacity: 1; }
+
+/* ============ La habitación es la interfaz ============ */
+.room-app { position: fixed; inset: 0; overflow: hidden; background: var(--ground); --panel-w: min(600px, 46vw); }
+.room-world { position: absolute; inset: 0; transition: transform 900ms var(--ease-out); }
+.room-app[data-open="1"] .room-world { transform: translateX(calc(var(--panel-w) * -0.42)); }
+.room { position: absolute; inset: 0; }
+.room-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pet-zone { position: absolute; inset: 0; pointer-events: none; }
+.pet-zone .pet-stage { pointer-events: auto; bottom: 10%; }
+
+/* Objetos: se iluminan y se levantan un poco al pasar; el activo queda marcado */
+.obj { cursor: pointer; outline: none; transition: filter 260ms var(--ease-out), opacity 260ms; }
+.obj:hover, .obj:focus-visible { filter: brightness(1.05) drop-shadow(0 6px 0 rgba(58, 46, 37, 0.12)); }
+.obj:focus-visible { filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(0 0 3px var(--accent)); }
+.room-app[data-open="1"] .obj:not([data-on]) { opacity: 0.82; }
+
+/* Llamadas tipo manual de hardware japonés */
+.callout { opacity: 0.55; transition: opacity 240ms var(--ease-out); }
+.callout-t { font-family: var(--mono); font-size: 17px; fill: var(--ink); letter-spacing: 0.02em; }
+.callout-n { fill: var(--seal); }
+.room-svg:has(.obj:hover) .callout { opacity: 0.3; }
+.callout[data-on] { opacity: 1; }
+.room-app[data-open="1"] .callout:not([data-on]) { opacity: 0; }
+
+/* HUD: sello + nombre arriba a la izquierda, hora y créditos a la derecha */
+.hud { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 28px; pointer-events: none; z-index: 10; }
+.hud > * { pointer-events: auto; }
+.hud-id { display: flex; gap: 14px; align-items: center; }
+.seal { display: grid; place-items: center; width: 44px; height: 44px; background: var(--seal); color: #fbf3e8; font: 720 14px/1 var(--font); letter-spacing: 0.04em; text-align: center; border-radius: 3px; transform: rotate(-3deg); box-shadow: inset 0 0 0 2px rgba(251, 243, 232, 0.35); }
+.hud-meta { color: var(--ink-2); }
+.hud-name { font-size: 40px; line-height: 1; font-weight: 760; letter-spacing: -0.035em; margin-top: 2px; }
+.hud-right { display: flex; gap: 18px; align-items: center; padding-top: 6px; transition: transform 900ms var(--ease-out); }
+.room-app[data-open="1"] .hud-right { transform: translateX(calc(var(--panel-w) * -1)); }
+.hud-timer { border: 1px solid var(--seal); color: var(--seal); background: transparent; border-radius: 999px; padding: 4px 10px; font: inherit; }
+
+/* Medidores verticales como tubos de nivel */
+.gauges { position: absolute; left: 28px; bottom: 26px; display: flex; gap: 14px; align-items: flex-end; z-index: 10; transition: opacity 300ms; }
+.gauge { display: grid; justify-items: center; gap: 6px; }
+.gauge-tube { width: 12px; height: 76px; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; display: flex; align-items: flex-end; }
+.gauge-tube i { display: block; width: 100%; height: 100%; background: var(--wood); transform-origin: bottom; transform: scaleY(var(--v, 0)); transition: transform 700ms var(--ease-out); }
+.gauge.low .gauge-tube i { background: var(--seal); }
+.gauge .mono { font-size: 11px; color: var(--ink-2); writing-mode: vertical-rl; transform: rotate(180deg); }
+.gauge-t { font-size: 11px; color: var(--ink-2); writing-mode: vertical-rl; transform: rotate(180deg); padding-left: 6px; border-left: 1px solid var(--line-2); }
+
+/* Fusuma: el módulo se abre como una puerta corredera de papel con raíles de madera */
+.fusuma {
+  /* El borde de madera es el marco de la puerta corredera, no una franja de categoría. */
+  --slop-allow: edge-stripe redundant-border;
+  position: absolute; top: 0; right: 0; bottom: 0; width: var(--panel-w); z-index: 20;
+  background: var(--panel) linear-gradient(90deg, rgba(185, 143, 102, 0.07), transparent 18px);
+  border-left: 10px solid var(--wood);
+  box-shadow: -14px 0 0 -6px rgba(58, 46, 37, 0.06);
+  display: grid; grid-template-rows: auto 1fr;
+  transform: translateX(calc(100% + 12px)); transition: transform 700ms var(--ease-out);
+}
+.fusuma::before, .fusuma::after { content: ""; position: absolute; left: -10px; right: 0; height: 8px; background: #8a6649; }
+.fusuma::before { top: 0; } .fusuma::after { bottom: 0; }
+.room-app[data-open="1"] .fusuma { transform: none; }
+.fusuma-head { display: flex; align-items: center; gap: 14px; padding: 22px 24px 14px; border-bottom: 1px solid var(--line); }
+.fusuma-title { flex: 1; display: grid; font-size: 26px; font-weight: 740; letter-spacing: -0.03em; line-height: 1.05; }
+.fusuma-title .mono { font-size: 11px; color: var(--seal); letter-spacing: 0.06em; font-weight: 400; }
+.fusuma-nav { display: flex; gap: 6px; }
+.hikite { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--wood); background: transparent; display: grid; place-items: center; padding: 0; transition: transform 200ms var(--ease-out), background-color 200ms; }
+.hikite span { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18); }
+.hikite:hover { transform: scale(1.06); border-color: var(--ink); }
+.fusuma .module { overflow-y: auto; min-height: 0; padding: 22px 28px 40px; }
+/* Dentro del papel no hay cajas: secciones separadas por filetes de tinta */
+.fusuma .card { background: transparent; border: 0; border-top: 1px solid var(--line-2); border-radius: 0; padding: 16px 0 4px; }
+.fusuma .card.hover:hover { transform: none; background: transparent; border-color: var(--ink-3); }
+.fusuma .card.sel { box-shadow: none; border-top: 2px solid var(--accent); }
+.room-hint { position: absolute; right: 28px; bottom: 26px; color: var(--ink-3); z-index: 10; }
+
+@media (max-width: 760px), (max-aspect-ratio: 10/11) {
+  .room-app { --panel-w: 100vw; }
+  .room-app[data-open="1"] .room-world { transform: translateY(-60%); }
+  .room-app[data-open="1"] .gauges, .room-app[data-open="1"] .callouts { opacity: 0; pointer-events: none; }
+  .room-app[data-open="1"] .bubble, .room-app[data-open="1"] .hud { opacity: 0; pointer-events: none; }
+  .fusuma .focus-card { grid-template-columns: 1fr !important; justify-items: center; }
+  .fusuma .timer { font-size: 60px; }
+  .room-app[data-open="1"] .hud-right { transform: none; }
+  .hud { padding: 16px 18px; }
+  .hud-name { font-size: 30px; }
+  .seal { width: 38px; height: 38px; font-size: 12px; }
+  .gauges { left: 18px; top: 92px; bottom: auto; gap: 8px; }
+  .gauge-tube { height: 30px; width: 10px; }
+  .gauge .mono, .gauge-t { font-size: 11px; }
+  .gauge-t { display: none; }
+  .room-hint { display: none; }
+  .callout-t { font-size: 22px; }
+  .fusuma { top: auto; height: 74vh; width: 100%; border-left: 0; border-top: 10px solid var(--wood); transform: translateY(calc(100% + 12px)); }
+  .fusuma::before, .fusuma::after { display: none; }
+  .fusuma-head { padding: 14px 16px 10px; }
+  .fusuma .module { padding: 16px 18px 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-world, .fusuma, .hud-right { transition: none; }
+}

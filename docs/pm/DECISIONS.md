@@ -96,3 +96,9 @@
 ## 2026-12-20 — Paleta crema y madera clara estilo japonés (petición de NK)
 - Decisión: sustituye al fondo grafito. Tokens llevados de DOSI (crema `#f7f4ee`, tinta `#2b2521`, bordes `#e2dcd0`), acentos en marrón claro (`#8b6243`, madera `#b98f66`) y un rojo sello (`#c8553d`) solo para avisos. Fondos de pantalla: crudo, cerezo, matcha, hinoki. Habitación con shoji, kakejiku, farolillo y tatami.
 - Impacto: sustituye la decisión "dispositivo reparado" en color; tipografías y rejilla LCD se mantienen.
+
+## 2026-12-21 · La habitación es la interfaz
+- **Problema**: NK ve la UI (pantalla + panel de pestañas con tarjetas) "muy AI slop, poco creativa y única".
+- **Opciones**: caja bentō (rejilla disfrazada, descartada), cajones de tansu, cuaderno abierto, máquina de tickets, habitación navegable.
+- **Decisión**: la habitación ocupa toda la pantalla y cada objeto abre un módulo (cuenco: cuidado, farolillo: enfoque, terminal CRT: cyberdeck, saco: combate, shoji: historia, tansu: tienda, espejo: estilo, radio: red). Etiquetas de manual técnico, cuerdas con física de péndulo, cables reparados. Los módulos se abren en una puerta corredera de papel (fusuma) por la derecha, o desde abajo en el móvil. Teclas 1-8 y Esc. Paleta DOSI y mascotas sin cambios.
+- **Impacto**: `App.tsx` (Device), `components/Room.tsx` nuevo, `store.ts` (`panel`, `closePanel`), estilos al final de `app.css`. `Scene.tsx` solo queda para el onboarding.

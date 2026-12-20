@@ -34,6 +34,8 @@ interface Data {
 
 interface UI {
   module: Module;
+  /** Panel del módulo abierto (la habitación queda detrás). */
+  panel: boolean;
   toasts: Toast[];
   bubble: { text: string; until: number } | null;
   battle: BattleSession | null;
@@ -44,6 +46,7 @@ interface Actions {
   dispatch(event: PetEvent): boolean;
   tick(now: number): void;
   setModule(m: Module): void;
+  closePanel(): void;
   toast(text: string, tone?: Toast["tone"]): void;
   dismissToast(id: string): void;
   say(text: string, ms?: number): void;
@@ -103,6 +106,7 @@ export const useStore = create<Store>()(
     (set, get) => ({
       ...initialData(),
       module: "care",
+      panel: false,
       toasts: [],
       bubble: null,
       battle: null,
@@ -152,7 +156,8 @@ export const useStore = create<Store>()(
         if (s.bubble && s.bubble.until < now) set({ bubble: null });
       },
 
-      setModule: (module) => set({ module }),
+      setModule: (module) => set({ module, panel: true }),
+      closePanel: () => set({ panel: false }),
       toast(text, tone = "info") {
         const t = { id: uid("t_"), text, tone };
         set((s) => ({ toasts: [...s.toasts.slice(-3), t] }));
@@ -253,8 +258,8 @@ export const useStore = create<Store>()(
       // La ventana overlay solo lee: nunca escribe, para no pisar el estado de la ventana principal.
       storage: createJSONStorage(() => (IS_OVERLAY ? readOnly : localStorage)),
       partialize: (s) => {
-        const { module, toasts, bubble, battle, ...rest } = s;
-        void module; void toasts; void bubble; void battle;
+        const { module, panel, toasts, bubble, battle, ...rest } = s;
+        void module; void panel; void toasts; void bubble; void battle;
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function")) as unknown as Data;
       },
       merge: (persisted, current) => {

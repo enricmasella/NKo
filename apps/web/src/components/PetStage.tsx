@@ -46,7 +46,7 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
       const h = e!.contentRect.height, w = e!.contentRect.width;
       const v = Math.round(Math.max(120, Math.min(maxSize * 1.25, h * 0.5, w * 0.6)));
       setSize(v);
-      parent.closest<HTMLElement>(".screen")?.style.setProperty("--pet-h", `${Math.round(v * 0.92)}px`);
+      parent.closest<HTMLElement>(".screen, .room")?.style.setProperty("--pet-h", `${Math.round(v * 0.92)}px`);
     });
     ro.observe(parent);
     return () => ro.disconnect();

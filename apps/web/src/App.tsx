@@ -1,9 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { currentMood, pickPhrase, createRng, ternura, remainingMs } from "@nko/core";
 import { useStore, type Module } from "./store";
 import { content, speciesById } from "./content";
-import { FIELDS } from "./look";
-import { Scene } from "./components/Scene";
+import { Room, MODULE_NAMES, MODULE_ORDER } from "./components/Room";
 import { PetStage } from "./components/PetStage";
 import { Onboarding } from "./modules/Onboarding";
 import { Care } from "./modules/Care";
@@ -18,7 +17,6 @@ import { useNow } from "./hooks/useNow";
 import { bridge } from "./bridge";
 import { react as petReact } from "./components/PetStage";
 
-const MODULES: [Module, string][] = [["care", "cuidado"], ["focus", "enfoque"], ["deck", "cyberdeck"], ["battle", "combate"], ["story", "historia"], ["shop", "tienda"], ["style", "estilo"], ["net", "red"]];
 const VIEWS: Record<Module, () => React.ReactElement> = { care: Care, focus: Focus, deck: Deck, battle: Battle, story: Story, shop: Shop, style: Style, net: Net };
 
 export function useHeartbeat() {
@@ -57,7 +55,7 @@ export function App() {
   useEffect(() => bridge()?.onAction((a) => {
     const s = useStore.getState();
     if (a.type === "pet") { s.dispatch({ type: "care", action: { type: "pet" } }); petReact("pet"); }
-    if (a.type === "open" && typeof a.module === "string" && MODULES.some(([m]) => m === a.module)) s.setModule(a.module as Module);
+    if (a.type === "open" && typeof a.module === "string" && MODULE_ORDER.includes(a.module as Module)) s.setModule(a.module as Module);
     if (a.type === "feed") { const food = content.shop.find((i) => i.kind === "food" && (s.pet?.inventory[i.id] ?? 0) > 0); if (food) s.dispatch({ type: "use", itemId: food.id }); else s.toast("no queda comida", "warn"); }
     if (a.type === "focus") { if (s.focus.phase === "idle") s.focusStart(); else s.focusStop(); }
   }), []);
@@ -70,79 +68,76 @@ function Device() {
   const s = useStore();
   const pet = s.pet!;
   const View = VIEWS[s.module];
-  // Subrayado de pestaña que se desliza (transform, sin animar layout).
-  const tabsRef = useRef<HTMLElement>(null);
-  const [ink, setInk] = useState<CSSProperties>({ opacity: 0 });
-  useLayoutEffect(() => {
-    const place = () => {
-      const el = tabsRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
-      if (!el) return;
-      setInk({ transform: `translateX(${el.offsetLeft + 9}px) scaleX(${Math.max(1, el.offsetWidth - 18)})` });
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [s.module]);
-  const field = FIELDS[s.look.field];
   const mood = currentMood(pet.care);
   const sp = speciesById(pet.species);
+  const hour = new Date(now).getHours();
+  const night = hour >= 20 || hour < 7;
+  const tall = useTall();
 
   useEffect(() => {
-    document.documentElement.style.setProperty("--field", field);
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { useStore.getState().closePanel(); return; }
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return;
       const n = Number(e.key);
-      if (n >= 1 && n <= MODULES.length) s.setModule(MODULES[n - 1]![0]);
+      if (n >= 1 && n <= MODULE_ORDER.length) useStore.getState().setModule(MODULE_ORDER[n - 1]!);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [field]);
+  }, []);
 
   const focusing = s.focus.phase !== "idle";
   const rem = focusing ? remainingMs(s.focus, s.focusSettings, now) : 0;
   const clock = new Date(now).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+  const idx = MODULE_ORDER.indexOf(s.module);
+  const step = (d: number) => s.setModule(MODULE_ORDER[(idx + d + MODULE_ORDER.length) % MODULE_ORDER.length]!);
+  const alert = { battle: !!(s.battle && !s.battle.state.done), deck: pet.build.attributePoints > 0 || pet.build.perkPoints > 0 };
 
   return (
-    <div className="device">
-      <div className="device-top">
-        <div className="brand"><b>NKo</b><span className="mono serial">os 0.1 · unidad {pet.id.slice(4, 8)}</span></div>
-        <div className="top-right mono">
-          {focusing && <button className="btn sm ghost" onClick={() => s.setModule("focus")}>● {s.focus.phase === "focus" ? "foco" : "descanso"} {String(Math.floor(rem / 60000)).padStart(2, "0")}:{String(Math.floor((rem % 60000) / 1000)).padStart(2, "0")}</button>}
+    <div className="room-app" data-open={s.panel ? "1" : "0"}>
+      <div className="room-world">
+        <Room active={s.panel ? s.module : null} onOpen={s.setModule} night={night} focusing={focusing} alert={alert}>
+          <div className="pet-zone"><PetStage size={tall ? 135 : 200} /></div>
+          {s.bubble && <div className="bubble" key={s.bubble.text} role="status">{s.bubble.text}</div>}
+        </Room>
+      </div>
+
+      <header className="hud">
+        <div className="hud-id">
+          <span className="seal" aria-label="NKo">NKo</span>
+          <div>
+            <div className="mono hud-meta">{sp.name.toLowerCase()} · nv {pet.level} · {MOOD[mood]}</div>
+            <div className="hud-name">{pet.name}</div>
+          </div>
+        </div>
+        <div className="hud-right mono">
+          {focusing && <button className="hud-timer" onClick={() => s.setModule("focus")}>{s.focus.phase === "focus" ? "foco" : "descanso"} {String(Math.floor(rem / 60000)).padStart(2, "0")}:{String(Math.floor((rem % 60000) / 1000)).padStart(2, "0")}</button>}
           <span>{pet.wallet.credits}c</span>
           <span className="muted">{clock}</span>
         </div>
-      </div>
+      </header>
 
-      <div className="screen" style={{ background: field }}>
-        <Scene look={s.look} field={field}>
-          <PetStage size={250} />
-        </Scene>
-        {s.bubble && <div className="bubble" key={s.bubble.text} role="status">{s.bubble.text}</div>}
-        <div className="screen-hud tl">[{sp.name.toLowerCase()} · nv {pet.level}]<div className="screen-name">{pet.name}</div></div>
-        <div className="screen-hud tr">{MOOD[mood]}<br />ternura {ternura(pet.build, pet.level, content)}</div>
-        <div className="screen-hud bl">
-          {(["hunger", "energy", "mood", "hygiene"] as const).map((k) => (
-            <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              {LABEL[k]}
-              <span style={{ width: 44, height: 5, background: "rgba(0,0,0,0.18)", borderRadius: 1, overflow: "hidden" }}>
-                <span className="hudbar" style={{ ["--v" as string]: pet.care.stats[k] / 100, background: pet.care.stats[k] < 25 ? "#a5473b" : "var(--field-ink)" }} />
-              </span>
-            </span>
-          ))}
+      <aside className="gauges" aria-label="estado">
+        {(["hunger", "energy", "mood", "hygiene"] as const).map((k) => (
+          <div key={k} className={`gauge${pet.care.stats[k] < 25 ? " low" : ""}`} title={`${LABEL[k]} ${Math.round(pet.care.stats[k])}`}>
+            <span className="gauge-tube"><i style={{ ["--v" as string]: pet.care.stats[k] / 100 }} /></span>
+            <span className="mono">{LABEL[k]}</span>
+          </div>
+        ))}
+        <div className="gauge-t mono">ternura {ternura(pet.build, pet.level, content)}</div>
+      </aside>
+
+      <section className="fusuma" aria-hidden={!s.panel} aria-label={MODULE_NAMES[s.module]} inert={!s.panel}>
+        <div className="fusuma-head">
+          <button className="hikite" onClick={s.closePanel} aria-label="cerrar (esc)"><span /></button>
+          <div className="fusuma-title"><span className="mono">{String(idx + 1).padStart(2, "0")} / 08</span>{MODULE_NAMES[s.module]}</div>
+          <div className="fusuma-nav">
+            <button className="btn sm ghost" onClick={() => step(-1)} aria-label="anterior">←</button>
+            <button className="btn sm ghost" onClick={() => step(1)} aria-label="siguiente">→</button>
+          </div>
         </div>
-      </div>
-
-      <div className="side">
-        <nav className="tabs" role="tablist" aria-label="módulos" ref={tabsRef}>
-          <span className="tab-ink" aria-hidden style={ink} />
-          {MODULES.map(([m, label], i) => (
-            <button key={m} role="tab" className="tab" aria-selected={s.module === m} onClick={() => s.setModule(m)}>
-              <span className="k">{i + 1}</span>{label}{(m === "battle" && s.battle && !s.battle.state.done) || (m === "deck" && (pet.build.attributePoints > 0 || pet.build.perkPoints > 0)) ? <span className="dot" aria-label="pendiente" /> : null}
-            </button>
-          ))}
-        </nav>
         <main className="module" key={s.module}><View /></main>
-      </div>
+      </section>
+      {!s.panel && <p className="room-hint mono">toca un objeto de la habitación · 1-8</p>}
       <Toasts />
     </div>
   );
@@ -155,3 +150,10 @@ function Toasts() {
 
 const MOOD: Record<string, string> = { happy: "contenta", ok: "tranquila", hungry: "con hambre", sleepy: "con sueño", dirty: "sucia", sad: "triste", sleeping: "durmiendo", away: "de viaje" };
 const LABEL = { hunger: "hambre", energy: "energía", mood: "ánimo", hygiene: "higiene" } as const;
+
+function useTall() {
+  const q = () => typeof window !== "undefined" && window.innerHeight > window.innerWidth * 1.1;
+  const [t, setT] = useState(q);
+  useEffect(() => { const on = () => setT(q()); window.addEventListener("resize", on); return () => window.removeEventListener("resize", on); }, []);
+  return t;
+}
