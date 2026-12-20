@@ -8,3 +8,4 @@ export * from "./phrases";
 export * from "./story";
 export * from "./enemy";
 export * from "./focus";
+export * from "./ghost";

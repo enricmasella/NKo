@@ -1,0 +1,128 @@
+import { useEffect, useRef, useState } from "react";
+import { currentMood, type SlotId } from "@nko/core";
+import { useStore } from "../store";
+import { coatOf } from "../content";
+import { Pet } from "./Pet";
+import { Spring, prefersReducedMotion } from "../hooks/spring";
+
+/** La mascota en su escena: caricias, arrastre con inercia y doble clic para saltar. */
+export function PetStage({ size: maxSize = 240 }: { size?: number }) {
+  const [size, setSize] = useState(maxSize);
+  const pet = useStore((s) => s.pet)!;
+  const look = useStore((s) => s.look);
+  const dispatch = useStore((s) => s.dispatch);
+  const say = useStore((s) => s.say);
+  const [poke, setPoke] = useState(0);
+  const [reaction, setReaction] = useState<"eat" | "pet" | "hit" | "jump" | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const x = useRef(new Spring(0, 90, 11));
+  const drag = useRef<{ startX: number; base: number; moved: boolean; lastX: number; lastT: number; v: number } | null>(null);
+  const lastPet = useRef(0);
+
+  const coat = coatOf(pet.species, pet.coat);
+  const mood = currentMood(pet.care);
+  const cyber: Partial<Record<SlotId, boolean>> = {};
+  for (const [slot, ids] of Object.entries(pet.build.implants)) if (ids && ids.length) cyber[slot as SlotId] = true;
+
+  // Tamaño según la pantalla disponible (móvil vs escritorio).
+  useEffect(() => {
+    const parent = stage.current?.parentElement;
+    if (!parent) return;
+    const ro = new ResizeObserver(([e]) => {
+      const h = e!.contentRect.height, w = e!.contentRect.width;
+      const v = Math.round(Math.max(120, Math.min(maxSize * 1.25, h * 0.5, w * 0.6)));
+      setSize(v);
+      parent.closest<HTMLElement>(".screen")?.style.setProperty("--pet-h", `${Math.round(v * 0.92)}px`);
+    });
+    ro.observe(parent);
+    return () => ro.disconnect();
+  }, [maxSize]);
+
+  useEffect(() => {
+    let raf = 0, last = performance.now();
+    const frame = (t: number) => {
+      const dt = Math.min(0.033, (t - last) / 1000);
+      last = t;
+      if (!drag.current) x.current.step(dt);
+      if (stage.current) stage.current.style.transform = `translateX(calc(-50% + ${x.current.value.toFixed(1)}px))`;
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Reacciones externas (comer, jugar…) disparadas desde los módulos.
+  useEffect(() => {
+    const onReact = (e: Event) => {
+      const r = (e as CustomEvent<"eat" | "pet" | "hit" | "jump">).detail;
+      setReaction(r);
+      setPoke((p) => p + 1);
+      setTimeout(() => setReaction(null), r === "eat" ? 900 : 700);
+    };
+    window.addEventListener("nko:react", onReact);
+    return () => window.removeEventListener("nko:react", onReact);
+  }, []);
+
+  const onDown = (e: React.PointerEvent) => {
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    drag.current = { startX: e.clientX, base: x.current.value, moved: false, lastX: e.clientX, lastT: performance.now(), v: 0 };
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.startX;
+    if (Math.abs(dx) > 4) d.moved = true;
+    const max = (stage.current?.parentElement?.clientWidth ?? 600) / 2 - size / 2.4;
+    const v = d.base + dx;
+    x.current.value = Math.max(-max, Math.min(max, v));
+    const now = performance.now();
+    d.v = (e.clientX - d.lastX) / Math.max(1, now - d.lastT) * 1000;
+    d.lastX = e.clientX; d.lastT = now;
+  };
+  const onUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (d.moved) {
+      const max = (stage.current?.parentElement?.clientWidth ?? 600) / 2 - size / 2.4;
+      x.current.velocity = prefersReducedMotion() ? 0 : d.v * 0.4;
+      x.current.target = Math.max(-max, Math.min(max, x.current.value + d.v * 0.12));
+      return;
+    }
+    const now = Date.now();
+    setReaction("pet");
+    setPoke((p) => p + 1);
+    setTimeout(() => setReaction(null), 650);
+    if (now - lastPet.current > 1500) {
+      lastPet.current = now;
+      dispatch({ type: "care", action: { type: "pet" } });
+      if (Math.random() < 0.35) say(["Mmm, ahí, justo ahí.", "Prrr… ¿eso es un abrazo?", "Otra vez. Otra vez."][Math.floor(Math.random() * 3)]!, 2500);
+    }
+  };
+  const onDouble = () => {
+    setReaction("jump");
+    setPoke((p) => p + 1);
+    setTimeout(() => setReaction(null), 500);
+  };
+
+  if (pet.care.away) {
+    return (
+      <div className="pet-stage" style={{ cursor: "default", bottom: "30%" }}>
+        <div className="card" style={{ background: "var(--ink)", color: "#161819", maxWidth: 280, border: 0 }}>
+          <div className="mono" style={{ color: "#555" }}>[de viaje]</div>
+          <p style={{ margin: "6px 0 12px" }}>{pet.name} se ha ido de viaje porque llevaba mucho sin cuidados. Nunca muere: llámala y volverá.</p>
+          <button className="btn primary" onClick={() => dispatch({ type: "care", action: { type: "callBack" } })}>llamar a {pet.name}</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={stage} className="pet-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onDoubleClick={onDouble}
+      role="button" tabIndex={0} aria-label={`acariciar a ${pet.name}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onUp(); } }}>
+      <Pet species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={mood} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size * look.size} title={pet.name} />
+    </div>
+  );
+}
+
+export const react = (r: "eat" | "pet" | "hit" | "jump") => window.dispatchEvent(new CustomEvent("nko:react", { detail: r }));

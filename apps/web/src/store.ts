@@ -1,0 +1,310 @@
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import {
+  advancePet, applyEvent, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
+  pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
+  type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
+  type GhostCard, type Habit, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
+} from "@nko/core";
+import { content } from "./content";
+import { DEFAULT_LOOK, type Look } from "./look";
+import { uid } from "./ids";
+
+export type Module = "care" | "focus" | "deck" | "battle" | "story" | "shop" | "style" | "net";
+
+export interface Toast { id: string; text: string; tone: "ok" | "warn" | "info" }
+
+interface BattleSession { state: BattleState; enemyId: string | null; storyNode: string | null; rewarded: boolean }
+
+interface Data {
+  deviceId: string;
+  pet: PetState | null;
+  look: Look;
+  events: EventEnvelope[];
+  focus: FocusState;
+  focusSettings: FocusSettings;
+  sessions: FocusSession[];
+  tasks: Task[];
+  habits: Habit[];
+  wellbeing: Wellbeing;
+  settings: { sound: boolean; reducedMotion: boolean; talkative: number; notifications: boolean };
+  rivals: GhostCard[];
+}
+
+interface UI {
+  module: Module;
+  toasts: Toast[];
+  bubble: { text: string; until: number } | null;
+  battle: BattleSession | null;
+}
+
+interface Actions {
+  adopt(name: string, species: SpeciesId, coat: string): void;
+  dispatch(event: PetEvent): boolean;
+  tick(now: number): void;
+  setModule(m: Module): void;
+  toast(text: string, tone?: Toast["tone"]): void;
+  dismissToast(id: string): void;
+  say(text: string, ms?: number): void;
+  setLook(patch: Partial<Look>): void;
+  setSettings(patch: Partial<Data["settings"]>): void;
+  // enfoque
+  focusStart(label?: string, taskId?: string | null): void;
+  focusPause(): void;
+  focusResume(): void;
+  focusStop(): void;
+  setFocusSettings(patch: Partial<FocusSettings>): void;
+  addTask(title: string, extra?: Partial<Task>): void;
+  updateTask(id: string, patch: Partial<Task>): void;
+  removeTask(id: string): void;
+  addHabit(name: string, icon: string): void;
+  toggleHabitToday(id: string): void;
+  removeHabit(id: string): void;
+  drinkWater(delta?: number): void;
+  tookBreak(): void;
+  // combate
+  startBattle(enemyId: string, storyNode?: string | null, opponent?: FighterInput): void;
+  battleRound(actions?: Action[]): void;
+  battleAuto(): void;
+  endBattle(): void;
+  resetAll(): void;
+  addRival(card: GhostCard): void;
+  removeRival(name: string): void;
+}
+
+export type Store = Data & UI & Actions;
+
+const initialData = (): Data => ({
+  deviceId: uid("dev_"),
+  pet: null,
+  look: DEFAULT_LOOK,
+  events: [],
+  focus: newFocus(),
+  focusSettings: DEFAULT_FOCUS,
+  sessions: [],
+  tasks: [],
+  habits: [],
+  wellbeing: newWellbeing(Date.now()),
+  settings: { sound: true, reducedMotion: false, talkative: 2, notifications: true },
+  rivals: [],
+});
+
+const MAX_EVENTS = 1000;
+const IS_OVERLAY = typeof location !== "undefined" && location.hash.startsWith("#overlay");
+const readOnly: Storage = { getItem: (k) => localStorage.getItem(k), setItem: () => {}, removeItem: () => {}, clear: () => {}, key: () => null, length: 0 };
+
+export const playerFighter = (pet: PetState): FighterInput => ({
+  id: pet.id, name: pet.name, species: pet.species, level: pet.level, build: pet.build, care: pet.care.stats, strategy: "balanced",
+});
+
+export const useStore = create<Store>()(
+  persist(
+    (set, get) => ({
+      ...initialData(),
+      module: "care",
+      toasts: [],
+      bubble: null,
+      battle: null,
+
+      adopt(name, species, coat) {
+        const now = Date.now();
+        const pet = newPet({ id: uid("pet_"), name: name.trim().slice(0, 20) || "NKo", species, coat, now });
+        set({ pet, events: [], module: "care" });
+        get().say(`¡Hola! Soy ${pet.name}. Este aparato es ahora nuestra casa.`, 6000);
+      },
+
+      dispatch(event) {
+        const { pet, deviceId } = get();
+        if (!pet) return false;
+        const env: EventEnvelope = { id: uid("ev_"), petId: pet.id, deviceId, ts: Date.now(), event };
+        const r = applyEvent(pet, env, content);
+        if (!r.ok) {
+          get().toast(REASONS[r.reason] ?? "no se puede", "warn");
+          return false;
+        }
+        set((s) => ({ pet: r.pet, events: [...s.events, env].slice(-MAX_EVENTS) }));
+        return true;
+      },
+
+      tick(now) {
+        const s = get();
+        if (s.pet) set({ pet: advancePet(s.pet, now) });
+        const r = tickFocus(s.focus, s.focusSettings, now, () => uid("fs_"));
+        if (r.changed) {
+          set({ focus: r.state });
+          if (r.completed) {
+            const done = r.completed;
+            set((st) => ({
+              sessions: [...st.sessions, done].slice(-2000),
+              tasks: st.tasks.map((t) => (t.id === done.taskId ? { ...t, pomos: t.pomos + 1 } : t)),
+            }));
+            const rw = focusReward(done.minutes);
+            get().dispatch({ type: "reward", credits: rw.credits, xp: rw.xp });
+            get().dispatch({ type: "care", action: { type: "pet" } });
+            get().say(`¡${done.minutes} min de foco! +${rw.credits} créditos. Toca descanso.`, 7000);
+            notify("NKo", `Pomodoro completado. Descansa ${r.state.phase === "longBreak" ? s.focusSettings.longMin : s.focusSettings.shortMin} min.`);
+          } else {
+            get().say("Descanso terminado. ¿Otro bloque?", 5000);
+            notify("NKo", "Se acabó el descanso.");
+          }
+        }
+        if (s.bubble && s.bubble.until < now) set({ bubble: null });
+      },
+
+      setModule: (module) => set({ module }),
+      toast(text, tone = "info") {
+        const t = { id: uid("t_"), text, tone };
+        set((s) => ({ toasts: [...s.toasts.slice(-3), t] }));
+        setTimeout(() => get().dismissToast(t.id), 3200);
+      },
+      dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+      say: (text, ms = 4500) => set({ bubble: { text, until: Date.now() + ms } }),
+      setLook: (patch) => set((s) => ({ look: { ...s.look, ...patch } })),
+      setSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
+
+      focusStart(label, taskId) {
+        set((s) => ({ focus: startFocus(s.focus, Date.now(), { label, taskId }) }));
+        get().say("Modo foco. Me quedo calladita.", 3500);
+      },
+      focusPause: () => set((s) => ({ focus: pauseFocus(s.focus, Date.now()) })),
+      focusResume: () => set((s) => ({ focus: resumeFocus(s.focus, Date.now()) })),
+      focusStop: () => set((s) => ({ focus: stopFocus(s.focus) })),
+      setFocusSettings: (patch) => set((s) => ({ focusSettings: sanitizeFocus({ ...s.focusSettings, ...patch }) })),
+      addTask(title, extra) {
+        if (!title.trim()) return;
+        set((s) => ({ tasks: [...s.tasks, newTask(uid("tk_"), title, Date.now(), extra)].slice(-500) }));
+      },
+      updateTask(id, patch) {
+        const before = get().tasks.find((t) => t.id === id);
+        set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch, doneAt: patch.done === undefined ? t.doneAt : patch.done ? Date.now() : null } : t)) }));
+        if (before && !before.done && patch.done) {
+          get().dispatch({ type: "reward", credits: 5, xp: 5 });
+          get().say(pick(["¡Una menos!", "Tachada. Qué gusto.", "+5 créditos. Sigue así."]), 3000);
+        }
+      },
+      removeTask: (id) => set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) })),
+      addHabit(name, icon) {
+        if (!name.trim()) return;
+        set((s) => ({ habits: [...s.habits, { id: uid("hb_"), name: name.trim().slice(0, 40), icon, days: [0, 1, 2, 3, 4, 5, 6], log: [] }].slice(-50) }));
+      },
+      toggleHabitToday(id) {
+        const day = dayKey(new Date());
+        const h = get().habits.find((x) => x.id === id);
+        const wasDone = h?.log.includes(day);
+        set((s) => ({ habits: s.habits.map((x) => (x.id === id ? toggleHabit(x, day) : x)) }));
+        if (h && !wasDone) get().dispatch({ type: "reward", credits: 3, xp: 3 });
+      },
+      removeHabit: (id) => set((s) => ({ habits: s.habits.filter((h) => h.id !== id) })),
+      drinkWater(delta = 1) {
+        const day = dayKey(new Date());
+        set((s) => {
+          const cur = s.wellbeing.water[day] ?? 0;
+          return { wellbeing: { ...s.wellbeing, water: { ...s.wellbeing.water, [day]: Math.max(0, Math.min(30, cur + delta)) } } };
+        });
+        if (delta > 0) get().say(pick(["Glu glu. Bien hecho.", "Hidratación +1.", "Yo también quiero agua… de refrigerante."]), 2500);
+      },
+      tookBreak: () => set((s) => ({ wellbeing: { ...s.wellbeing, lastBreak: Date.now() } })),
+
+      startBattle(enemyId, storyNode = null, opponent) {
+        const pet = get().pet;
+        if (!pet) return;
+        if (pet.care.away) return get().toast("está de viaje", "warn");
+        if (pet.care.sleeping) return get().toast("está durmiendo", "warn");
+        const enemy = content.enemies.find((e) => e.id === enemyId);
+        const foe = opponent ?? (enemy ? enemyFighter(enemy, content) : null);
+        if (!foe) return;
+        const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
+        set({ battle: { state: createBattle(playerFighter(pet), foe, seed, content), enemyId, storyNode, rewarded: false }, module: "battle" });
+      },
+      battleRound(actions) {
+        const b = get().battle;
+        if (!b || b.state.done) return;
+        const state = playRound(b.state, content, actions ? { a: actions } : {});
+        set({ battle: { ...b, state } });
+        if (state.done && !b.rewarded) {
+          const won = state.winner === 0;
+          get().dispatch({ type: "battleResult", won });
+          set({ battle: { ...b, state, rewarded: true } });
+          get().say(pick(content.phrases[won ? "battleWin" : "battleLose"] ?? ["gg"]), 4000);
+        }
+      },
+      battleAuto() {
+        const b = get().battle;
+        if (!b) return;
+        let state = b.state;
+        while (!state.done) state = playRound(state, content);
+        set({ battle: { ...b, state } });
+        if (!b.rewarded) {
+          const won = state.winner === 0;
+          get().dispatch({ type: "battleResult", won });
+          set({ battle: { ...b, state, rewarded: true } });
+        }
+      },
+      endBattle: () => set({ battle: null }),
+      addRival: (card) => set((s) => ({ rivals: [...s.rivals.filter((r) => r.name !== card.name), card].slice(-30) })),
+      removeRival: (name) => set((s) => ({ rivals: s.rivals.filter((r) => r.name !== name) })),
+      resetAll: () => set({ ...initialData(), battle: null, bubble: null, module: "care" }),
+    }),
+    {
+      name: "nko:v1",
+      version: 1,
+      // La ventana overlay solo lee: nunca escribe, para no pisar el estado de la ventana principal.
+      storage: createJSONStorage(() => (IS_OVERLAY ? readOnly : localStorage)),
+      partialize: (s) => {
+        const { module, toasts, bubble, battle, ...rest } = s;
+        void module; void toasts; void bubble; void battle;
+        return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function")) as unknown as Data;
+      },
+      merge: (persisted, current) => {
+        // Defensa ante datos corruptos o manipulados: solo aceptamos un objeto con la forma esperada.
+        const p = persisted as Partial<Data> | null;
+        if (!p || typeof p !== "object") return current;
+        const safe: Partial<Data> = {};
+        if (p.pet && typeof p.pet === "object" && typeof p.pet.id === "string" && content.species.some((s) => s.id === p.pet!.species)) safe.pet = p.pet;
+        if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look };
+        for (const k of ["events", "sessions", "tasks", "habits", "rivals"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];
+        for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
+        if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;
+        return { ...current, ...safe };
+      },
+    },
+  ),
+);
+
+// Otra ventana (overlay de escritorio) cambió el estado: lo recargamos.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key === "nko:v1") void useStore.persist.rehydrate();
+  });
+}
+
+function sanitizeFocus(s: FocusSettings): FocusSettings {
+  const c = (v: number, min: number, max: number) => Math.max(min, Math.min(max, Math.round(v) || min));
+  return { focusMin: c(s.focusMin, 1, 180), shortMin: c(s.shortMin, 1, 60), longMin: c(s.longMin, 1, 90), longEvery: c(s.longEvery, 2, 8), autoStartBreaks: !!s.autoStartBreaks };
+}
+
+function pick<T>(list: readonly T[]): T {
+  return list[Math.floor(Math.random() * list.length)]!;
+}
+
+function notify(title: string, body: string) {
+  const st = useStore.getState().settings;
+  if (!st.notifications || typeof Notification === "undefined") return;
+  if (Notification.permission === "granted" && document.hidden) new Notification(title, { body, icon: "./icon.svg", silent: !st.sound });
+}
+
+const REASONS: Record<string, string> = {
+  "no-credits": "no hay créditos suficientes",
+  "not-owned": "no lo tienes",
+  owned: "ya lo tienes",
+  "slot-full": "esa ranura está llena",
+  "deck-full": "el cyberdeck está lleno",
+  "no-deck": "necesitas un SO cyberdeck",
+  "no-points": "no quedan puntos",
+  locked: "atributo insuficiente",
+  max: "ya está al máximo",
+  away: "está de viaje",
+  "already-claimed": "ya cobraste hoy",
+  "not-for-sale": "no se vende",
+  "bad-name": "nombre no válido",
+};

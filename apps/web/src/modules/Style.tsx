@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { useStore } from "../store";
+import { content, speciesById } from "../content";
+import { COSMETIC_SLOT, FIELDS, LED_COLORS, type Look } from "../look";
+import { Pet } from "../components/Pet";
+
+const SLOT_LABEL: Record<string, string> = { hat: "cabeza", neck: "cuello", eyes: "ojos", body: "cuerpo", ears: "orejas" };
+
+export function Style() {
+  const pet = useStore((s) => s.pet)!;
+  const look = useStore((s) => s.look);
+  const setLook = useStore((s) => s.setLook);
+  const dispatch = useStore((s) => s.dispatch);
+  const settings = useStore((s) => s.settings);
+  const setSettings = useStore((s) => s.setSettings);
+  const [name, setName] = useState(pet.name);
+  const sp = speciesById(pet.species);
+  const owned = content.shop.filter((i) => i.kind === "cosmetic" && (pet.inventory[i.id] ?? 0) > 0);
+
+  return (
+    <div className="module-enter">
+      <header>
+        <span className="tag">módulo 07 · estilo</span>
+        <h1 className="h1">Hazla tuya.</h1>
+        <p className="lede">Pelaje, ojos, ropa, LEDs del cyberware, escena y color de la pantalla. Los cambios se ven en directo.</p>
+      </header>
+
+      <section>
+        <h2 className="h2">Nombre</h2>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); dispatch({ type: "rename", name }); }}>
+          <input className="input" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} aria-label="nombre" />
+          <button className="btn" type="submit" disabled={name.trim() === pet.name}>guardar</button>
+        </form>
+      </section>
+
+      <section>
+        <div className="card-head"><h2 className="h2">Pelaje</h2><span className="tag">{sp.name}</span></div>
+        <div className="grid3">
+          {sp.coats.map((c) => (
+            <button key={c.id} className={`card hover ${pet.coat === c.id ? "sel" : ""}`} onClick={() => dispatch({ type: "recolor", coat: c.id })} aria-pressed={pet.coat === c.id} style={{ display: "grid", justifyItems: "center", gap: 4, padding: 10 }}>
+              <Pet species={pet.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={{ ...look, hat: null, neck: null, eyes: null, body: null, ears: null }} cyber={{}} size={84} still />
+              <span className="small">{c.name}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid2">
+        <div>
+          <h2 className="h2">Ojos</h2>
+          <div className="row">
+            {(["round", "sleepy", "sparkle"] as Look["eyeShape"][]).map((e) => (
+              <button key={e} className={`btn sm ${look.eyeShape === e ? "primary" : ""}`} onClick={() => setLook({ eyeShape: e })}>{{ round: "redondos", sleepy: "dormilones", sparkle: "brillantes" }[e]}</button>
+            ))}
+          </div>
+          <label className="row small" style={{ marginTop: 12 }}><input type="checkbox" checked={look.blush} onChange={(e) => setLook({ blush: e.target.checked })} /> rubor en las mejillas</label>
+        </div>
+        <div>
+          <h2 className="h2">Tamaño</h2>
+          <input type="range" min={0.8} max={1.25} step={0.05} value={look.size} onChange={(e) => setLook({ size: Number(e.target.value) })} style={{ width: "100%" }} aria-label="tamaño" />
+          <div className="mono muted num">{Math.round(look.size * 100)} %</div>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="h2">Ropa y accesorios</h2>
+        {owned.length === 0 && <p className="muted small">Aún no tienes ropa. La tienda tiene gorros, bufandas, visores…</p>}
+        <div className="grid2">
+          {owned.map((i) => {
+            const slot = COSMETIC_SLOT[i.id];
+            if (!slot) return null;
+            const on = look[slot] === i.id;
+            return (
+              <button key={i.id} className={`card hover ${on ? "sel" : ""}`} style={{ textAlign: "left" }} onClick={() => setLook({ [slot]: on ? null : i.id })} aria-pressed={on}>
+                <div className="card-head"><span className="card-title">{i.name}</span><span className="tag">{SLOT_LABEL[slot]}</span></div>
+                <div className="muted small">{on ? "puesto · toca para quitar" : "toca para ponértelo"}</div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="grid2">
+        <div>
+          <h2 className="h2">LEDs del cyberware</h2>
+          <div className="row">
+            {LED_COLORS.map((c) => <button key={c} className="swatch" style={{ background: c }} aria-pressed={look.led === c} aria-label={`led ${c}`} onClick={() => setLook({ led: c })} />)}
+          </div>
+          <label className="row small" style={{ marginTop: 12 }}><input type="checkbox" checked={look.showCyberware} onChange={(e) => setLook({ showCyberware: e.target.checked })} /> mostrar cyberware</label>
+        </div>
+        <div>
+          <h2 className="h2">Pantalla</h2>
+          <div className="row">
+            {(Object.keys(FIELDS) as Look["field"][]).map((f) => <button key={f} className="swatch" style={{ background: FIELDS[f], borderRadius: 4 }} aria-pressed={look.field === f} aria-label={`campo ${f}`} onClick={() => setLook({ field: f })} />)}
+          </div>
+          <div className="row" style={{ marginTop: 12 }}>
+            {(["room", "rooftop", "lab"] as Look["scene"][]).map((s) => <button key={s} className={`btn sm ${look.scene === s ? "primary" : ""}`} onClick={() => setLook({ scene: s })}>{{ room: "cuarto", rooftop: "azotea", lab: "taller" }[s]}</button>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="card">
+        <h2 className="h2">Ajustes</h2>
+        <div style={{ display: "grid", gap: 10 }}>
+          <label className="row small"><input type="checkbox" checked={settings.notifications} onChange={(e) => setSettings({ notifications: e.target.checked })} /> notificaciones (pomodoro, descansos)</label>
+          <label className="row small"><input type="checkbox" checked={settings.sound} onChange={(e) => setSettings({ sound: e.target.checked })} /> sonido</label>
+          <label className="small" style={{ display: "grid", gap: 4 }}>cuánto habla
+            <input type="range" min={0} max={3} step={1} value={settings.talkative} onChange={(e) => setSettings({ talkative: Number(e.target.value) })} aria-label="cuánto habla" />
+            <span className="mono muted">{["nada", "poco", "normal", "mucho"][settings.talkative]}</span>
+          </label>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -43,7 +43,8 @@ export type PetEvent =
   | { type: "storyGo"; chapter: string; node: string; flag?: string; complete?: string }
   | { type: "daily"; day: string }
   | { type: "move"; location: PetState["location"] }
-  | { type: "rename"; name: string };
+  | { type: "rename"; name: string }
+  | { type: "recolor"; coat: string };
 
 export interface EventEnvelope { id: string; petId: string; deviceId: string; ts: number; event: PetEvent }
 
@@ -168,6 +169,10 @@ export function applyEvent(pet0: PetState, env: { ts: number; event: PetEvent },
       return ok({ ...pet, location: e.location });
     case "rename":
       return e.name.trim().length === 0 || e.name.length > 20 ? fail(pet, "bad-name") : ok({ ...pet, name: e.name.trim() });
+    case "recolor": {
+      const sp = content.species.find((s) => s.id === pet.species);
+      return sp?.coats.some((c) => c.id === e.coat) ? ok({ ...pet, coat: e.coat }) : fail(pet, "bad-coat");
+    }
   }
 }
 
