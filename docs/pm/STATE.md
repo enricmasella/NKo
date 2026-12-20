@@ -1,24 +1,33 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-20
+Última actualización: 2026-12-20 (desarrollo autónomo mientras NK no estaba)
 
-## Hecho
-- Repo público creado y vinculado.
-- Plan v2 aprobado: `ARCHITECTURE.md`, `GAME_DESIGN.md`, `ROADMAP.md`.
+## Hecho (cada fase en su rama `feat/*`, apiladas; nada mergeado a `main`)
+| Fase | Rama | Qué hay |
+|---|---|---|
+| 0 Base + 3 builds/combate + 4 historia + productividad | `feat/fase-0-base` | core puro (cuidado, builds, combate determinista, eventos, historia, foco, fantasmas), contenido JSON validado, app React/PWA con 8 módulos |
+| 1 Escritorio | `feat/fase-1-escritorio` | Electron: overlay transparente click-through, bandeja, ventana principal en bandeja |
+| 5 Móvil | `feat/fase-5-movil` | Capacitor 9, proyecto Android generado, notificaciones del pomodoro |
+| 6-8 Online (esqueleto) | `feat/fase-6-8-online` | Supabase: tablas con RLS, Edge Function `battle`, cuenta por código al email |
+| Revisión de diseño 1 | `feat/revision-diseno-1` | anti-slop en verde en las 9 pantallas, ritmo vertical, barras sin reflow |
 
-## En curso
-| Feature | Rama | Hilo | Notas |
-|---|---|---|---|
+Cada rama parte de la anterior: `feat/revision-diseno-1` contiene todo.
+
+## Validación
+- `pnpm --filter @nko/core test`: 30/30. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
+- Electron: prueba de humo `NKO_SMOKE=1` carga app y overlay sin errores.
+- QA en navegador a 1440 y 375. anti-slop: 0 hallazgos que bloqueen (quedan avisos de filas densas en tienda/cyberdeck).
+- No probado: instalador `.exe` (electron-builder), APK en dispositivo, Supabase real (no hay proyecto creado), iOS.
 
 ## Pendiente
-- Imagen de referencia del estilo.
+- Arte: variantes de color y hoja de cyberware de la nutria (límite de Gemini).
+- Build híbrida Net+Ghost demasiado débil (≈0,5 %).
+- Sync por eventos (hoy instantánea, gana la última). PvP en directo (Realtime).
+- Esconder la mascota en pantalla completa; multi-monitor.
+- Fase 2 (arte definitivo con Rive) sustituida por SVG paramétrico: ver DECISIONS.
 
 ## Bloqueado
 | Feature | Bloqueada por | Qué falta |
 |---|---|---|
-| Fase 2 (arte) | Referencia visual | Imagen de NK |
-
-## Últimos cambios
-- Nombres reales del género en `GAME_DESIGN.md` + glosario de riesgo de marcas.
-- Stack: React + Electron + Capacitor + Supabase gratuito.
-- Añadido diseño de juego: builds, implantes, hacks, historia, PvP.
+| Online real | Proyecto Supabase | NK crea el proyecto gratis y sigue `ONLINE.md` |
+| Firma de instaladores | Certificados | Decidir si se firma (coste) |

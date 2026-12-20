@@ -58,6 +58,10 @@
 - Después: PvP en directo por Realtime.
 - **Listo cuando**: dos cuentas pueden retarse y el servidor rechaza un resultado manipulado.
 
+## Fase P — Productividad (NK, 2026-12-20)
+- Pomodoro, sesiones por asignatura, tareas, hábitos con racha, agua, aviso de descanso, estadísticas semanales. Hecho en .
+- Siguiente: calendario, notas rápidas, modo no molestar sincronizado con el pomodoro, widgets de móvil.
+
 ## Fase 9 — Publicación y comunidad
 - Releases firmadas en GitHub, Google Play, guía para aportar contenido, idiomas (es / en), macOS y Linux. App Store si hay cuenta de Apple.
 - Capítulos de historia 3+ y atributo ECO.
@@ -65,15 +69,15 @@
 ## Orden de implementación
 | # | Feature | Prioridad | Depende de | Estado |
 |---|---|---|---|---|
-| 0 | Base del proyecto | Alta | — | Pendiente |
-| 1 | Mascota de escritorio | Alta | 0 | Pendiente |
-| 2 | Arte definitivo | Alta | Imagen de NK | Pendiente |
-| 3 | Builds y combate | Alta | 0 | Pendiente |
-| 4 | Modo historia 1-2 | Media | 3 | Pendiente |
-| 5 | App móvil | Media | 0 (mejor tras 3) | Pendiente |
-| 6 | Cuentas y sync | Media | 1, 5 | Pendiente |
-| 7 | Economía y tienda | Media | 6 | Pendiente |
-| 8 | Amigos y batallas | Media | 3, 6 | Pendiente |
+| 0 | Base del proyecto | Alta | — | Hecho (feat/fase-0-base) |
+| 1 | Mascota de escritorio | Alta | 0 | Hecho (feat/fase-1-escritorio) |
+| 2 | Arte definitivo | Alta | Imagen de NK | Sustituido por SVG paramétrico (ver DECISIONS) |
+| 3 | Builds y combate | Alta | 0 | Hecho (en feat/fase-0-base) |
+| 4 | Modo historia 1-2 | Media | 3 | Hecho (en feat/fase-0-base) |
+| 5 | App móvil | Media | 0 (mejor tras 3) | Hecho, falta probar APK (feat/fase-5-movil) |
+| 6 | Cuentas y sync | Media | 1, 5 | Esqueleto (feat/fase-6-8-online) |
+| 7 | Economía y tienda | Media | 6 | Tienda local hecha; validación en servidor pendiente |
+| 8 | Amigos y batallas | Media | 3, 6 | Fantasmas offline + Edge Function; Realtime pendiente |
 | 9 | Publicación | Baja | todo | Pendiente |
 
 ## Dependencias

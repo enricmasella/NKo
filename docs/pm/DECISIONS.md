@@ -54,3 +54,36 @@
 - Por qué:
 - Impacto:
 -->
+
+## 2026-12-20 — Una sola UI para todas las plataformas (Claude, NK delegó)
+- Decisión: `apps/web` (React + Vite) es la interfaz de web/PWA, Electron y Capacitor. No hay `packages/ui` ni `packages/pet` separados.
+- Por qué: menos código duplicado; Electron y Capacitor solo envuelven el build.
+
+## 2026-12-20 — Mascotas en SVG paramétrico en vez de Rive (Claude)
+- Problema: la fase 2 planeaba Rive con arte final; no hay ilustrador y Gemini solo da referencias.
+- Decisión: las 5 especies se dibujan en SVG generado por código (`Pet.tsx`) con muelles en JS (mirada, salto, aplastamiento, cola). Pelajes, ojos, accesorios y cyberware visibles son parámetros.
+- Impacto: personalización infinita y ligera. Las imágenes de Gemini quedan como referencia (`docs/art`). Se puede pasar a Rive más tarde sin tocar core.
+
+## 2026-12-20 — Historia en JSON propio, no Ink (Claude)
+- Decisión: capítulos como grafo de nodos JSON validado con Zod (`chapters.json`).
+- Por qué: sin dependencia extra, validable en CI y re-simulable. Ink sigue siendo opción si la narrativa crece.
+
+## 2026-12-20 — Overlay de escritorio de solo lectura (Claude)
+- Decisión: la ventana overlay nunca escribe en localStorage; lee del mismo almacenamiento y manda acciones a la ventana principal por IPC con lista blanca.
+- Por qué: evita carreras entre dos ventanas escribiendo la misma partida.
+
+## 2026-12-20 — Equilibrio del combate (Claude)
+- Decisión: armadura en porcentaje, guardia tras aturdir, IA de hacks por puntuación, habilidades activas separadas de pasivas. Simulador `pnpm balance`: builds puras entre 45 % y 56 %.
+- Pendiente: el híbrido Net+Ghost queda muy bajo.
+
+## 2026-12-20 — Productividad como módulo principal (NK: "uso diario, no infantil")
+- Decisión: módulo Enfoque con pomodoro (25/5/15), sesiones por asignatura, tareas con prioridad y fecha, hábitos con racha, agua y aviso de descanso. El foco da créditos y experiencia a la mascota.
+
+## 2026-12-20 — Códigos de fantasma para PvP sin servidor (Claude)
+- Decisión: la build se exporta como código `NKO1.` (base64url, máx. 8000) validado con `parseGhost` (puntos posibles para el nivel, ids existentes). Sirve offline entre amigos; con Supabase el servidor valida y simula.
+
+## 2026-12-20 — Dirección de arte "dispositivo reparado" (Claude)
+- Decisión: ver `docs/art/ART_DIRECTION.md`. Fondo grafito, campos pastel, Bricolage Grotesque + Departure Mono, sombras duras cortas, rejilla LCD solo en la pantalla de la mascota. Sin neón saturado ni violetas.
+
+## 2026-12-20 — Online opcional con Supabase y login por código (Claude)
+- Decisión: la app funciona 100 % local; con variables de entorno activa cuenta (OTP por email, sin contraseñas), subir/bajar mascota, amigos y duelos validados en Edge Function. Ver `ONLINE.md`.
