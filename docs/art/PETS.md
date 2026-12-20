@@ -24,7 +24,7 @@ Cada especie tiene 5 pelajes naturales para elegir al empezar.
 |---|---|---|
 | Oso | pardo, negro, polar, panda, malayo (media luna dorada) | ![](ref/11-oso-colores.png) |
 | Hámster | dorado, blanco, ruso gris con raya, panda, canela | ![](ref/12-hamster-colores.png) |
-| Nutria | marrón, chocolate con cara plateada, rubia, gris carbón, rojiza | pendiente (límite de Gemini) |
+| Nutria | marrón, chocolate con cara plateada, rubia, gris carbón, rojiza | generada en Gemini (chat "Cyberpunk Pet Lineup", 2026-12-20); sin descargar, falta permiso de NK |
 | Mono | marrón, dorado, negro, plateado, rojizo | ![](ref/14-mono-colores.png) |
 | Ajolote | leucístico rosa, salvaje, dorado albino, melánico, cobre | ![](ref/15-ajolote-colores.png) |
 
