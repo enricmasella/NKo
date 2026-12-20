@@ -1,0 +1,30 @@
+# Configuración local de Supabase para NKo (supabase start).
+project_id = "nko"
+
+[api]
+enabled = true
+port = 54321
+max_rows = 500
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["app://nko", "https://localhost", "capacitor://localhost"]
+enable_signup = true
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+otp_length = 6
+
+[auth.rate_limit]
+email_sent = 4
+sign_in_sign_ups = 30
+
+[functions.battle]
+verify_jwt = true

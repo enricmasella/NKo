@@ -2,6 +2,7 @@ import { useState } from "react";
 import { decodeGhost, encodeGhost, parseGhost, toGhost } from "@nko/core";
 import { useStore } from "../store";
 import { content } from "../content";
+import { Account } from "./Account";
 
 export function Net() {
   const pet = useStore((s) => s.pet)!;
@@ -84,10 +85,7 @@ export function Net() {
         {rivals.length === 0 && <p className="muted small">Sin rivales aún.</p>}
       </section>
 
-      <section className="card">
-        <div className="card-head"><span className="card-title">Cuenta y sincronización</span><span className="tag">pendiente de servidor</span></div>
-        <p className="muted small" style={{ margin: "8px 0 0" }}>Con una cuenta (gratis) tu mascota viaja entre el ordenador y el móvil, puedes visitar a otras mascotas y jugar duelos en directo. Mientras tanto, todo se guarda en este dispositivo.</p>
-      </section>
+      <Account />
 
       <section className="card">
         <span className="card-title">Copia de seguridad</span>
