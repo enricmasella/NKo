@@ -1,72 +1,82 @@
 # Arquitectura — NKo
 
-> Estado: **propuesta**. Las decisiones marcadas con ❓ están pendientes de NK (ver `DECISIONS.md`). No hay código todavía.
+> Estado: **plan v2, pendiente de aprobación de NK** (2026-12-20). No hay código todavía.
+> Diseño del juego (builds, implantes, hacks, historia, batallas): [`GAME_DESIGN.md`](GAME_DESIGN.md). Orden de trabajo: [`ROADMAP.md`](ROADMAP.md).
 
-NKo es una mascota virtual estilo tamagotchi, **gratuita y de código abierto**:
+NKo es una mascota virtual **cute cyberpunk**, gratuita y de código abierto, que además es un **juego de estrategia con builds**:
 
-- **PC**: la mascota vive suelta por el escritorio (encima de las ventanas), camina, duerme, te habla y reacciona.
-- **Móvil**: la misma mascota, para cuidarla fuera de casa (comer, jugar, notificaciones, widget).
-- **Sync**: es *una sola* mascota. Lo que haces en el móvil se ve en el PC y al revés.
-- **Social**: visitar mascotas de amigos, regalos, minijuegos juntos.
-- **Personalización y tienda**: ropa, accesorios, muebles, colores. Moneda del juego, **sin dinero real**.
+- **PC**: la mascota vive suelta por el escritorio, pasea y te habla. Desde ahí abres el juego completo.
+- **Móvil**: el mismo juego y la misma mascota.
+- **Sync**: una sola mascota y una sola partida en todos tus dispositivos.
+- **Juego**: implantes, ramas (Glitcher, Blindado, Relámpago, Chapista, Sombra), hacks, modo historia y batallas con amigos.
+- **Tienda y personalización** con monedas del juego. Sin dinero real.
 
 ---
 
 ## 1. Principios
 
-1. **Local-first.** La app funciona entera sin cuenta y sin internet. La cuenta solo sirve para sincronizar y lo social.
-2. **Un núcleo, varias pantallas.** Toda la lógica de la mascota (stats, envejecimiento, economía, reglas) vive en un paquete TypeScript puro compartido. PC y móvil solo dibujan y recogen input.
-3. **Simulación por tiempo, no por ticks.** El estado se calcula como `estado(t) = f(último_estado, t − t_último)`. Así la mascota "vive" aunque la app esté cerrada, y el móvil y el PC llegan al mismo resultado sin estar conectados todo el rato.
-4. **El servidor manda en lo que importa.** Monedas, compras, regalos e interacciones sociales se validan en el servidor (anti-trampas). Lo cosmético y el estado local pueden ir offline.
-5. **Barato de mantener y autoalojable.** Al ser gratis, el backend tiene que caber en un plan gratuito y cualquiera debe poder montarse su propio servidor.
-6. **Privacidad.** La mascota de escritorio no lee el contenido de tu pantalla ni de tus ventanas. Solo señales mínimas (hora, inactividad del ratón, si hay una app a pantalla completa) y siempre desactivables.
-7. **Contenido abierto.** Ítems, frases y skins son datos (JSON + imágenes) en el repo, para que la comunidad añada cosas con un PR.
+1. **Una sola interfaz web (React) para todo.** HTML/CSS/JS en PC, móvil y navegador. Electron y Capacitor solo la envuelven.
+2. **Un núcleo puro compartido.** Las reglas (cuidado, combate, economía, builds) están en `packages/core`, en TypeScript sin dependencias de plataforma. Lo usan los clientes **y el servidor**.
+3. **Determinista.** `estado(t) = f(último_estado, eventos, t)`. El combate usa semilla: mismas entradas ⇒ mismo resultado. Así el servidor puede comprobar cualquier batalla re-simulándola.
+4. **Local-first.** Se puede jugar (cuidado y modo historia) sin cuenta y sin internet. La cuenta sirve para sync, amigos y PvP.
+5. **El servidor manda en lo competitivo.** Monedas, compras, regalos y resultados de PvP los valida el servidor.
+6. **Coste cero.** Todo debe caber en planes gratuitos y poder autoalojarse.
+7. **Privacidad.** La mascota de escritorio no lee el contenido de tu pantalla. Solo hora, inactividad y si hay algo a pantalla completa, todo desactivable.
+8. **Contenido como datos y original.** Implantes, hacks, ramas, frases e historia son JSON / Ink en el repo, aportables por PR. Nada copiado de otros juegos (ver aviso en `GAME_DESIGN.md`).
 
 ---
 
 ## 2. Vista general
 
 ```
-                    ┌─────────────────────────────┐
-                    │   packages/core (TS puro)   │
-                    │ stats · reloj · economía ·  │
-                    │ reglas · eventos · frases   │
-                    └──────┬───────────────┬──────┘
-                           │               │
-        ┌──────────────────▼───┐       ┌───▼──────────────────┐
-        │  apps/desktop        │       │  apps/mobile         │
-        │  Tauri 2 (Rust + web)│       │  Expo / React Native │
-        │  ventana transparente│       │  pantallas, widget,  │
-        │  siempre encima      │       │  notificaciones      │
-        └──────────┬───────────┘       └───────────┬──────────┘
-                   │  SQLite local                 │  SQLite local
-                   │  (cola de eventos)            │  (cola de eventos)
-                   └──────────────┬────────────────┘
-                                  │ HTTPS + WebSocket (opcional, con cuenta)
-                       ┌──────────▼───────────┐
-                       │  apps/server         │
-                       │  Supabase: Postgres, │
-                       │  Auth, Realtime,     │
-                       │  Edge Functions      │
-                       └──────────────────────┘
+                ┌────────────────────────────────────────┐
+                │ packages/core  (TypeScript puro)       │
+                │ cuidado · builds · combate · economía  │
+                │ eventos · RNG con semilla · esquemas   │
+                └───────┬───────────────┬────────────┬───┘
+                        │               │            │
+                ┌───────▼───────────────▼──┐   ┌─────▼──────────────────┐
+                │ packages/ui (React+Vite) │   │ apps/server (Supabase) │
+                │ pantallas del juego,     │   │ Postgres + Auth +      │
+                │ mascota animada, combate │   │ Realtime + Edge        │
+                └──┬─────────────┬──────┬──┘   │ Functions (validan con │
+                   │             │      │      │ el mismo core)         │
+        ┌──────────▼───┐ ┌───────▼────┐ ┌▼──────────┐ └──────▲─────────────┘
+        │ apps/desktop │ │ apps/mobile│ │ apps/web  │        │
+        │ Electron     │ │ Capacitor  │ │ PWA       │        │
+        │ + overlay    │ │ iOS/Android│ │ (pruebas) │        │
+        └──────┬───────┘ └─────┬──────┘ └─────┬─────┘        │
+               └───────────────┴──────────────┴── HTTPS + WebSocket
+                     almacenamiento local (SQLite / IndexedDB) + cola de eventos
 ```
 
 ---
 
-## 3. Stack propuesto
+## 3. Stack
 
-| Pieza | Propuesta | Alternativas | Por qué |
-|---|---|---|---|
-| Lenguaje | **TypeScript** en todo (Rust solo lo mínimo en desktop) | — | Un solo lenguaje para núcleo, PC, móvil y servidor. |
-| Monorepo | **pnpm workspaces + Turborepo** | Nx | Simple, rápido, estándar. |
-| PC ❓ | **Tauri 2** | Electron | Binario de ~10 MB y poca RAM: importa porque la mascota está abierta todo el día. Soporta ventana transparente, sin bordes, siempre encima y *click-through*. |
-| Móvil ❓ | **Expo (React Native)** | Flutter, Tauri móvil | Comparte TS con el núcleo, notificaciones y widgets maduros, builds en la nube gratis (EAS). |
-| Gráficos de la mascota ❓ | **Sprites 2D pixel art** + definición de animaciones en JSON | Rive (vector animado), 3D (three.js / glb) | Pixel art es barato de producir, ligero y fácil de aportar por la comunidad. Mismo atlas en PC (PixiJS/canvas) y móvil (react-native-skia). |
-| Backend ❓ | **Supabase** (Postgres + Auth + Realtime) | PocketBase, servidor propio (Hono + Postgres) | Open source y autoalojable, plan gratuito generoso, realtime incluido para "mascota de visita" y presencia. |
-| Datos locales | **SQLite** (tauri-plugin-sql / expo-sqlite) | — | Estado y cola de eventos offline. |
-| Validación de datos | **Zod** en `packages/core` | — | Los mismos esquemas en cliente y servidor. |
-| Tests | **Vitest** (núcleo), Playwright (UI) | — | El núcleo es puro y muy testeable. |
-| Licencia | **MIT** (código) · **CC BY-SA 4.0** (arte y textos) ❓ | GPL / AGPL | MIT para que se use libremente; CC BY-SA para el arte de la comunidad. |
+| Pieza | Elección | Por qué |
+|---|---|---|
+| Lenguaje | **TypeScript** en todo | Un lenguaje para núcleo, UI y servidor. |
+| UI | **React + Vite** | Lo que pidió NK: HTML/CSS/JS con React. |
+| Estilos | **CSS Modules + variables CSS** (tokens de color neón, tipografías) | Control total del look cyberpunk sin depender de un kit genérico. |
+| Estado UI | **Zustand** | Simple y ligero. |
+| PC | **Electron** (elegido por NK) | Ventana-mascota transparente + ventana del juego. Mismo código React. |
+| Móvil | **Capacitor** | Envuelve la misma web React en iOS/Android. Expo/React Native obligaría a reescribir la UI en componentes nativos, y NK quiere HTML/CSS. |
+| Navegador | **PWA** (`apps/web`) | Sale gratis del mismo código; sirve para probar y para jugar sin instalar. |
+| Servidor | **Supabase, plan gratuito** | Postgres + login + tiempo real + funciones en el servidor, open source y autoalojable. NK no tiene servidor y así no hay que mantener ninguno. |
+| Funciones de servidor | **Supabase Edge Functions** (TypeScript) | Importan `packages/core` para validar compras y batallas. |
+| Datos locales | **SQLite** (Electron: `better-sqlite3`; móvil: `@capacitor-community/sqlite`) · IndexedDB en web | Partida offline y cola de eventos. |
+| Animación de la mascota ❓ | **Rive** (vector animado con máquinas de estado) | Encaja con el estilo cute no pixel art, funciona en React y pesa poco. Se confirma cuando NK pase la imagen de referencia. Alternativa: SVG + CSS/Lottie. |
+| Efectos de combate | **PixiJS** (canvas 2D) dentro de React | Partículas, glitches, neón, sin cargar la UI. |
+| Historia | **Ink** (`inkjs`) | Lenguaje abierto para diálogos con decisiones. |
+| Validación | **Zod** | Mismos esquemas en cliente, servidor y contenido. |
+| Monorepo | **pnpm + Turborepo** | Estándar y rápido. |
+| Tests | **Vitest** (core) · **Playwright** (UI) | El núcleo puro se testea a fondo; equilibrado de builds con simulaciones masivas. |
+| CI/CD | **GitHub Actions**: tests, validación de contenido, builds de Electron (Windows primero) y Android | Gratis en repos públicos. |
+| Distribución | GitHub Releases (PC), APK + Google Play, App Store más adelante | iOS necesita cuenta de Apple de pago (99 $/año): se deja para el final. |
+| Licencia | **MIT** código · **CC BY-SA 4.0** arte y textos (propuesta) | |
+
+**Límites del plan gratuito de Supabase a tener en cuenta:** base de datos pequeña y el proyecto se pausa si pasa una semana sin uso. Para empezar sobra; si NKo crece, se puede autoalojar o pasar a pago.
 
 ---
 
@@ -75,117 +85,97 @@ NKo es una mascota virtual estilo tamagotchi, **gratuita y de código abierto**:
 ```
 NKo/
 ├─ apps/
-│  ├─ desktop/        Tauri 2: ventana-mascota + ventana de cuidados/ajustes
-│  ├─ mobile/         Expo: app completa + widget + notificaciones
-│  └─ server/         Supabase: migraciones SQL, políticas RLS, edge functions
+│  ├─ desktop/      Electron: proceso main, overlay de la mascota, bandeja, ventana del juego
+│  ├─ mobile/       Capacitor: proyecto iOS/Android que carga packages/ui
+│  ├─ web/          PWA
+│  └─ server/       Supabase: migraciones SQL, RLS, edge functions
 ├─ packages/
-│  ├─ core/           simulación, reglas, economía, eventos, esquemas Zod
-│  ├─ content/        catálogo de ítems, especies, frases (JSON) + validador
-│  ├─ render/         carga de atlas y máquina de estados de animación (agnóstica)
-│  └─ sync/           cola de eventos, resolución de conflictos, cliente API
-├─ assets/            sprites, sonidos (CC BY-SA)
-└─ docs/pm/           esta documentación
+│  ├─ core/         reglas puras: cuidado, builds, implantes, hacks, combate, economía, eventos
+│  ├─ ui/           React: pantallas, componentes, tema neón, escena de combate
+│  ├─ pet/          mascota animada (Rive) + comportamientos y frases
+│  ├─ content/      JSON de implantes, hacks, ramas, ítems, frases; historia en Ink; validador
+│  ├─ sync/         cola de eventos, cliente Supabase, resolución de conflictos
+│  └─ platform/     interfaz común (almacenamiento, notificaciones) con implementación por app
+├─ assets/          arte y sonido (CC BY-SA)
+└─ docs/pm/         documentación
 ```
 
 ---
 
-## 5. Sistemas
+## 5. Sistemas técnicos
 
-### 5.1 Núcleo de la mascota (`packages/core`)
+### 5.1 Núcleo (`packages/core`)
 
-- **Stats** (0-100): hambre, energía, felicidad, higiene, salud. Cada una decae a su ritmo según tiempo real.
-- **Ciclo de vida**: huevo → bebé → joven → adulto. La evolución depende de cómo la cuides (variantes).
-- **Sin muerte permanente** ❓: si la descuidas mucho se pone triste/enferma y "se va de viaje"; vuelve cuando la llamas. Más amable para un proyecto abierto a todas las edades.
-- **Acciones** = eventos: `feed`, `play`, `clean`, `sleep`, `buy`, `equip`, `gift`… Cada evento lleva `id`, `petId`, `deviceId`, `timestamp` y `payload`.
-- **Reducer puro**: `applyEvent(estado, evento) → estado` + `advance(estado, ahora) → estado`. Determinista: mismo historial ⇒ mismo resultado en cualquier dispositivo.
+- **Eventos**: todo lo que hace el jugador es un evento (`feed`, `equipImplant`, `allocPoint`, `buy`, `battleAction`…) con `id`, `deviceId`, `timestamp` y `payload`.
+- **Reducers puros**: `applyEvent(estado, evento)` y `advance(estado, ahora)`.
+- **Módulos**: `care` (stats y decaimiento), `build` (atributos, ventajas, ranuras, carga, Ternura), `combat` (motor por turnos con RNG de semilla), `economy`, `story` (progreso y banderas).
+- **Simulador de equilibrio**: script que enfrenta miles de builds entre sí y saca tasas de victoria, para detectar builds rotas antes de publicar.
 
 ### 5.2 Mascota de escritorio (`apps/desktop`)
 
-- Una **ventana transparente, sin bordes, siempre encima**, del tamaño de la pantalla (o pequeña y que se mueve con la mascota, más eficiente — a decidir en la implementación).
-- **Click-through**: los clics pasan a las ventanas de debajo excepto cuando el ratón está encima de la mascota (se alterna con `setIgnoreCursorEvents` según hit-test del sprite).
-- **Comportamientos**: pasear por el borde inferior / barra de tareas, sentarse encima de ventanas, dormir cuando no usas el PC, esconderse si hay un juego o vídeo a pantalla completa, arrastrarla con el ratón.
-- **Habla**: bocadillos con frases según contexto (hora, stats, eventos, tiempo sin verte, cumpleaños de la mascota). Frases en `packages/content`, con plantillas e idiomas. Más adelante, opcional: IA local o vía API con clave propia del usuario.
-- **Icono en la bandeja** con menú: alimentar, abrir panel, silenciar, "modo trabajo" (no molestar), salir.
-- **Arranque con el sistema** opcional.
-- Plataformas: Windows primero, luego macOS y Linux (Tauri los soporta; en Linux/Wayland la transparencia y el click-through tienen limitaciones).
+- **Overlay**: `BrowserWindow` transparente, sin marco, siempre encima, sin icono en la barra de tareas.
+- **Click-through**: `setIgnoreMouseEvents(true, { forward: true })`; se desactiva al pasar el ratón por encima de la mascota (hit-test en el renderer) para poder acariciarla o arrastrarla.
+- **Comportamientos**: pasear por encima de la barra de tareas, subirse a ventanas, dormir si no usas el PC, esconderse con juegos o vídeos a pantalla completa, reaccionar al ratón.
+- **Habla**: bocadillos según contexto (hora, stats, Ternura, progreso de historia, retos de amigos). Frases en `packages/content`, en varios idiomas.
+- **Bandeja**: alimentar, abrir juego, modo "no molestar", salir. Arranque con Windows opcional.
+- **Ventana del juego**: la app React completa (historia, taller, combate, amigos, tienda).
+- Windows primero; macOS y Linux después.
 
-### 5.3 App móvil (`apps/mobile`)
+### 5.3 Móvil (`apps/mobile`)
 
-- Pantalla principal con la mascota, botones de cuidado, tienda, armario, amigos, minijuegos.
-- **Notificaciones locales** calculadas por el núcleo ("tendrá hambre a las 18:00"), sin depender del servidor.
-- **Widget** de pantalla de inicio con la mascota y sus stats.
-- iOS y Android desde el mismo código.
+- La misma UI React adaptada a pantalla táctil.
+- Notificaciones locales calculadas por el núcleo (hambre, fin de mejora en el taller, reto recibido) y push para retos de amigos.
+- Widget de pantalla de inicio más adelante (requiere algo de código nativo).
 
-### 5.4 Sincronización PC ↔ móvil (`packages/sync`)
+### 5.4 Sincronización
 
-**Modo con cuenta (principal):**
+1. Cada dispositivo guarda sus eventos en una cola local.
+2. Con red, los sube; el servidor valida los que tocan economía, los ordena y guarda un snapshot.
+3. Los demás dispositivos lo reciben por Realtime y recalculan.
+4. Si el servidor rechaza un evento (p. ej. compra sin saldo), el cliente lo deshace.
+5. **"Llévatela"**: la mascota está en un sitio a la vez (`location`: escritorio / móvil / de visita / en combate). Puedes mandarla del PC al móvil y verla salir andando de la pantalla.
 
-1. Cada dispositivo guarda sus acciones como eventos en una cola local (SQLite).
-2. Al tener red, sube los eventos pendientes; el servidor los valida, los ordena por timestamp y guarda un *snapshot* del estado.
-3. El resto de dispositivos reciben el cambio por **Supabase Realtime** y recalculan.
-4. Conflictos: como el estado es un reducer determinista sobre eventos ordenados, no hay "gana el último" peligroso. Las acciones de economía las confirma el servidor; si una compra no es válida (sin saldo) se revierte en el cliente.
+### 5.5 Batallas
 
-**Modo sin cuenta (opcional, más adelante):** emparejar móvil y PC con un **código QR** en la misma red local y sincronizar directo por LAN.
+- **Asíncronas (primero)**: el retado no necesita estar conectado. El cliente del retador juega contra el "fantasma" del rival (su build + estrategia configurada). Sube semilla y acciones; una Edge Function re-simula con `core` y confirma el resultado.
+- **En directo (después)**: canal de Supabase Realtime por batalla. Cada acción se envía al servidor, que la valida y la reparte. Tiempo límite por turno.
+- **Anti-trampas**: el cliente nunca decide el resultado; solo propone acciones.
 
-**Feature estrella — "llévatela"** ❓: la mascota está *en un sitio a la vez*. Desde el PC la mandas al móvil (sale andando de la pantalla y aparece en el teléfono) y al volver a casa vuelve al escritorio. Se implementa con un campo `location` (desktop/mobile/visiting) y presencia en Realtime.
+### 5.6 Social
 
-### 5.5 Social (`apps/server` + clientes)
-
-- **Amigos por código** (p. ej. `NKO-7F3K`), sin buscador público.
-- **Visitas**: tu mascota va al escritorio/móvil de un amigo un rato y vuelve con un recuerdo. Usa `location = visiting`.
-- **Regalos**: enviar ítems o monedas (con límites diarios, validado en servidor).
-- **Minijuegos juntos**: por turnos y asíncronos al principio (sin servidor de juego en tiempo real).
-- **Seguridad**: sin chat libre al inicio. Las mascotas se comunican con frases y emotes predefinidos. Bloquear y reportar desde el día 1.
-
-### 5.6 Personalización y tienda
-
-- **Moneda del juego** que se gana cuidando, jugando y con logros. **Sin compras con dinero real ni anuncios.**
-- **Catálogo** en `packages/content/items/*.json` (id, nombre, tipo, ranura, precio, rareza, sprite). Validado con Zod en CI.
-- **Ranuras**: cabeza, cara, cuerpo, accesorio, color/paleta, fondo/habitación.
-- Saldo e inventario autoritativos en servidor cuando hay cuenta; en modo local, en SQLite.
-- **Skins de comunidad**: packs de sprites con un formato documentado, aportables por PR.
+Amigos por código (`NKO-7F3K`), visitas de mascota al escritorio del amigo, regalos con límite diario, retos y ranking entre amigos. Sin chat libre al principio: frases y emotes predefinidos. Bloquear y reportar desde el primer día.
 
 ---
 
 ## 6. Modelo de datos (servidor, borrador)
 
 ```
-profiles      id, username, friend_code, created_at
-pets          id, owner_id, species, name, stage, location, snapshot jsonb, snapshot_at
-pet_events    id, pet_id, device_id, type, payload jsonb, client_ts, server_ts
-devices       id, owner_id, platform, last_seen
-wallets       owner_id, coins
-inventory     owner_id, item_id, qty, equipped
-friendships   a_id, b_id, status
-visits        id, pet_id, host_id, started_at, ends_at
-gifts         id, from_id, to_id, item_id | coins, status
+profiles       id, username, friend_code, created_at
+pets           id, owner_id, species, name, location, snapshot jsonb, snapshot_at
+pet_events     id, pet_id, device_id, type, payload jsonb, client_ts, server_ts
+builds         pet_id, attributes jsonb, perks jsonb, implants jsonb, deck jsonb, strategy jsonb
+wallets        owner_id, bits, scrap, blueprints
+inventory      owner_id, item_id, qty, level
+story_progress owner_id, chapter, node, flags jsonb
+friendships    a_id, b_id, status
+battles        id, a_id, b_id, mode, seed, actions jsonb, winner_id, status, created_at
+seasons        id, starts_at, ends_at
+ratings        owner_id, season_id, rating
+gifts          id, from_id, to_id, payload jsonb, status
+reports        id, reporter_id, target_id, reason
 ```
 
-Todas las tablas con **Row Level Security**: cada usuario solo lee/escribe lo suyo; lo social pasa por funciones del servidor.
+Row Level Security en todas: cada jugador solo lee y escribe lo suyo; lo compartido pasa por funciones.
 
 ---
 
-## 7. Fases
+## 7. Convenciones
 
-| Fase | Entrega |
-|---|---|
-| 0 | Monorepo, CI, `core` con stats y tests, formato de sprites. |
-| 1 | **Mascota de escritorio offline** en Windows: camina, habla, se cuida desde la bandeja. |
-| 2 | App móvil offline con el mismo núcleo. |
-| 3 | Cuentas + sync PC ↔ móvil + "llévatela". |
-| 4 | Tienda, armario y personalización. |
-| 5 | Amigos, visitas, regalos, minijuegos. |
-| 6 | Skins de comunidad, idiomas, macOS/Linux, emparejado por LAN. |
+- Conventional Commits (`feat:`, `fix:`, `docs:`…). Una feature por rama `feat/<nombre>`.
+- `packages/core` no importa nada de React, Electron, Capacitor ni Supabase.
+- Todo contenido nuevo pasa el validador de `packages/content` en CI.
 
----
-
-## Convenciones
-
-- Commits en formato *Conventional Commits* (`feat:`, `fix:`, `docs:`…).
-- Una feature por rama `feat/<nombre>`.
-- El núcleo no importa nada de plataforma (ni Tauri, ni React Native, ni Supabase).
-
-## Integraciones
+## 8. Integraciones
 
 - GitHub: https://github.com/enricmasella/NKo
-- Supabase (pendiente de decisión).
+- Supabase: se crea el proyecto en la fase 3 (cuenta gratuita de NK).

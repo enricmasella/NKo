@@ -5,8 +5,8 @@
 ## Proyecto
 
 - **Nombre**: NKo
-- **Objetivo**: mascota virtual open source (PC de escritorio + móvil, sync, social, tienda)
-- **Stack real**: sin código aún; propuesta en `docs/pm/ARCHITECTURE.md`
+- **Objetivo**: mascota cute cyberpunk open source (escritorio + móvil) que también es juego de estrategia con builds, historia y PvP
+- **Stack real**: sin código aún. Plan: React + Vite, Electron, Capacitor, Supabase (ver `docs/pm/ARCHITECTURE.md`, `docs/pm/GAME_DESIGN.md`)
 - **Comandos**: dev `…` · build `…` · test `…` · lint `…`
 - **Despliegue**: …
 

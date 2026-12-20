@@ -3,20 +3,23 @@
 Última actualización: 2026-12-20
 
 ## Hecho
-- Repo público creado y vinculado. Arquitectura propuesta en `ARCHITECTURE.md`.
+- Repo público creado y vinculado.
+- Plan v2: `ARCHITECTURE.md`, `GAME_DESIGN.md`, `ROADMAP.md`.
 
 ## En curso
 | Feature | Rama | Hilo | Notas |
 |---|---|---|---|
 
 ## Pendiente
-- Decisiones de stack de NK (ver `DECISIONS.md`).
-- Fase 0: monorepo + `packages/core`.
+- Aprobación del plan por NK.
+- Imagen de referencia del estilo.
 
 ## Bloqueado
 | Feature | Bloqueada por | Qué falta |
 |---|---|---|
-| Scaffolding de código | Decisiones de stack | Respuesta de NK |
+| Fase 0 (código) | Aprobación del plan | Visto bueno de NK |
+| Fase 2 (arte) | Referencia visual | Imagen de NK |
 
 ## Últimos cambios
-- Arquitectura inicial.
+- Stack: React + Electron + Capacitor + Supabase gratuito.
+- Añadido diseño de juego: builds, implantes, hacks, historia, PvP.
