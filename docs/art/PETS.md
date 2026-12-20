@@ -14,4 +14,16 @@ Estilo común: cabeza grande y cuerpo corto, ojos de punto con un brillo, colore
 
 Line-up de las 5: ![](ref/00-lineup-base.png)
 
+## Colores
+
+Cada especie tiene 5 pelajes naturales para elegir al empezar.
+
+| Especie | Pelajes | Referencia |
+|---|---|---|
+| Oso | pardo, negro, polar, panda, malayo (media luna dorada) | ![](ref/11-oso-colores.png) |
+| Hámster | dorado, blanco, ruso gris con raya, panda, canela | ![](ref/12-hamster-colores.png) |
+| Mapache | gris clásico, plateado, melánico, canela, albino | ![](ref/13-mapache-colores.png) |
+| Mono | marrón, dorado, negro, plateado, rojizo | pendiente |
+| Ajolote | leucístico rosa, salvaje, dorado albino, melánico, cobre | pendiente |
+
 Siguiente: hoja de cyberware por mascota (cómo se ven los implantes de cada ranura en cada especie).
