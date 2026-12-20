@@ -12,6 +12,11 @@ import { uid } from "./ids";
 import { isValidPet } from "./save";
 import { cancelLocal, scheduleLocal } from "./native";
 
+export interface Note { id: string; title: string; body: string; label: string; updatedAt: number }
+export interface Reminder { id: string; text: string; at: number; notified: boolean }
+/** Id numérico estable para el aviso nativo de un recordatorio (1 está reservado al pomodoro). */
+const nativeId = (id: string) => 1000 + ([...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0) % 1_000_000;
+
 export type Module = "care" | "focus" | "deck" | "battle" | "story" | "shop" | "style" | "net";
 
 export interface Toast { id: string; text: string; tone: "ok" | "warn" | "info" }
@@ -31,6 +36,8 @@ interface Data {
   wellbeing: Wellbeing;
   settings: { sound: boolean; reducedMotion: boolean; talkative: number; notifications: boolean };
   rivals: GhostCard[];
+  notes: Note[];
+  reminders: Reminder[];
 }
 
 interface UI {
@@ -75,6 +82,10 @@ interface Actions {
   resetAll(): void;
   addRival(card: GhostCard): void;
   removeRival(name: string): void;
+  saveNote(note: Partial<Note> & { id?: string }): string;
+  removeNote(id: string): void;
+  addReminder(text: string, at: number): void;
+  removeReminder(id: string): void;
 }
 
 export type Store = Data & UI & Actions;
@@ -92,6 +103,8 @@ const initialData = (): Data => ({
   wellbeing: newWellbeing(Date.now()),
   settings: { sound: true, reducedMotion: false, talkative: 2, notifications: true },
   rivals: [],
+  notes: [],
+  reminders: [],
 });
 
 const MAX_EVENTS = 1000;
@@ -154,8 +167,32 @@ export const useStore = create<Store>()(
             notify("NKo", "Se acabó el descanso.");
           }
         }
+        const due = s.reminders.filter((x) => !x.notified && x.at <= now);
+        if (due.length) {
+          set((st) => ({ reminders: st.reminders.map((x) => (due.some((d) => d.id === x.id) ? { ...x, notified: true } : x)) }));
+          for (const d of due) { get().say(`Te recuerdo: ${d.text}`, 9000); get().toast(`recordatorio: ${d.text}`, "info"); notify("NKo", d.text); }
+        }
         if (s.bubble && s.bubble.until < now) set({ bubble: null });
       },
+
+      saveNote(n) {
+        const id = n.id ?? uid("nt_");
+        set((s) => {
+          const prev = s.notes.find((x) => x.id === id);
+          const note: Note = { id, title: (n.title ?? prev?.title ?? "").slice(0, 80), body: (n.body ?? prev?.body ?? "").slice(0, 20000), label: (n.label ?? prev?.label ?? "").slice(0, 40), updatedAt: Date.now() };
+          return { notes: [note, ...s.notes.filter((x) => x.id !== id)].slice(0, 300) };
+        });
+        return id;
+      },
+      removeNote: (id) => set((s) => ({ notes: s.notes.filter((x) => x.id !== id) })),
+      addReminder(text, at) {
+        if (!text.trim() || !Number.isFinite(at)) return;
+        const rem: Reminder = { id: uid("rm_"), text: text.trim().slice(0, 120), at, notified: at <= Date.now() };
+        set((s) => ({ reminders: [...s.reminders, rem].sort((a, b) => a.at - b.at).slice(-200) }));
+        if (!rem.notified) void scheduleLocal(nativeId(rem.id), "NKo", rem.text, new Date(at));
+        get().say("Apuntado. Ya te aviso yo.", 3000);
+      },
+      removeReminder(id) { void cancelLocal(nativeId(id)); set((s) => ({ reminders: s.reminders.filter((x) => x.id !== id) })); },
 
       setModule: (module) => set({ module, panel: true }),
       closePanel: () => set({ panel: false }),
@@ -273,7 +310,7 @@ export const useStore = create<Store>()(
         else if (p.pet) try { localStorage.setItem("nko:v1:backup", JSON.stringify(persisted)); } catch { /* sin espacio */ }
         if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look };
         if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
-        for (const k of ["events", "sessions", "tasks", "habits", "rivals"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];
+        for (const k of ["events", "sessions", "tasks", "habits", "rivals", "notes", "reminders"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;
         return { ...current, ...safe };

@@ -13,6 +13,7 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
   const [size, setSize] = useState(maxSize);
   const pet = useStore((s) => s.pet)!;
   const look = useStore((s) => s.look);
+  const focusing = useStore((s) => s.focus.phase === "focus");
   const ambient = shade(FIELDS[look.field], -0.12);
   const dispatch = useStore((s) => s.dispatch);
   const say = useStore((s) => s.say);
@@ -135,7 +136,7 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
   return (
     <div ref={stage} className="pet-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerEnter={onEnter} onDoubleClick={onDouble}
       role="button" tabIndex={0} aria-label={`acariciar a ${pet.name}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onUp(); } }}>
-      <Pet species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={mood} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size * look.size} title={pet.name} ambient={ambient} light={1} grade={0.12} />
+      <Pet species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={mood} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size * look.size} title={pet.name} ambient={ambient} light={1} grade={0.12} focusing={focusing} />
     </div>
   );
 }

@@ -30,6 +30,8 @@ export interface PetProps {
   light?: -1 | 1;
   /** Cuánto se tiñe el pelaje con el color del entorno (0-0.3): la mascota recibe la luz de la escena. */
   grade?: number;
+  /** En modo foco lleva una hachimaki (cinta de estudiar). */
+  focusing?: boolean;
 }
 
 const Light = createContext<-1 | 1>(-1);
@@ -292,7 +294,7 @@ export function Pet(p: PetProps) {
                 ))}
               </g>
               {dirty && <g fill={shade(p.fur, -0.55)} opacity="0.5"><circle cx={100 - sEyeX * 1.6} cy={sEyeY - 14} r="3" /><circle cx={100 + sEyeX * 1.4} cy={sEyeY + 22} r="2.5" /></g>}
-              <HeadGear dy={sEyeY - 88} hw={sEyeX * 2.5} eyeX={sEyeX} look={look} cyber={cyber} showCw={showCw} uid={uid} led={led} metal={metal} line={sline} />
+              <HeadGear dy={sEyeY - 88} hw={sEyeX * 2.5} eyeX={sEyeX} look={look} cyber={cyber} showCw={showCw} uid={uid} led={led} metal={metal} line={sline} focusing={p.focusing} />
               </g>
             </g>
           </g>
@@ -481,7 +483,7 @@ export function Pet(p: PetProps) {
 
           {dirty && <g fill={shade(fur, -0.55)} opacity="0.5"><circle cx="74" cy={hy - 20} r="3" /><circle cx="128" cy={hy + 26} r="2.5" /><circle cx="118" cy={hy - 24} r="1.8" /></g>}
 
-          <HeadGear dy={hy - 86} hw={hw} eyeX={eyeX} look={look} cyber={cyber} showCw={showCw} uid={uid} led={led} metal={metal} line={line} />
+          <HeadGear dy={hy - 86} hw={hw} eyeX={eyeX} look={look} cyber={cyber} showCw={showCw} uid={uid} led={led} metal={metal} line={line} focusing={p.focusing} />
         </g>
       </g>
       {sleeping && (
@@ -524,9 +526,19 @@ function Mouth({ mood, species, color, eating, y }: { mood: Mood; species: Speci
 }
 
 /** Cyberware y accesorios de cabeza (diseñados para una cabeza centrada en y=86; dy la mueve a su sitio). */
-function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line }: { dy: number; hw: number; eyeX: number; look: Look; cyber: Partial<Record<SlotId, boolean>>; showCw: boolean; uid: string; led: string; metal: string; line: string }) {
+function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, focusing }: { dy: number; hw: number; eyeX: number; look: Look; cyber: Partial<Record<SlotId, boolean>>; showCw: boolean; uid: string; led: string; metal: string; line: string; focusing?: boolean }) {
   return (
 <g transform={`translate(0 ${dy})`}>
+            {focusing && !look.hat && (
+              <g className="hachimaki">
+                <path d={`M${100 - hw * 0.98} 70 Q100 58 ${100 + hw * 0.98} 70 L${100 + hw * 0.96} 80 Q100 68 ${100 - hw * 0.96} 80 Z`} fill="#fbf7ee" stroke={line} strokeWidth="2" strokeLinejoin="round" />
+                <rect x="93" y="64" width="14" height="10" rx="1.5" fill="#c8553d" />
+                <g className="hachimaki-tails" style={{ transformOrigin: `${100 + hw * 0.97}px 75px` }}>
+                  <circle cx={100 + hw * 0.97} cy="75" r="4" fill="#fbf7ee" stroke={line} strokeWidth="2" />
+                  <path d={`M${100 + hw * 0.97 + 3} 74 q12 -2 20 6 l-4 5 q-8 -6 -16 -6 Z M${100 + hw * 0.97 + 3} 77 q10 4 14 14 l-6 2 q-3 -9 -9 -12 Z`} fill="#fbf7ee" stroke={line} strokeWidth="1.8" strokeLinejoin="round" />
+                </g>
+              </g>
+            )}
             {showCw && cyber.os && (
               <g>
                 <rect x={100 + hw - 16} y="70" width="12" height="16" rx="3" fill={metal} stroke={line} strokeWidth="1.8" />

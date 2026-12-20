@@ -1,0 +1,219 @@
+import { useMemo, useState } from "react";
+import { dayKey, focusStats } from "@nko/core";
+import { useStore } from "../store";
+
+const DOW = ["l", "m", "x", "j", "v", "s", "d"];
+const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const pad = (n: number) => String(n).padStart(2, "0");
+const hm = (ms: number) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+/** Minutos de foco por día (clave YYYY-MM-DD). */
+function minutesByDay(sessions: { start: number; minutes: number }[]) {
+  const m: Record<string, number> = {};
+  for (const s of sessions) { const k = dayKey(new Date(s.start)); m[k] = (m[k] ?? 0) + s.minutes; }
+  return m;
+}
+
+/* ---------------- Agenda: calendario del mes + recordatorios ---------------- */
+export function Agenda({ now }: { now: number }) {
+  const s = useStore();
+  const today = dayKey(new Date(now));
+  const [cursor, setCursor] = useState(() => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const [sel, setSel] = useState(today);
+  const [text, setText] = useState("");
+  const [time, setTime] = useState("18:00");
+  const mins = useMemo(() => minutesByDay(s.sessions), [s.sessions]);
+
+  const y = cursor.getFullYear(), mo = cursor.getMonth();
+  const lead = (new Date(y, mo, 1).getDay() + 6) % 7; // lunes primero
+  const days = new Date(y, mo + 1, 0).getDate();
+  const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => `${y}-${pad(mo + 1)}-${pad(i + 1)}`)];
+  const due = (k: string) => s.tasks.filter((t) => t.due === k && !t.done).length;
+  const rems = (k: string) => s.reminders.filter((r) => dayKey(new Date(r.at)) === k);
+  const maxMin = Math.max(60, ...Object.values(mins));
+
+  const add = (e: React.FormEvent) => {
+    e.preventDefault();
+    const [hh, mm] = time.split(":").map(Number);
+    const [yy, MM, dd] = sel.split("-").map(Number);
+    s.addReminder(text, new Date(yy!, MM! - 1, dd!, hh ?? 9, mm ?? 0).getTime());
+    setText("");
+  };
+
+  const dayTasks = s.tasks.filter((t) => t.due === sel);
+  const daySessions = s.sessions.filter((x) => dayKey(new Date(x.start)) === sel);
+  const upcoming = s.reminders.filter((r) => !r.notified).slice(0, 6);
+
+  return (
+    <>
+      <section>
+        <div className="card-head">
+          <h2 className="h2">{MONTHS[mo]} {y}</h2>
+          <div className="row" style={{ gap: 6 }}>
+            <button className="btn sm ghost" onClick={() => setCursor(new Date(y, mo - 1, 1))} aria-label="mes anterior">←</button>
+            <button className="btn sm ghost" onClick={() => { const d = new Date(now); setCursor(new Date(d.getFullYear(), d.getMonth(), 1)); setSel(today); }}>hoy</button>
+            <button className="btn sm ghost" onClick={() => setCursor(new Date(y, mo + 1, 1))} aria-label="mes siguiente">→</button>
+          </div>
+        </div>
+        <div className="cal" role="grid" aria-label="calendario">
+          {DOW.map((d) => <span key={d} className="cal-dow mono">{d}</span>)}
+          {cells.map((k, i) => k === null ? <span key={`e${i}`} /> : (
+            <button key={k} className="cal-day" data-today={k === today ? "1" : undefined} data-sel={k === sel ? "1" : undefined} onClick={() => setSel(k)}
+              style={{ ["--heat" as string]: (mins[k] ?? 0) / maxMin }} aria-label={`${k}: ${mins[k] ?? 0} min de foco, ${due(k)} tareas, ${rems(k).length} recordatorios`}>
+              <span className="num">{Number(k.slice(8))}</span>
+              <span className="cal-marks">{due(k) > 0 && <i className="m-task" />}{rems(k).length > 0 && <i className="m-rem" />}</span>
+            </button>
+          ))}
+        </div>
+        <p className="small muted" style={{ marginTop: 8 }}>El tono del día marca los minutos de foco. Punto marrón: tarea que vence. Punto rojo: recordatorio.</p>
+      </section>
+
+      <section>
+        <div className="card-head"><h2 className="h2">{sel === today ? "Hoy" : new Date(sel + "T12:00").toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" })}</h2><span className="tag">{mins[sel] ?? 0} min de foco</span></div>
+        <form className="row" onSubmit={add}>
+          <input className="input" style={{ flex: 1, minWidth: 140 }} placeholder="recuérdame… (examen, entregar práctica)" value={text} maxLength={120} onChange={(e) => setText(e.target.value)} aria-label="texto del recordatorio" />
+          <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label="hora" />
+          <button className="btn" type="submit" disabled={!text.trim()}>avisar</button>
+        </form>
+        <ul className="plain-list">
+          {rems(sel).map((r) => (
+            <li key={r.id}><span className="mono num">{hm(r.at)}</span><span style={{ flex: 1, opacity: r.notified ? 0.55 : 1 }}>{r.text}</span><button className="btn sm ghost" onClick={() => s.removeReminder(r.id)} aria-label={`borrar ${r.text}`}>×</button></li>
+          ))}
+          {dayTasks.map((t) => (
+            <li key={t.id}><span className="mono">tarea</span><span style={{ flex: 1, textDecoration: t.done ? "line-through" : "none" }}>{t.title}</span></li>
+          ))}
+          {daySessions.map((x) => (
+            <li key={x.id}><span className="mono num">{hm(x.start)}</span><span style={{ flex: 1 }} className="muted">{x.minutes} min · {x.label || "sin etiqueta"}</span></li>
+          ))}
+          {!rems(sel).length && !dayTasks.length && !daySessions.length && <li className="muted small">Nada este día.</li>}
+        </ul>
+      </section>
+
+      {upcoming.length > 0 && (
+        <section>
+          <h2 className="h2">Próximos avisos</h2>
+          <ul className="plain-list">
+            {upcoming.map((r) => <li key={r.id}><span className="mono num">{new Date(r.at).toLocaleDateString("es", { day: "2-digit", month: "2-digit" })} {hm(r.at)}</span><span style={{ flex: 1 }}>{r.text}</span></li>)}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+/* ---------------- Apuntes ---------------- */
+export function Notes() {
+  const s = useStore();
+  const [openId, setOpenId] = useState<string | null>(s.notes[0]?.id ?? null);
+  const [q, setQ] = useState("");
+  const list = s.notes.filter((n) => !q || (n.title + n.body + n.label).toLowerCase().includes(q.toLowerCase()));
+  const note = s.notes.find((n) => n.id === openId) ?? null;
+
+  return (
+    <>
+      <div className="row">
+        <input className="input" style={{ flex: 1 }} placeholder="buscar en apuntes" value={q} onChange={(e) => setQ(e.target.value)} aria-label="buscar en apuntes" />
+        <button className="btn" onClick={() => setOpenId(s.saveNote({ title: "", body: "", label: "" }))}>nuevo apunte</button>
+      </div>
+
+      {note && (
+        <section className="note-sheet">
+          <div className="row">
+            <input className="note-title" placeholder="título" value={note.title} maxLength={80} onChange={(e) => s.saveNote({ id: note.id, title: e.target.value })} aria-label="título del apunte" />
+            <input className="input" style={{ width: 140 }} placeholder="asignatura" value={note.label} maxLength={40} onChange={(e) => s.saveNote({ id: note.id, label: e.target.value })} aria-label="asignatura" />
+          </div>
+          <textarea className="note-body" placeholder="escribe aquí… se guarda solo" value={note.body} maxLength={20000} onChange={(e) => s.saveNote({ id: note.id, body: e.target.value })} aria-label="contenido del apunte" />
+          <div className="row small muted" style={{ justifyContent: "space-between" }}>
+            <span className="mono">guardado {hm(note.updatedAt)} · {note.body.trim() ? note.body.trim().split(/\s+/).length : 0} palabras</span>
+            <button className="btn sm ghost" onClick={() => { s.removeNote(note.id); setOpenId(s.notes.find((n) => n.id !== note.id)?.id ?? null); }}>borrar</button>
+          </div>
+        </section>
+      )}
+
+      <ul className="plain-list">
+        {list.map((n) => (
+          <li key={n.id}>
+            <button className="note-row" data-on={n.id === openId ? "1" : undefined} onClick={() => setOpenId(n.id)}>
+              <span style={{ flex: 1, textAlign: "left" }}>{n.title || "sin título"}</span>
+              {n.label && <span className="chip">{n.label}</span>}
+              <span className="mono num muted">{new Date(n.updatedAt).toLocaleDateString("es", { day: "2-digit", month: "2-digit" })}</span>
+            </button>
+          </li>
+        ))}
+        {!s.notes.length && <li className="muted small">Aún no hay apuntes. Lo que escribas se queda en este dispositivo.</li>}
+      </ul>
+    </>
+  );
+}
+
+/* ---------------- Estadísticas ---------------- */
+export function Stats({ now }: { now: number }) {
+  const s = useStore();
+  const stats = focusStats(s.sessions, new Date(now));
+  const today = dayKey(new Date(now));
+  const mins = useMemo(() => minutesByDay(s.sessions), [s.sessions]);
+  const maxWeek = Math.max(25, ...stats.week.map((w) => w.minutes));
+
+  // 12 semanas, columnas de lunes a domingo.
+  const end = new Date(now); end.setHours(12, 0, 0, 0);
+  const start = new Date(end); start.setDate(end.getDate() - ((end.getDay() + 6) % 7) - 7 * 11);
+  const heat: { k: string; m: number; future: boolean }[] = [];
+  for (let d = new Date(start); heat.length < 84; d.setDate(d.getDate() + 1)) { const k = dayKey(d); heat.push({ k, m: mins[k] ?? 0, future: k > today }); }
+  const maxHeat = Math.max(30, ...heat.map((h) => h.m));
+
+  let streak = 0;
+  for (let d = new Date(end); ; d.setDate(d.getDate() - 1)) {
+    const k = dayKey(d);
+    if (mins[k]) streak++;
+    else if (k !== today) break;
+    if (streak > 3650) break;
+  }
+  const active = Object.values(mins).filter(Boolean);
+  const best = Object.entries(mins).sort((a, b) => b[1] - a[1])[0];
+  const doneTasks = s.tasks.filter((t) => t.done).length;
+
+  return (
+    <>
+      <section className="stat-row">
+        <div><span className="stat-n num">{streak}</span><span className="small muted">días seguidos</span></div>
+        <div><span className="stat-n num">{Math.round(stats.total / 6) / 10}</span><span className="small muted">horas en total</span></div>
+        <div><span className="stat-n num">{active.length ? Math.round(stats.total / active.length) : 0}</span><span className="small muted">min por día activo</span></div>
+        <div><span className="stat-n num">{doneTasks}</span><span className="small muted">tareas hechas</span></div>
+      </section>
+
+      <section>
+        <div className="card-head"><h2 className="h2">Esta semana</h2><span className="tag">{stats.todayMin} min hoy</span></div>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 80, marginTop: 12 }} aria-label="minutos de foco por día">
+          {stats.week.map((w) => (
+            <div key={w.day} style={{ flex: 1, display: "grid", gap: 4, justifyItems: "center" }} title={`${w.day}: ${w.minutes} min`}>
+              <div style={{ width: "100%", height: 60, transformOrigin: "bottom", transform: `scaleY(${Math.max(2, (w.minutes / maxWeek) * 60) / 60})`, background: w.day === today ? "var(--accent)" : "#d3c9b8", borderRadius: 2, transition: "transform 500ms var(--ease-out)" }} />
+              <span className="mono" style={{ fontSize: 11, color: "var(--ink-3)" }}>{"dlmxjvs"[new Date(w.day + "T12:00").getDay()]}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <div className="card-head"><h2 className="h2">Últimas 12 semanas</h2>{best && <span className="tag">mejor día {best[0].slice(5)} · {best[1]} min</span>}</div>
+        <div className="heat" aria-label="mapa de minutos de foco de las últimas 12 semanas">
+          {heat.map((h) => <span key={h.k} title={`${h.k}: ${h.m} min`} data-future={h.future ? "1" : undefined} style={{ ["--heat" as string]: h.m / maxHeat }} />)}
+        </div>
+      </section>
+
+      {Object.keys(stats.byLabel).length > 0 && (
+        <section>
+          <h2 className="h2">Por asignatura</h2>
+          <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+            {Object.entries(stats.byLabel).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([l, m]) => (
+              <div key={l} className="meter" style={{ gridTemplateColumns: "120px 1fr 54px" }}>
+                <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l}</span>
+                <div className="bar"><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, m / stats.total)) }} /></div>
+                <span className="mono num" style={{ textAlign: "right" }}>{m}m</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

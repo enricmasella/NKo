@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { dayKey, focusStats, habitStreak, needsBreak, phaseMinutes, remainingMs, sortTasks } from "@nko/core";
+import { dayKey, habitStreak, needsBreak, phaseMinutes, remainingMs, sortTasks } from "@nko/core";
 import { useStore } from "../store";
+import { Agenda, Notes, Stats } from "./Study";
 import { useNow } from "../hooks/useNow";
 
 const PHASE: Record<string, string> = { idle: "listo", focus: "foco", shortBreak: "descanso", longBreak: "descanso largo" };
@@ -20,12 +21,11 @@ export function Focus() {
   const [due, setDue] = useState("");
   const [habit, setHabit] = useState("");
   const today = dayKey(new Date(now));
-  const stats = focusStats(s.sessions, new Date(now));
-  const maxWeek = Math.max(25, ...stats.week.map((w) => w.minutes));
   const tasks = sortTasks(s.tasks, today);
   const water = s.wellbeing.water[today] ?? 0;
   const breakDue = needsBreak(s.wellbeing, now) && f.phase !== "focus";
   const R = 92, C = 2 * Math.PI * R;
+  const [tab, setTab] = useState<"clock" | "tasks" | "agenda" | "notes" | "stats">("clock");
   const askNotif = () => { if (typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission(); };
 
   return (
@@ -33,8 +33,15 @@ export function Focus() {
       <header>
         <span className="tag">módulo 02 · enfoque</span>
         <h1 className="h1">Trabaja. Yo vigilo el reloj.</h1>
-        <p className="lede">Pomodoro, sesiones de estudio por asignatura, tareas, hábitos y agua. Cada bloque de foco le da créditos y experiencia.</p>
+        <p className="lede">Pomodoro, tareas, agenda, apuntes y estadísticas de estudio. Cada bloque de foco le da créditos y experiencia, y mientras dura se pone la cinta de estudiar.</p>
       </header>
+      <div className="row" role="tablist">
+        {([["clock", "reloj"], ["tasks", "tareas"], ["agenda", "agenda"], ["notes", "apuntes"], ["stats", "estadísticas"]] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={`btn sm ${tab === k ? "primary" : "ghost"}`} onClick={() => setTab(k)}>{l}</button>
+        ))}
+      </div>
+
+      {tab === "clock" && <>
 
       <section className="card focus-card" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 24, alignItems: "center" }}>
         <svg width="210" height="210" viewBox="0 0 210 210" className="ring" aria-hidden>
@@ -81,6 +88,9 @@ export function Focus() {
         </section>
       )}
 
+      </>}
+
+      {tab === "tasks" && <>
       <section>
         <div className="card-head"><h2 className="h2">Tareas</h2><span className="tag">{s.tasks.filter((t) => !t.done).length} pendientes</span></div>
         <form className="row" onSubmit={(e) => { e.preventDefault(); s.addTask(taskTitle, { priority, due: due || null }); setTaskTitle(""); setDue(""); }}>
@@ -104,41 +114,13 @@ export function Focus() {
         </ul>
       </section>
 
-      <section className="grid2">
-        <div className="card">
+      <section className="card">
           <div className="card-head"><span className="card-title">Agua</span><span className="mono num">{water}/{s.wellbeing.waterGoal}</span></div>
           <div className="row" style={{ gap: 4, margin: "12px 0" }}>
             {Array.from({ length: s.wellbeing.waterGoal }, (_, i) => <span key={i} style={{ width: 16, height: 24, borderRadius: 3, border: "1px solid var(--line-2)", background: i < water ? "#8b6243" : "transparent", transition: "background-color 300ms" }} />)}
           </div>
           <div className="row"><button className="btn sm" onClick={() => s.drinkWater(1)}>+1 vaso</button><button className="btn sm ghost" onClick={() => s.drinkWater(-1)}>−1</button></div>
-        </div>
-        <div className="card">
-          <div className="card-head"><span className="card-title">Esta semana</span><span className="mono num">{stats.todayMin} min hoy</span></div>
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 80, marginTop: 12 }} aria-label="minutos de foco por día">
-            {stats.week.map((w) => (
-              <div key={w.day} style={{ flex: 1, display: "grid", gap: 4, justifyItems: "center" }} title={`${w.day}: ${w.minutes} min`}>
-                <div style={{ width: "100%", height: 60, transformOrigin: "bottom", transform: `scaleY(${Math.max(2, (w.minutes / maxWeek) * 60) / 60})`, background: w.day === today ? "var(--accent)" : "#d3c9b8", borderRadius: 2, transition: "transform 500ms var(--ease-out)" }} />
-                <span className="mono" style={{ fontSize: 11, color: "var(--ink-3)" }}>{"dlmxjvs"[new Date(w.day + "T12:00").getDay()]}</span>
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
-
-      {Object.keys(stats.byLabel).length > 0 && (
-        <section className="card">
-          <span className="card-title">Sesiones de estudio por asignatura</span>
-          <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
-            {Object.entries(stats.byLabel).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([l, m]) => (
-              <div key={l} className="meter" style={{ gridTemplateColumns: "120px 1fr 54px" }}>
-                <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l}</span>
-                <div className="bar"><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, ((m / stats.total) * 100) / 100)) }} /></div>
-                <span className="mono num" style={{ textAlign: "right" }}>{m}m</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       <section>
         <div className="card-head"><h2 className="h2">Hábitos</h2><span className="tag">racha = días seguidos</span></div>
@@ -160,6 +142,11 @@ export function Focus() {
           })}
         </div>
       </section>
+      </>}
+
+      {tab === "agenda" && <Agenda now={now} />}
+      {tab === "notes" && <Notes />}
+      {tab === "stats" && <Stats now={now} />}
     </div>
   );
 }
