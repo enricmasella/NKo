@@ -1,6 +1,6 @@
 # Arquitectura — NKo
 
-> Estado: **plan v2, pendiente de aprobación de NK** (2026-12-20). No hay código todavía.
+> Estado: **plan v2, aprobado por NK** (2026-12-20). No hay código todavía.
 > Diseño del juego (builds, implantes, hacks, historia, batallas): [`GAME_DESIGN.md`](GAME_DESIGN.md). Orden de trabajo: [`ROADMAP.md`](ROADMAP.md).
 
 NKo es una mascota virtual **cute cyberpunk**, gratuita y de código abierto, que además es un **juego de estrategia con builds**:
@@ -8,7 +8,7 @@ NKo es una mascota virtual **cute cyberpunk**, gratuita y de código abierto, qu
 - **PC**: la mascota vive suelta por el escritorio, pasea y te habla. Desde ahí abres el juego completo.
 - **Móvil**: el mismo juego y la misma mascota.
 - **Sync**: una sola mascota y una sola partida en todos tus dispositivos.
-- **Juego**: implantes, ramas (Glitcher, Blindado, Relámpago, Chapista, Sombra), hacks, modo historia y batallas con amigos.
+- **Juego**: cyberware, roles (Netrunner, Solo, Street Samurai, Techie, Ghost), hacks, modo historia y batallas con amigos.
 - **Tienda y personalización** con monedas del juego. Sin dinero real.
 
 ---

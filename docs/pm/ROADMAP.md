@@ -1,6 +1,6 @@
 # Roadmap — plan completo
 
-> Estado: **pendiente de aprobación de NK**. No se escribe código hasta que NK dé el visto bueno.
+> Estado: **aprobado por NK (2026-12-20)**.
 > Cada fase termina con algo que se puede usar y probar. Las fases 1 y 2 pueden ir en paralelo cuando la 0 esté hecha.
 
 ## Fase 0 — Base del proyecto
@@ -65,7 +65,7 @@
 ## Orden de implementación
 | # | Feature | Prioridad | Depende de | Estado |
 |---|---|---|---|---|
-| 0 | Base del proyecto | Alta | Aprobación del plan | Pendiente |
+| 0 | Base del proyecto | Alta | — | Pendiente |
 | 1 | Mascota de escritorio | Alta | 0 | Pendiente |
 | 2 | Arte definitivo | Alta | Imagen de NK | Pendiente |
 | 3 | Builds y combate | Alta | 0 | Pendiente |
