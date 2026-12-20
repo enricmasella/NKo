@@ -95,7 +95,7 @@ function Device() {
   return (
     <div className="room-app" data-open={s.panel ? "1" : "0"}>
       <div className="room-world">
-        <Room active={s.panel ? s.module : null} onOpen={s.setModule} night={night} focusing={focusing} alert={alert}>
+        <Room active={s.panel ? s.module : null} onOpen={s.setModule} night={night} focusing={focusing} alert={alert} deco={s.look.room} field={s.look.field}>
           <div className="pet-zone"><PetStage size={tall ? 135 : 200} /></div>
           {s.bubble && <div className="bubble" key={s.bubble.text} role="status">{s.bubble.text}</div>}
         </Room>

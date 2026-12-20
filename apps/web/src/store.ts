@@ -308,7 +308,7 @@ export const useStore = create<Store>()(
         if (isValidPet(p.pet) && content.species.some((s) => s.id === p.pet!.species)) safe.pet = p.pet;
         // Partida que no pasa la validación: se guarda aparte para poder recuperarla, nunca se borra sin más.
         else if (p.pet) try { localStorage.setItem("nko:v1:backup", JSON.stringify(persisted)); } catch { /* sin espacio */ }
-        if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look };
+        if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look, room: { ...DEFAULT_LOOK.room, ...(p.look.room ?? {}) } };
         if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
         for (const k of ["events", "sessions", "tasks", "habits", "rivals", "notes", "reminders"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };

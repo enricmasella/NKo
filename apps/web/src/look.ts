@@ -13,11 +13,16 @@ export interface Look {
   scene: "room" | "rooftop" | "lab";
   field: "kinari" | "sakura" | "matcha" | "hinoki";
   size: number;
+  /** Decoración de la habitación (la interfaz). */
+  room: RoomLook;
 }
+
+export interface RoomLook { view: "ciudad" | "bambu" | "luna"; lantern: "papel" | "bermellon" | "anil"; floor: "tatami" | "madera"; scroll: "enso" | "monte" | "ola" }
+export const DEFAULT_ROOM: RoomLook = { view: "ciudad", lantern: "papel", floor: "tatami", scroll: "enso" };
 
 export const DEFAULT_LOOK: Look = {
   hat: null, neck: null, eyes: null, body: null, ears: null,
-  eyeShape: "round", blush: true, led: "#7fe0c8", showCyberware: true, scene: "room", field: "kinari", size: 1,
+  eyeShape: "round", blush: true, led: "#7fe0c8", showCyberware: true, scene: "room", field: "kinari", size: 1, room: DEFAULT_ROOM,
 };
 
 /** Dónde va cada cosmético de la tienda. */
@@ -27,6 +32,10 @@ export const COSMETIC_SLOT: Record<string, keyof Pick<Look, "hat" | "neck" | "ey
   "gafas-visor": "eyes",
   "chaqueta-reflectante": "body",
   "auriculares-gato": "ears",
+  kanzashi: "ears",
+  "mascara-kitsune": "hat",
+  furoshiki: "neck",
+  hanten: "body",
 };
 
 export const LED_COLORS = ["#7fe0c8", "#f2a3b3", "#9cc6ff", "#f1d27a", "#ffb38a", "#ffffff"];

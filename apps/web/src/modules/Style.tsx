@@ -1,8 +1,15 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useStore } from "../store";
 import { content, speciesById } from "../content";
-import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look } from "../look";
+import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook } from "../look";
 import { Pet } from "../components/Pet";
+
+const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
+  ["view", "tras el shoji", [["ciudad", "ciudad"], ["bambu", "bambú"], ["luna", "luna"]]],
+  ["lantern", "farolillo", [["papel", "papel"], ["bermellon", "bermellón"], ["anil", "añil"]]],
+  ["scroll", "pergamino", [["enso", "ensō"], ["monte", "monte"], ["ola", "ola"]]],
+  ["floor", "suelo", [["tatami", "tatami"], ["madera", "madera"]]],
+];
 
 const SLOT_LABEL: Record<string, string> = { hat: "cabeza", neck: "cuello", eyes: "ojos", body: "cuerpo", ears: "orejas" };
 
@@ -22,7 +29,7 @@ export function Style() {
       <header>
         <span className="tag">módulo 07 · estilo</span>
         <h1 className="h1">Hazla tuya.</h1>
-        <p className="lede">Pelaje, ojos, ropa, LEDs del cyberware, escena y color de la pantalla. Los cambios se ven en directo.</p>
+        <p className="lede">Pelaje, ojos, ropa, LEDs del cyberware y la propia habitación. Los cambios se ven en directo detrás del papel.</p>
       </header>
 
       <section>
@@ -80,7 +87,7 @@ export function Style() {
         </div>
       </section>
 
-      <section className="grid2">
+      <section>
         <div>
           <h2 className="h2">LEDs del cyberware</h2>
           <div className="row">
@@ -88,14 +95,19 @@ export function Style() {
           </div>
           <label className="row small" style={{ marginTop: 12 }}><input type="checkbox" checked={look.showCyberware} onChange={(e) => setLook({ showCyberware: e.target.checked })} /> mostrar cyberware</label>
         </div>
-        <div>
-          <h2 className="h2">Pantalla</h2>
-          <div className="row">
-            {(Object.keys(FIELDS) as Look["field"][]).map((f) => <button key={f} className="swatch" style={{ background: FIELDS[f], borderRadius: 4 }} aria-pressed={look.field === f} aria-label={`fondo ${FIELD_NAMES[f]}`} title={FIELD_NAMES[f]} onClick={() => setLook({ field: f })} />)}
-          </div>
-          <div className="row" style={{ marginTop: 12 }}>
-            {(["room", "rooftop", "lab"] as Look["scene"][]).map((s) => <button key={s} className={`btn sm ${look.scene === s ? "primary" : ""}`} onClick={() => setLook({ scene: s })}>{{ room: "cuarto", rooftop: "azotea", lab: "taller" }[s]}</button>)}
-          </div>
+      </section>
+
+      <section>
+        <div className="card-head"><h2 className="h2">Habitación</h2><span className="tag">es la interfaz: cambia en directo</span></div>
+        <div className="deco">
+          <span className="small muted">pared</span>
+          <div className="row">{(Object.keys(FIELDS) as Look["field"][]).map((f) => <button key={f} className={`btn sm ${look.field === f ? "primary" : "ghost"}`} onClick={() => setLook({ field: f })}><i className="dot" style={{ background: FIELDS[f] }} />{FIELD_NAMES[f]}</button>)}</div>
+          {ROOM_OPTS.map(([key, label, opts]) => (
+            <Fragment key={key}>
+              <span className="small muted">{label}</span>
+              <div className="row">{opts.map(([v, n]) => <button key={v} className={`btn sm ${look.room[key] === v ? "primary" : "ghost"}`} aria-pressed={look.room[key] === v} onClick={() => setLook({ room: { ...look.room, [key]: v } })}>{n}</button>)}</div>
+            </Fragment>
+          ))}
         </div>
       </section>
 

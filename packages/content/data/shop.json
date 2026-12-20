@@ -12,5 +12,9 @@
   { "id": "bufanda-neon", "name": "Bufanda de neón", "kind": "cosmetic", "price": 90, "effect": {}, "description": "Calentita y luminosa." },
   { "id": "gafas-visor", "name": "Gafas visor", "kind": "cosmetic", "price": 110, "effect": {}, "description": "Puro estilo." },
   { "id": "chaqueta-reflectante", "name": "Chaqueta reflectante", "kind": "cosmetic", "price": 150, "effect": {}, "description": "Brilla con los focos." },
-  { "id": "auriculares-gato", "name": "Auriculares de orejitas", "kind": "cosmetic", "price": 120, "effect": {}, "description": "Para escuchar synthwave." }
+  { "id": "auriculares-gato", "name": "Auriculares de orejitas", "kind": "cosmetic", "price": 120, "effect": {}, "description": "Para escuchar synthwave." },
+  { "id": "kanzashi", "name": "Kanzashi de flor", "kind": "cosmetic", "price": 70, "effect": {}, "description": "Una flor de tela prendida en la oreja." },
+  { "id": "mascara-kitsune", "name": "Máscara de kitsune", "kind": "cosmetic", "price": 140, "effect": {}, "description": "De la feria de verano. Se lleva de lado." },
+  { "id": "furoshiki", "name": "Pañuelo furoshiki", "kind": "cosmetic", "price": 60, "effect": {}, "description": "Anudado al cuello, con estampado de olas." },
+  { "id": "hanten", "name": "Chaqueta hanten", "kind": "cosmetic", "price": 160, "effect": {}, "description": "Acolchada, para estudiar en invierno." }
 ]

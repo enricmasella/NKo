@@ -415,3 +415,6 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 .heat > span { border-radius: 2px; background: color-mix(in oklab, var(--accent) calc(var(--heat, 0) * 100%), var(--panel-2)); }
 .heat > span[data-future] { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
 @media (max-width: 760px) { .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .note-sheet > .row { flex-wrap: wrap; } .note-sheet > .row .input { width: 100% !important; } }
+.deco { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; align-items: center; margin-top: 12px; }
+.deco .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; box-shadow: inset 0 0 0 1px rgba(43, 37, 33, 0.25); vertical-align: -1px; }
+@media (max-width: 760px) { .deco { grid-template-columns: 1fr; gap: 6px; } }

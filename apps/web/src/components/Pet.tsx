@@ -271,6 +271,20 @@ export function Pet(p: PetProps) {
                 <path d="M61 152 Q100 166 139 152" stroke="#d9e0e3" strokeWidth="4" fill="none" opacity="0.9" />
               </g>
             )}
+            {look.body === "hanten" && (
+              <g transform={`translate(100 ${neckY + 4}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -120)`}>
+                <path d="M60 126 Q100 112 140 126 L144 172 Q100 186 56 172 Z" fill="#5b6f8a" stroke="#2f3b4c" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M84 118 L100 150 L116 118" fill="none" stroke="#2b2521" strokeWidth="7" strokeLinejoin="round" />
+                <path d="M66 140 l6 4 M70 158 l6 4 M128 140 l-6 4 M124 158 l-6 4" stroke="#c9d3df" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            )}
+            {look.neck === "furoshiki" && (
+              <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
+                <path d="M64 120 Q100 134 136 120 L100 150 Z" fill="#3f6b7a" stroke="#22414b" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M78 126 q6 -5 12 0 t12 0 t12 0" stroke="#e9f0ee" strokeWidth="2" fill="none" strokeLinecap="round" />
+                <circle cx="100" cy="124" r="5" fill="#3f6b7a" stroke="#22414b" strokeWidth="2" />
+              </g>
+            )}
             {look.neck === "bufanda-neon" && (
               <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
                 <path d="M62 120 Q100 136 138 120 L136 132 Q100 148 64 132 Z" fill="#c25b5b" stroke="#7c3434" strokeWidth="2.5" strokeLinejoin="round" />
@@ -558,6 +572,23 @@ function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, fo
                 <path d="M52 80 Q100 22 148 80" fill="none" stroke="#2c3236" strokeWidth="6" strokeLinecap="round" />
                 {[52, 148].map((x) => <rect key={x} x={x - 9} y="74" width="18" height="24" rx="7" fill="#2c3236" stroke="#15181a" strokeWidth="2" />)}
                 {[52, 148].map((x) => <circle key={x} cx={x} cy="86" r="3" fill={led} />)}
+              </g>
+            )}
+            {look.hat === "mascara-kitsune" && (
+              <g transform={`translate(${100 + hw * 0.62} 58) rotate(18)`}>
+                <path d="M-22 -4 L-16 -28 L-6 -12 L6 -12 L16 -28 L22 -4 Q22 22 0 30 Q-22 22 -22 -4 Z" fill="#fbf7ee" stroke={line} strokeWidth="2.2" strokeLinejoin="round" />
+                <path d="M-15 -22 L-11 -10 M15 -22 L11 -10" stroke="#c8553d" strokeWidth="3" strokeLinecap="round" />
+                <path d="M-14 2 Q-9 -2 -5 3 M14 2 Q9 -2 5 3" stroke={line} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+                <path d="M-4 14 Q0 17 4 14" stroke="#c8553d" strokeWidth="2" fill="none" strokeLinecap="round" />
+                <path d="M-12 9 l-6 2 M12 9 l6 2" stroke="#c8553d" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            )}
+            {look.ears === "kanzashi" && (
+              <g transform={`translate(${100 - hw * 0.72} 56)`}>
+                <path d="M4 4 L18 22" stroke="#8a6649" strokeWidth="2.5" strokeLinecap="round" />
+                {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-7" rx="5" ry="7.5" fill="#f2b6c0" stroke="#b3646f" strokeWidth="1.6" transform={`rotate(${a})`} />)}
+                <circle r="3.2" fill="#f1d27a" stroke="#b3646f" strokeWidth="1.2" />
+                <path d="M14 18 l-2 10 M18 22 l2 10" stroke="#c8553d" strokeWidth="1.6" strokeLinecap="round" />
               </g>
             )}
             {look.hat === "gorro-led" && (

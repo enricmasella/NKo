@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as RKE, type ReactNode } from "react";
 import type { Module } from "../store";
 import { prefersReducedMotion } from "../hooks/spring";
+import { DEFAULT_ROOM, FIELDS, type Look, type RoomLook } from "../look";
 
 /**
  * La habitación ES la interfaz: cada objeto abre un módulo.
@@ -8,7 +9,7 @@ import { prefersReducedMotion } from "../hooks/spring";
  * (farolillo y saco) responde al puntero.
  */
 
-const PAPER = "#f8f2e6", WALL = "#efe7d8", WALL_D = "#e3d8c4", WOOD = "#b8916a", WOOD_D = "#8a6649", WOOD_L = "#d4b48f";
+const PAPER = "#f8f2e6", WALL_D = "#e3d8c4", WOOD = "#b8916a", WOOD_D = "#8a6649", WOOD_L = "#d4b48f";
 const INK = "#2b2521", SEAL = "#c8553d", LEAF = "#7f9466", TATAMI = "#ddd6b4", TATAMI_D = "#bfb48c", METAL = "#a7a39b", CRT = "#2f3a34";
 
 type P = { x: number; y: number };
@@ -83,7 +84,7 @@ class Pendulum {
   step(dt: number) { const acc = -this.k * this.a - this.c * this.w; this.w += acc * dt; this.a += this.w * dt; }
 }
 
-export function Room({ active, onOpen, night, focusing, alert, children }: { active: Module | null; onOpen: (m: Module) => void; night: boolean; focusing: boolean; alert: Partial<Record<Module, boolean>>; children?: ReactNode }) {
+export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_ROOM, field = "kinari", children }: { active: Module | null; onOpen: (m: Module) => void; night: boolean; focusing: boolean; alert: Partial<Record<Module, boolean>>; deco?: RoomLook; field?: Look["field"]; children?: ReactNode }) {
   const [tall, setTall] = useState(() => typeof window !== "undefined" && window.innerHeight > window.innerWidth * 1.1);
   const svg = useRef<SVGSVGElement>(null);
   const lanternG = useRef<SVGGElement>(null), lanternRope = useRef<SVGPathElement>(null);
@@ -158,7 +159,9 @@ export function Room({ active, onOpen, night, focusing, alert, children }: { act
       {node}
     </g>
   );
-  const wall = night ? "#e2d4bd" : WALL;
+  // La pared toma el color elegido en Estilo, aclarado; de noche se apaga un poco.
+  const wall = mix(FIELDS[field], night ? "#c9b89c" : "#fbf7ef", night ? 0.35 : 0.45);
+  const LANTERN = { papel: [PAPER, "#f7dca0"], bermellon: ["#e07a5f", "#f29a6b"], anil: ["#5b6f8a", "#8fa3c4"] }[deco.lantern];
   const lit = focusing || night;
 
   return (
@@ -170,6 +173,7 @@ export function Room({ active, onOpen, night, focusing, alert, children }: { act
             <feColorMatrix values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.14  0 0 0 0.06 0" />
           </filter>
           <radialGradient id="glow"><stop offset="0" stopColor="#f6c879" stopOpacity="0.55" /><stop offset="1" stopColor="#f6c879" stopOpacity="0" /></radialGradient>
+          <pattern id="planks" width="220" height="34" patternUnits="userSpaceOnUse"><rect width="220" height="34" fill="#d2b48f" /><path d="M0 33.5 H220 M140 0 V34" stroke="#a9865f" strokeWidth="1.5" /><path d="M20 12 q30 -4 60 0 M150 22 q25 3 50 0" stroke="#c29f78" strokeWidth="1" fill="none" /></pattern>
           <pattern id="tatami" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill={TATAMI} /><path d="M0 7 H14" stroke={TATAMI_D} strokeWidth="1" opacity="0.45" /></pattern>
         </defs>
 
@@ -188,10 +192,7 @@ export function Room({ active, onOpen, night, focusing, alert, children }: { act
               <rect x="-10" y="-10" width={L.shoji.w + 20} height={L.shoji.h + 20} rx="3" fill={WOOD_D} />
               <rect width={L.shoji.w} height={L.shoji.h} fill={night ? "#f2d8a6" : PAPER} />
               {night && <rect width={L.shoji.w} height={L.shoji.h} fill="url(#glow)" />}
-              {/* Silueta de ciudad a contraluz: torres y una antena */}
-              <g fill={INK} opacity={night ? 0.22 : 0.1}>
-                <path d={`M0 ${L.shoji.h} V${L.shoji.h * 0.62} H${L.shoji.w * 0.16} V${L.shoji.h * 0.48} H${L.shoji.w * 0.3} V${L.shoji.h * 0.7} H${L.shoji.w * 0.44} V${L.shoji.h * 0.36} H${L.shoji.w * 0.52} V${L.shoji.h * 0.2} H${L.shoji.w * 0.54} V${L.shoji.h * 0.36} H${L.shoji.w * 0.62} V${L.shoji.h * 0.56} H${L.shoji.w * 0.8} V${L.shoji.h * 0.44} H${L.shoji.w} V${L.shoji.h} Z`} />
-              </g>
+              <ShojiView view={deco.view} w={L.shoji.w} h={L.shoji.h} night={night} />
               <g stroke={WOOD} strokeWidth="4">
                 {[1, 2, 3].map((i) => <path key={`v${i}`} d={`M${(L.shoji.w / 4) * i} 0 V${L.shoji.h}`} />)}
                 {[1, 2, 3, 4].map((i) => <path key={`h${i}`} d={`M0 ${(L.shoji.h / 5) * i} H${L.shoji.w}`} />)}
@@ -206,14 +207,14 @@ export function Room({ active, onOpen, night, focusing, alert, children }: { act
             <path d="M0 -30 L-30 0 M0 -30 L30 0" stroke={INK} strokeWidth="1.5" opacity="0.6" />
             <rect x="-42" y="-2" width="84" height="9" rx="2" fill={WOOD_D} />
             <rect x="-34" y="7" width="68" height="150" fill={PAPER} stroke={WALL_D} strokeWidth="2" />
-            <path d="M10 47 A22 22 0 1 0 22 60" stroke={INK} strokeWidth="5.5" fill="none" strokeLinecap="round" opacity="0.85" />
+            <ScrollArt kind={deco.scroll} />
             <rect x="14" y="126" width="10" height="10" fill={SEAL} />
             <rect x="-42" y="157" width="84" height="9" rx="2" fill={WOOD_D} />
           </g>
         </g>
 
         {/* Suelo de tatami con bordes de tela */}
-        <rect x="-60" y={L.floor} width={W + 120} height={H - L.floor + 60} fill="url(#tatami)" />
+        <rect x="-60" y={L.floor} width={W + 120} height={H - L.floor + 60} fill={deco.floor === "tatami" ? "url(#tatami)" : "url(#planks)"} />
         <path d={`M-60 ${L.floor} H${W + 60}`} stroke={WOOD_D} strokeWidth="8" />
         <path d={`M-60 ${L.floor + (H - L.floor) * 0.55} H${W + 60} M${W * 0.36} ${L.floor} V${L.floor + (H - L.floor) * 0.55}`} stroke={WOOD_D} strokeWidth="7" opacity="0.5" />
         <rect x="-60" y="-60" width={W + 120} height={H + 120} filter="url(#grain)" pointerEvents="none" />
@@ -289,7 +290,7 @@ export function Room({ active, onOpen, night, focusing, alert, children }: { act
           {obj("focus", (
             <g ref={lanternG}>
               <rect x="-16" y="-2" width="32" height="10" rx="3" fill={INK} />
-              <ellipse cx="0" cy="46" rx="38" ry="40" fill={lit ? "#f7dca0" : PAPER} stroke={WOOD_D} strokeWidth="2.5" />
+              <ellipse cx="0" cy="46" rx="38" ry="40" fill={lit ? LANTERN[1] : LANTERN[0]} stroke={WOOD_D} strokeWidth="2.5" />
               <g stroke={WOOD_D} strokeWidth="1.6" fill="none" opacity="0.8">{[-24, -10, 4, 18, 30].map((dy) => <path key={dy} d={`M${-36 + Math.abs(dy) * 0.3} ${46 + dy} Q0 ${51 + dy} ${36 - Math.abs(dy) * 0.3} ${46 + dy}`} />)}</g>
               <rect x="-14" y="84" width="28" height="8" rx="3" fill={INK} />
               <path d="M0 92 V112" stroke={SEAL} strokeWidth="3" />
@@ -326,4 +327,40 @@ export function Room({ active, onOpen, night, focusing, alert, children }: { act
       {children}
     </div>
   );
+}
+
+/** Mezcla dos colores hex (t = peso del segundo). */
+function mix(a: string, b: string, t: number) {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return "#" + x.map((v, i) => Math.round(v + (y[i]! - v) * t).toString(16).padStart(2, "0")).join("");
+}
+
+/** Lo que se ve a contraluz por el shoji. */
+function ShojiView({ view, w, h, night }: { view: RoomLook["view"]; w: number; h: number; night: boolean }) {
+  const o = night ? 0.22 : 0.1;
+  if (view === "bambu") return (
+    <g stroke={INK} opacity={o + 0.04} strokeLinecap="round" fill="none">
+      {[0.18, 0.42, 0.7, 0.86].map((x, i) => <g key={i}><path d={`M${w * x} ${h} V0`} strokeWidth={9 - i} />{[0.25, 0.5, 0.75].map((y) => <path key={y} d={`M${w * x - 6} ${h * y + i * 9} h12`} strokeWidth="2" />)}</g>)}
+      <path d={`M${w * 0.42} ${h * 0.3} q30 -10 52 -2 M${w * 0.7} ${h * 0.55} q-28 -14 -50 -6`} strokeWidth="5" />
+    </g>
+  );
+  if (view === "luna") return (
+    <g>
+      <circle cx={w * 0.66} cy={h * 0.34} r={Math.min(w, h) * 0.2} fill={night ? "#fff4d6" : "#f1e6cc"} opacity={night ? 0.95 : 0.8} />
+      <path d={`M0 ${h} V${h * 0.78} Q${w * 0.3} ${h * 0.6} ${w * 0.55} ${h * 0.76} T${w} ${h * 0.7} V${h} Z`} fill={INK} opacity={o} />
+    </g>
+  );
+  return (
+    <g fill={INK} opacity={o}>
+      <path d={`M0 ${h} V${h * 0.62} H${w * 0.16} V${h * 0.48} H${w * 0.3} V${h * 0.7} H${w * 0.44} V${h * 0.36} H${w * 0.52} V${h * 0.2} H${w * 0.54} V${h * 0.36} H${w * 0.62} V${h * 0.56} H${w * 0.8} V${h * 0.44} H${w} V${h} Z`} />
+    </g>
+  );
+}
+
+/** Dibujo del kakejiku: ensō, monte o ola, a pincel. */
+function ScrollArt({ kind }: { kind: RoomLook["scroll"] }) {
+  if (kind === "monte") return <path d="M-22 92 L-4 50 L6 66 L14 56 L26 92" stroke={INK} strokeWidth="4" fill="none" strokeLinejoin="round" strokeLinecap="round" opacity="0.85" />;
+  if (kind === "ola") return <path d="M-24 86 Q-14 60 4 64 Q18 68 10 80 Q4 86 -2 78 M-24 96 Q0 90 24 96" stroke={INK} strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.85" />;
+  return <path d="M10 47 A22 22 0 1 0 22 60" stroke={INK} strokeWidth="5.5" fill="none" strokeLinecap="round" opacity="0.85" />;
 }
