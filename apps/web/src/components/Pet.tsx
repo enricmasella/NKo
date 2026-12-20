@@ -223,7 +223,7 @@ export function Pet(p: PetProps) {
     const mx = (x: number) => tx + x * k, my = (y: number) => ty + y * k;
     const whole = species === "hamster";
     const neckY = my(spr.neck);
-    pivot.current = whole ? 191 : neckY;
+    pivot.current = whole ? 191 : 191 - (191 - neckY) * 0.93;
     tiltK.current = whole ? 0.3 : 0.35;
     const ex = spr.eyes.map((e) => ({ x: mx(e.x), y: my(e.y), rx: e.rx * k, ry: e.ry * k, lid: tint(e.lid) }));
     const sEyeX = ex.length === 2 ? (ex[1]!.x - ex[0]!.x) / 2 : 18;
@@ -237,6 +237,10 @@ export function Pet(p: PetProps) {
       </g>
     );
     const sline = tint(spr.line);
+    // Más rechonchas que la hoja: cuerpo más ancho y bajo, cabeza algo mayor y apoyada en el cuerpo encogido.
+    const BX = whole ? 1.1 : 1.12, BY = whole ? 0.95 : 0.93;
+    const bodyT = `translate(100 191) scale(${BX} ${BY}) translate(-100 -191)`;
+    const headT = bodyT;
     return (
       <Light.Provider value={p.light ?? -1}>
         <svg key="sprite" ref={svg} viewBox="-10 -10 220 220" width={p.size ?? 220} height={p.size ?? 220} className={p.className} style={p.style} role="img" aria-label={p.title ?? "mascota"}>
@@ -250,8 +254,9 @@ export function Pet(p: PetProps) {
             <clipPath id={`${uid}-ch`}><path d={`M-10 -10 H210 V${neckY - 18} L${100 + spr.w * k * 0.2} ${neckY + 2} H${100 - spr.w * k * 0.2} L-10 ${neckY - 18} Z`} /></clipPath>
             <clipPath id={`${uid}-cb`}><rect x="-10" y={neckY - 22} width="220" height={232 - neckY} /></clipPath>
           </defs>
-          <ellipse ref={shadow} cx={100 - (p.light ?? -1) * 4} cy="192" rx={Math.min(62, spr.w * k * 0.42)} ry="7" fill={mix("#000000", amb, 0.3)} opacity="0.34" filter={`url(#${uid}-soft)`} />
+          <ellipse ref={shadow} cx={100 - (p.light ?? -1) * 4} cy="192" rx={Math.min(66, spr.w * k * 0.48)} ry="7" fill={mix("#000000", amb, 0.3)} opacity="0.34" filter={`url(#${uid}-soft)`} />
           <g ref={root}>
+            <g transform={bodyT}>
             {!whole && layers(`url(#${uid}-cb)`)}
             {showCw && cyber.legs && ([-1, 1] as const).map((sd) => <circle key={sd} cx={100 + sd * bodyW * 0.45} cy="180" r="2.2" fill={led} />)}
             {showCw && cyber.arms && <g><rect x={100 + bodyW * 0.95} y={neckY + 26} width="9" height="5" rx="2" fill={metal} stroke={sline} strokeWidth="1.5" /><circle cx={100 + bodyW * 0.95 + 4.5} cy={neckY + 28.5} r="1.6" fill={led} /></g>}
@@ -271,7 +276,9 @@ export function Pet(p: PetProps) {
                 <path d="M68 128 Q100 142 132 128" stroke={led} strokeWidth="1.5" fill="none" opacity="0.9" />
               </g>
             )}
+            </g>
             <g ref={head}>
+              <g transform={headT}>
               {layers(whole ? undefined : `url(#${uid}-ch)`)}
               <g ref={cheeks}>
                 {look.blush && ex.map((e, i) => <ellipse key={i} cx={e.x + (i ? 6 : -6)} cy={e.y + e.ry * 2.1} rx="6.5" ry="3.6" fill="#f08c8c" opacity="0.42" />)}
@@ -286,6 +293,7 @@ export function Pet(p: PetProps) {
               </g>
               {dirty && <g fill={shade(p.fur, -0.55)} opacity="0.5"><circle cx={100 - sEyeX * 1.6} cy={sEyeY - 14} r="3" /><circle cx={100 + sEyeX * 1.4} cy={sEyeY + 22} r="2.5" /></g>}
               <HeadGear dy={sEyeY - 88} hw={sEyeX * 2.5} eyeX={sEyeX} look={look} cyber={cyber} showCw={showCw} uid={uid} led={led} metal={metal} line={sline} />
+              </g>
             </g>
           </g>
           {sleeping && (
