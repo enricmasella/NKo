@@ -59,7 +59,7 @@
 - **Listo cuando**: dos cuentas pueden retarse y el servidor rechaza un resultado manipulado.
 
 ## Fase P — Productividad (NK, 2026-12-20)
-- Pomodoro, sesiones por asignatura, tareas, hábitos con racha, agua, aviso de descanso, estadísticas semanales. Hecho en .
+- Pomodoro, sesiones por asignatura, tareas, hábitos con racha, agua, aviso de descanso, estadísticas semanales. Hecho en `feat/fase-0-base`.
 - Siguiente: calendario, notas rápidas, modo no molestar sincronizado con el pomodoro, widgets de móvil.
 
 ## Fase 9 — Publicación y comunidad
