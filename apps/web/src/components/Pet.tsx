@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Mood, SlotId, SpeciesId } from "@nko/core";
 import { Spring, prefersReducedMotion } from "../hooks/spring";
 import type { Look } from "../look";
@@ -34,6 +34,22 @@ export interface PetProps {
 
 const Light = createContext<-1 | 1>(-1);
 
+/** Mascota calcada de las hojas de referencia (docs/art/ref) por capas de color. Generada por scripts/trace-pets. */
+interface Sprite { w: number; h: number; top: number; bot: number; neck: number; line: string; eyes: { x: number; y: number; rx: number; ry: number; lid: string }[]; layers: { f: string; d: string }[] }
+const SPRITES = import.meta.glob<Sprite>("../pets/*.json", { import: "default" });
+const spriteCache = new Map<string, Sprite>();
+function useSprite(species: string, coat: string): Sprite | undefined {
+  const key = `../pets/${species}-${coat}.json`;
+  const [, force] = useState(0);
+  useEffect(() => {
+    if (spriteCache.has(key) || !SPRITES[key]) return;
+    let live = true;
+    SPRITES[key]!().then((d) => { spriteCache.set(key, d); if (live) force((n) => n + 1); });
+    return () => { live = false; };
+  }, [key]);
+  return spriteCache.get(key);
+}
+
 const GILLS: Record<string, string> = { leucistico: "#ee8fa1", salvaje: "#9c7a55", dorado: "#f3a37e", melanico: "#6a5b78", cobre: "#d77f6a" };
 const INK = "#1d1b1e";
 
@@ -48,6 +64,10 @@ export function Pet(p: PetProps) {
   const uid = useId().replace(/:/g, "");
   const tail = useRef<SVGGElement>(null);
   const cheeks = useRef<SVGGElement>(null);
+  const spr = useSprite(p.species, p.coatId);
+  const pivot = useRef(104);
+  // En las mascotas calcadas la cabeza es un recorte: se inclina menos para que no se note la unión.
+  const tiltK = useRef(1);
   const state = useRef({ reaction: p.reaction, mood: p.mood });
   state.current.reaction = p.reaction;
   state.current.mood = p.mood;
@@ -141,7 +161,7 @@ export function Pet(p: PetProps) {
       const sx = 1 + (1 - sq) * 0.6 - breath * 0.5;
       const hop = Math.min(0, s.hop.value * 0.1);
       root.current?.setAttribute("transform", `translate(100 ${190 + hop}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-100 -190)`);
-      head.current?.setAttribute("transform", `rotate(${s.tilt.value.toFixed(2)} 100 104) translate(${(s.hx.value * 3).toFixed(2)} ${(s.hy.value * 2).toFixed(2)})`);
+      head.current?.setAttribute("transform", `rotate(${(s.tilt.value * tiltK.current).toFixed(2)} 100 ${pivot.current.toFixed(1)}) translate(${(s.hx.value * 3 * tiltK.current).toFixed(2)} ${(s.hy.value * 2 * tiltK.current).toFixed(2)})`);
       // Parpadeo con cierre rápido y apertura más lenta (no un corte seco).
       let lid = 1;
       if (blinkStart >= 0) {
@@ -150,6 +170,7 @@ export function Pet(p: PetProps) {
         if (e >= 175) blinkStart = -1;
       }
       const ly = Math.max(0.08, lid);
+      lids.current?.style.setProperty("--lid", (1 - lid).toFixed(3));
       eyes.current?.setAttribute("transform", `translate(${(s.gx.value * 5).toFixed(2)} ${(s.gy.value * 4).toFixed(2)}) translate(0 62) scale(1 ${ly.toFixed(3)}) translate(0 -62)`);
       const sh = 1 + hop / 60;
       shadow.current?.setAttribute("transform", `translate(100 196) scale(${(sx * sh).toFixed(3)} ${sh.toFixed(3)}) translate(-100 -196)`);
@@ -194,6 +215,92 @@ export function Pet(p: PetProps) {
   const patch = panda ? belly : null;
   const crescent = species === "bear" && (coat === "negro" || coat === "malayo");
 
+  const tint = (c: string) => (p.grade ? mix(c, amb, p.grade) : c);
+  const showCw = look.showCyberware;
+  if (spr) {
+    const k = Math.min(184 / (spr.bot - spr.top), 214 / spr.w);
+    const tx = 100 - (spr.w * k) / 2, ty = 191 - spr.bot * k;
+    const mx = (x: number) => tx + x * k, my = (y: number) => ty + y * k;
+    const whole = species === "hamster";
+    const neckY = my(spr.neck);
+    pivot.current = whole ? 191 : neckY;
+    tiltK.current = whole ? 0.3 : 0.35;
+    const ex = spr.eyes.map((e) => ({ x: mx(e.x), y: my(e.y), rx: e.rx * k, ry: e.ry * k, lid: tint(e.lid) }));
+    const sEyeX = ex.length === 2 ? (ex[1]!.x - ex[0]!.x) / 2 : 18;
+    const sEyeY = ex.length ? (ex[0]!.y + ex[ex.length - 1]!.y) / 2 : neckY - 30;
+    const bodyW = spr.w * k * 0.32;
+    const layers = (clip?: string) => (
+      <g clipPath={clip}>
+        <g transform={`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(5)})`}>
+          {spr.layers.map((l, i) => <path key={i} d={l.d} fill={tint(l.f)} fillRule="evenodd" />)}
+        </g>
+      </g>
+    );
+    const sline = tint(spr.line);
+    return (
+      <Light.Provider value={p.light ?? -1}>
+        <svg key="sprite" ref={svg} viewBox="-10 -10 220 220" width={p.size ?? 220} height={p.size ?? 220} className={p.className} style={p.style} role="img" aria-label={p.title ?? "mascota"}>
+          <defs>
+            <radialGradient id={`${uid}-led`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#fff" />
+              <stop offset="45%" stopColor={led} />
+              <stop offset="100%" stopColor={led} stopOpacity="0" />
+            </radialGradient>
+            <filter id={`${uid}-soft`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
+            <clipPath id={`${uid}-ch`}><path d={`M-10 -10 H210 V${neckY - 18} L${100 + spr.w * k * 0.2} ${neckY + 2} H${100 - spr.w * k * 0.2} L-10 ${neckY - 18} Z`} /></clipPath>
+            <clipPath id={`${uid}-cb`}><rect x="-10" y={neckY - 22} width="220" height={232 - neckY} /></clipPath>
+          </defs>
+          <ellipse ref={shadow} cx={100 - (p.light ?? -1) * 4} cy="192" rx={Math.min(62, spr.w * k * 0.42)} ry="7" fill={mix("#000000", amb, 0.3)} opacity="0.34" filter={`url(#${uid}-soft)`} />
+          <g ref={root}>
+            {!whole && layers(`url(#${uid}-cb)`)}
+            {showCw && cyber.legs && ([-1, 1] as const).map((sd) => <circle key={sd} cx={100 + sd * bodyW * 0.45} cy="180" r="2.2" fill={led} />)}
+            {showCw && cyber.arms && <g><rect x={100 + bodyW * 0.95} y={neckY + 26} width="9" height="5" rx="2" fill={metal} stroke={sline} strokeWidth="1.5" /><circle cx={100 + bodyW * 0.95 + 4.5} cy={neckY + 28.5} r="1.6" fill={led} /></g>}
+            {showCw && cyber.integumentary && <path d={`M${100 - bodyW * 0.6} ${neckY + 40} l7 -3 M${100 + bodyW * 0.6} ${neckY + 40} l-7 -3`} stroke={sline} strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />}
+            {showCw && cyber.tail && <g><path d={`M${100 + bodyW} ${neckY + 50} L${100 + bodyW + 22} ${neckY + 22}`} stroke={metal} strokeWidth="3" strokeLinecap="round" /><circle cx={100 + bodyW + 24} cy={neckY + 19} r="6" fill={`url(#${uid}-led)`} className="led-pulse" /></g>}
+            {look.body === "chaqueta-reflectante" && (
+              <g transform={`translate(100 ${neckY + 4}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -120)`}>
+                <path d="M62 128 Q100 112 138 128 L142 170 Q100 184 58 170 Z" fill="#2c3236" stroke="#15181a" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M100 116 L100 180" stroke="#15181a" strokeWidth="2" />
+                <path d="M61 152 Q100 166 139 152" stroke="#d9e0e3" strokeWidth="4" fill="none" opacity="0.9" />
+              </g>
+            )}
+            {look.neck === "bufanda-neon" && (
+              <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
+                <path d="M62 120 Q100 136 138 120 L136 132 Q100 148 64 132 Z" fill="#c25b5b" stroke="#7c3434" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M118 132 L124 160 L134 156 L128 128" fill="#c25b5b" stroke="#7c3434" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M68 128 Q100 142 132 128" stroke={led} strokeWidth="1.5" fill="none" opacity="0.9" />
+              </g>
+            )}
+            <g ref={head}>
+              {layers(whole ? undefined : `url(#${uid}-ch)`)}
+              <g ref={cheeks}>
+                {look.blush && ex.map((e, i) => <ellipse key={i} cx={e.x + (i ? 6 : -6)} cy={e.y + e.ry * 2.1} rx="6.5" ry="3.6" fill="#f08c8c" opacity="0.42" />)}
+              </g>
+              <g ref={lids} className="pet-lids" data-closed="0">
+                {ex.map((e, i) => (
+                  <g key={i}>
+                    <ellipse className="lid" cx={e.x} cy={e.y} rx={e.rx + 0.6} ry={e.ry + 0.6} fill={e.lid} />
+                    <path className="eye-closed" d={p.reaction === "pet" && !sleeping ? `M${e.x - e.rx} ${e.y + 1.5} Q${e.x} ${e.y - 4} ${e.x + e.rx} ${e.y + 1.5}` : `M${e.x - e.rx} ${e.y} Q${e.x} ${e.y + 3.5} ${e.x + e.rx} ${e.y}`} fill="none" stroke={sline} strokeWidth="2.2" strokeLinecap="round" />
+                  </g>
+                ))}
+              </g>
+              {dirty && <g fill={shade(p.fur, -0.55)} opacity="0.5"><circle cx={100 - sEyeX * 1.6} cy={sEyeY - 14} r="3" /><circle cx={100 + sEyeX * 1.4} cy={sEyeY + 22} r="2.5" /></g>}
+              <HeadGear dy={sEyeY - 88} hw={sEyeX * 2.5} eyeX={sEyeX} look={look} cyber={cyber} showCw={showCw} uid={uid} led={led} metal={metal} line={sline} />
+            </g>
+          </g>
+          {sleeping && (
+            <g className="zzz" fill="none" stroke={sline} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M150 22 h10 l-10 10 h10" />
+              <path d="M166 6 h7 l-7 7 h7" opacity="0.7" />
+            </g>
+          )}
+        </svg>
+      </Light.Provider>
+    );
+  }
+
+  tiltK.current = 1;
+  pivot.current = 104;
   // Proporciones por especie (en una caja de 200; suelo en y=191).
   const G = {
     bear:    { hw: 58, hh: 45, hy: 60, bw: 42, by: 96,  eyeX: 23, eyeY: 62 },
@@ -218,7 +325,6 @@ export function Pet(p: PetProps) {
     const x = 100 + side * 18;
     return `M${x - 14} 166 C${x - 14} 158 ${x + 14} 158 ${x + 14} 166 L${x + 14} 183 C${x + 14} 193 ${x - 14} 193 ${x - 14} 183 Z`;
   };
-  const showCw = look.showCyberware;
 
   return (
     <Light.Provider value={p.light ?? -1}>
@@ -367,43 +473,7 @@ export function Pet(p: PetProps) {
 
           {dirty && <g fill={shade(fur, -0.55)} opacity="0.5"><circle cx="74" cy={hy - 20} r="3" /><circle cx="128" cy={hy + 26} r="2.5" /><circle cx="118" cy={hy - 24} r="1.8" /></g>}
 
-          {/* Cyberware y accesorios de cabeza (diseñados en la cabeza antigua, centro y=86) */}
-          <g transform={`translate(0 ${hy - 86})`}>
-            {showCw && cyber.os && (
-              <g>
-                <rect x={100 + hw - 16} y="70" width="12" height="16" rx="3" fill={metal} stroke={line} strokeWidth="1.8" />
-                <circle cx={100 + hw - 10} cy="78" r="5" fill={`url(#${uid}-led)`} className="led-pulse" />
-              </g>
-            )}
-            {showCw && cyber.ocular && (
-              <g>
-                <circle cx={100 + eyeX} cy="88" r="10" fill="none" stroke={metal} strokeWidth="3" />
-                <circle cx={100 + eyeX} cy="88" r="10" fill={led} opacity="0.18" />
-                <path d={`M${110 + eyeX} 88 L${122 + eyeX} 88`} stroke={metal} strokeWidth="2.5" />
-              </g>
-            )}
-            {showCw && cyber.cortex && <path d="M88 48 L88 56 M100 46 L100 55 M112 48 L112 56" stroke={line} strokeWidth="2" strokeLinecap="round" />}
-            {look.ears === "auriculares-gato" && (
-              <g>
-                <path d="M52 80 Q100 22 148 80" fill="none" stroke="#2c3236" strokeWidth="6" strokeLinecap="round" />
-                {[52, 148].map((x) => <rect key={x} x={x - 9} y="74" width="18" height="24" rx="7" fill="#2c3236" stroke="#15181a" strokeWidth="2" />)}
-                {[52, 148].map((x) => <circle key={x} cx={x} cy="86" r="3" fill={led} />)}
-              </g>
-            )}
-            {look.hat === "gorro-led" && (
-              <g>
-                <path d="M54 62 Q100 0 146 62 Z" fill="#3a4a55" stroke="#1f2a31" strokeWidth="2.5" strokeLinejoin="round" />
-                <rect x="50" y="56" width="100" height="12" rx="5" fill="#2b3840" stroke="#1f2a31" strokeWidth="2.5" />
-                {[64, 82, 100, 118, 136].map((x) => <circle key={x} cx={x} cy="62" r="2" fill={led} className="led-pulse" />)}
-              </g>
-            )}
-            {look.eyes === "gafas-visor" && (
-              <g>
-                <rect x={100 - eyeX - 12} y="80" width={eyeX * 2 + 24} height="16" rx="7" fill={led} opacity="0.35" stroke="#2c3236" strokeWidth="3" />
-                <path d={`M${100 - eyeX - 6} 84 L${100 - eyeX + 6} 84`} stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
-              </g>
-            )}
-          </g>
+          <HeadGear dy={hy - 86} hw={hw} eyeX={eyeX} look={look} cyber={cyber} showCw={showCw} uid={uid} led={led} metal={metal} line={line} />
         </g>
       </g>
       {sleeping && (
@@ -443,4 +513,46 @@ function Mouth({ mood, species, color, eating, y }: { mood: Mood; species: Speci
   if (mood === "sleepy" || mood === "sleeping") return <path d={`M96 ${y + 2} H104`} stroke={color} strokeWidth="2.2" strokeLinecap="round" />;
   if (species === "axolotl") return <path d={`M86 ${y} Q100 ${y + 10} 114 ${y}`} fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" />;
   return <path d={`M100 ${y - 4} V${y - 1} M92 ${y - 1} Q96 ${y + 4} 100 ${y - 1} Q104 ${y + 4} 108 ${y - 1}`} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />;
+}
+
+/** Cyberware y accesorios de cabeza (diseñados para una cabeza centrada en y=86; dy la mueve a su sitio). */
+function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line }: { dy: number; hw: number; eyeX: number; look: Look; cyber: Partial<Record<SlotId, boolean>>; showCw: boolean; uid: string; led: string; metal: string; line: string }) {
+  return (
+<g transform={`translate(0 ${dy})`}>
+            {showCw && cyber.os && (
+              <g>
+                <rect x={100 + hw - 16} y="70" width="12" height="16" rx="3" fill={metal} stroke={line} strokeWidth="1.8" />
+                <circle cx={100 + hw - 10} cy="78" r="5" fill={`url(#${uid}-led)`} className="led-pulse" />
+              </g>
+            )}
+            {showCw && cyber.ocular && (
+              <g>
+                <circle cx={100 + eyeX} cy="88" r="10" fill="none" stroke={metal} strokeWidth="3" />
+                <circle cx={100 + eyeX} cy="88" r="10" fill={led} opacity="0.18" />
+                <path d={`M${110 + eyeX} 88 L${122 + eyeX} 88`} stroke={metal} strokeWidth="2.5" />
+              </g>
+            )}
+            {showCw && cyber.cortex && <path d="M88 48 L88 56 M100 46 L100 55 M112 48 L112 56" stroke={line} strokeWidth="2" strokeLinecap="round" />}
+            {look.ears === "auriculares-gato" && (
+              <g>
+                <path d="M52 80 Q100 22 148 80" fill="none" stroke="#2c3236" strokeWidth="6" strokeLinecap="round" />
+                {[52, 148].map((x) => <rect key={x} x={x - 9} y="74" width="18" height="24" rx="7" fill="#2c3236" stroke="#15181a" strokeWidth="2" />)}
+                {[52, 148].map((x) => <circle key={x} cx={x} cy="86" r="3" fill={led} />)}
+              </g>
+            )}
+            {look.hat === "gorro-led" && (
+              <g>
+                <path d="M54 62 Q100 0 146 62 Z" fill="#3a4a55" stroke="#1f2a31" strokeWidth="2.5" strokeLinejoin="round" />
+                <rect x="50" y="56" width="100" height="12" rx="5" fill="#2b3840" stroke="#1f2a31" strokeWidth="2.5" />
+                {[64, 82, 100, 118, 136].map((x) => <circle key={x} cx={x} cy="62" r="2" fill={led} className="led-pulse" />)}
+              </g>
+            )}
+            {look.eyes === "gafas-visor" && (
+              <g>
+                <rect x={100 - eyeX - 12} y="80" width={eyeX * 2 + 24} height="16" rx="7" fill={led} opacity="0.35" stroke="#2c3236" strokeWidth="3" />
+                <path d={`M${100 - eyeX - 6} 84 L${100 - eyeX + 6} 84`} stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+              </g>
+            )}
+          </g>
+  );
 }

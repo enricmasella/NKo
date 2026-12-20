@@ -269,3 +269,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line-2); }
 input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 3px; background: var(--field); border: 2px solid var(--ground); }
 input[type="checkbox"] { width: 16px; height: 16px; }
+
+/* Párpados de las mascotas calcadas: bajan desde arriba (--lid lo pone la animación). */
+.pet-lids .lid { transform: scaleY(var(--lid, 0)); transform-box: fill-box; transform-origin: 50% 0; }
+.pet-lids .eye-closed { opacity: 0; }
+.pet-lids[data-closed="1"] .lid { transform: scaleY(1); }
+.pet-lids[data-closed="1"] .eye-closed { opacity: 1; }
