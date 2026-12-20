@@ -9,6 +9,7 @@ import {
 import { content } from "./content";
 import { DEFAULT_LOOK, type Look } from "./look";
 import { uid } from "./ids";
+import { cancelLocal, scheduleLocal } from "./native";
 
 export type Module = "care" | "focus" | "deck" | "battle" | "story" | "shop" | "style" | "net";
 
@@ -164,11 +165,12 @@ export const useStore = create<Store>()(
 
       focusStart(label, taskId) {
         set((s) => ({ focus: startFocus(s.focus, Date.now(), { label, taskId }) }));
+        void scheduleLocal(1, "NKo", "Pomodoro completado. Toca descanso.", new Date(Date.now() + get().focusSettings.focusMin * 60_000));
         get().say("Modo foco. Me quedo calladita.", 3500);
       },
-      focusPause: () => set((s) => ({ focus: pauseFocus(s.focus, Date.now()) })),
+      focusPause: () => { void cancelLocal(1); set((s) => ({ focus: pauseFocus(s.focus, Date.now()) })); },
       focusResume: () => set((s) => ({ focus: resumeFocus(s.focus, Date.now()) })),
-      focusStop: () => set((s) => ({ focus: stopFocus(s.focus) })),
+      focusStop: () => { void cancelLocal(1); set((s) => ({ focus: stopFocus(s.focus) })); },
       setFocusSettings: (patch) => set((s) => ({ focusSettings: sanitizeFocus({ ...s.focusSettings, ...patch }) })),
       addTask(title, extra) {
         if (!title.trim()) return;

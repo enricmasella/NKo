@@ -4,6 +4,7 @@ import { useStore } from "../store";
 import { coatOf } from "../content";
 import { Pet } from "./Pet";
 import { Spring, prefersReducedMotion } from "../hooks/spring";
+import { vibrate } from "../native";
 
 /** La mascota en su escena: caricias, arrastre con inercia y doble clic para saltar. */
 export function PetStage({ size: maxSize = 240 }: { size?: number }) {
@@ -90,6 +91,7 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
       return;
     }
     const now = Date.now();
+    void vibrate(10);
     setReaction("pet");
     setPoke((p) => p + 1);
     setTimeout(() => setReaction(null), 650);
