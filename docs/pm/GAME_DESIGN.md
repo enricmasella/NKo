@@ -13,6 +13,10 @@ NKo es a la vez:
 
 Tono **cute + cyberpunk**: mascotas adorables con neón, cables y chrome. Nada gore.
 
+## 0. Mascotas
+
+Al empezar eliges una de **5 especies**: **oso, hámster, mapache, mono o ajolote**. Todas empiezan sin cyberware y todas pueden llevar cualquier implante. Cada especie tiene un rasgo visual propio y un pequeño bonus de sabor (por definir en el equilibrado). Referencias en [`../art/PETS.md`](../art/PETS.md).
+
 ---
 
 ## 1. El bucle
