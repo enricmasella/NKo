@@ -40,6 +40,7 @@ export function Scene({ look, field, children }: { look: Look; field: string; ch
     return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); };
   }, []);
 
+  const PAPER = "#f8f2e6", WOOD = "#b8916a", WOOD_D = "#8a6649", INK = "#2b2521", SEAL = "#c8553d", LEAF = "#7f9466", TATAMI = "#ddd6b4", TATAMI_D = "#b9b089";
   const d1 = shade(field, -0.12), d2 = shade(field, -0.24), d3 = shade(field, -0.42), l1 = shade(field, 0.25);
   const win = night ? shade(field, -0.55) : l1;
   const lit = night ? "#f3dc9a" : shade(field, -0.3);
@@ -51,25 +52,29 @@ export function Scene({ look, field, children }: { look: Look; field: string; ch
         <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden style={{ overflow: "visible" }}>
           {look.scene === "room" && (
             <g>
-              {/* Ventana: todo dentro de la franja central x 160-640, visible en vertical y en horizontal */}
-              <rect x="420" y="80" width="190" height="220" rx="6" fill={win} />
-              <g fill={d3} opacity={night ? 0.95 : 0.55}>
-                <rect x="428" y="200" width="34" height="100" /><rect x="466" y="160" width="30" height="140" /><rect x="500" y="214" width="40" height="86" /><rect x="544" y="146" width="26" height="154" /><rect x="574" y="196" width="30" height="104" />
+              {/* Shoji: marco de madera y papel; de noche brilla cálido */}
+              <rect x="420" y="76" width="196" height="228" rx="3" fill={night ? "#f1d9a8" : PAPER} />
+              {night && <rect x="420" y="76" width="196" height="228" rx="3" fill="#f3c77a" opacity="0.25" />}
+              <g stroke={WOOD} strokeWidth="3" opacity="0.9">
+                {[469, 518, 567].map((x) => <path key={x} d={`M${x} 76 V304`} />)}
+                {[133, 190, 247].map((y) => <path key={y} d={`M420 ${y} H616`} />)}
               </g>
-              <g fill={lit} opacity={night ? 0.9 : 0.35}>
-                {[[472, 176], [482, 198], [550, 164], [556, 190], [582, 210], [438, 218], [514, 230]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="5" height="7" />)}
-              </g>
-              <rect x="420" y="80" width="190" height="220" rx="6" fill="none" stroke={d3} strokeWidth="10" />
-              <path d="M515 80 V300 M420 190 H610" stroke={d3} strokeWidth="6" />
-              {/* Póster */}
-              <rect x="292" y="118" width="74" height="96" rx="3" fill={d1} stroke={d2} strokeWidth="3" />
-              <circle cx="329" cy="156" r="18" fill={d2} />
-              <path d="M306 192 H352 M306 202 H338" stroke={d2} strokeWidth="4" strokeLinecap="round" />
-              {/* Lámpara colgante */}
-              <path d="M228 0 V142" stroke={d3} strokeWidth="3" />
-              {night && <ellipse cx="228" cy="190" rx="70" ry="46" fill="#f3dc9a" opacity="0.12" />}
-              <path d="M208 142 H248 L262 168 H194 Z" fill={d3} />
-              <circle cx="228" cy="172" r="7" fill={night ? "#f3dc9a" : l1} />
+              <rect x="420" y="76" width="196" height="228" rx="3" fill="none" stroke={WOOD_D} strokeWidth="9" />
+              {/* Rama que se ve a contraluz */}
+              <path d="M616 120 C580 128 556 150 540 176 M572 136 C566 124 556 118 546 118 M556 158 C548 150 538 148 528 150" stroke={WOOD_D} strokeWidth="3" fill="none" strokeLinecap="round" opacity={night ? 0.5 : 0.28} />
+              {/* Kakejiku con ensō */}
+              <rect x="296" y="104" width="70" height="8" rx="2" fill={WOOD_D} />
+              <rect x="302" y="112" width="58" height="118" fill={PAPER} stroke={d1} strokeWidth="2" />
+              <path d="M343 147 A17 17 0 1 0 349 158" stroke={INK} strokeWidth="4.5" fill="none" strokeLinecap="round" opacity="0.85" />
+              <rect x="343" y="206" width="8" height="8" fill={SEAL} />
+              <rect x="296" y="230" width="70" height="7" rx="2" fill={WOOD_D} />
+              {/* Farolillo de papel */}
+              <path d="M228 0 V120" stroke={WOOD_D} strokeWidth="2" />
+              {night && <ellipse cx="228" cy="156" rx="78" ry="56" fill="#f3c77a" opacity="0.16" />}
+              <rect x="216" y="118" width="24" height="6" rx="2" fill={WOOD_D} />
+              <ellipse cx="228" cy="152" rx="24" ry="29" fill={night ? "#f6dca4" : PAPER} stroke={d1} strokeWidth="2" />
+              <g stroke={d1} strokeWidth="1.5" fill="none" opacity="0.8">{[-16, -6, 4, 14].map((dy) => <path key={dy} d={`M${206 + Math.abs(dy) * 0.25} ${152 + dy} Q228 ${156 + dy} ${250 - Math.abs(dy) * 0.25} ${152 + dy}`} />)}</g>
+              <rect x="218" y="180" width="20" height="5" rx="2" fill={WOOD_D} />
             </g>
           )}
           {look.scene === "rooftop" && (
@@ -100,13 +105,18 @@ export function Scene({ look, field, children }: { look: Look; field: string; ch
         <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden style={{ overflow: "visible" }}>
           {look.scene !== "rooftop" && (
             <g>
-              <rect x="176" y="300" width="200" height="12" rx="2" fill={d3} />
-              <rect x="190" y="256" width="30" height="44" rx="4" fill={d2} />
-              <path d="M205 256 C197 230 180 232 185 216 M205 256 C211 226 228 224 226 208 M205 256 C209 238 199 224 207 212" stroke={d3} strokeWidth="4" fill="none" strokeLinecap="round" />
-              <rect x="238" y="264" width="56" height="36" rx="3" fill={d2} />
-              <rect x="245" y="271" width="42" height="21" rx="2" fill={night ? "#3a4f49" : l1} />
-              <rect x="310" y="278" width="50" height="22" rx="3" fill={d2} />
-              <rect x="318" y="270" width="34" height="8" rx="2" fill={d3} />
+              {/* Balda de madera: bonsái, terminal y tetera */}
+              <rect x="176" y="300" width="200" height="10" rx="2" fill={WOOD} />
+              <rect x="176" y="308" width="200" height="4" rx="1" fill={WOOD_D} />
+              <path d="M188 282 H222 L218 300 H192 Z" fill={SEAL} opacity="0.85" />
+              <path d="M205 282 C204 270 210 262 218 258" stroke={WOOD_D} strokeWidth="3" fill="none" strokeLinecap="round" />
+              <ellipse cx="200" cy="262" rx="16" ry="9" fill={LEAF} /><ellipse cx="221" cy="254" rx="12" ry="7" fill={LEAF} opacity="0.85" />
+              <rect x="238" y="264" width="56" height="36" rx="4" fill={d2} />
+              <rect x="245" y="271" width="42" height="21" rx="2" fill={night ? "#2f4a41" : "#cfd9c8"} />
+              <path d="M250 279 H270 M250 285 H262" stroke={night ? "#9fd9c3" : "#6f8a73"} strokeWidth="2" strokeLinecap="round" />
+              <path d="M314 300 Q312 280 334 280 Q356 280 354 300 Z" fill={d2} />
+              <path d="M354 288 Q364 286 364 278" stroke={d2} strokeWidth="3" fill="none" strokeLinecap="round" />
+              <path d="M326 280 Q334 270 342 280" stroke={WOOD_D} strokeWidth="2.5" fill="none" />
             </g>
           )}
           {look.scene === "rooftop" && (
@@ -121,10 +131,16 @@ export function Scene({ look, field, children }: { look: Look; field: string; ch
       {/* Suelo */}
       <div className="layer" ref={(e) => { layers.current[2] = e; }}>
         <svg width="100%" height="100%" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden style={{ overflow: "visible" }}>
-          <rect x="-50" y="455" width="900" height="200" fill={d1} />
-          <path d="M-50 455 H850" stroke={d2} strokeWidth="3" />
-          {look.scene === "room" && <path d="M500 478 C530 462 570 490 610 474 S670 482 720 470" stroke={d3} strokeWidth="5" fill="none" strokeLinecap="round" />}
-          {/* Luz que entra por la ventana y cae en el suelo, detrás de la mascota */}
+          <rect x="-50" y="455" width="900" height="200" fill={look.scene === "room" ? TATAMI : d1} />
+          {look.scene === "room" && (
+            <g>
+              <g stroke={TATAMI_D} strokeWidth="1" opacity="0.3">{Array.from({ length: 14 }, (_, i) => <path key={i} d={`M-50 ${462 + i * 10} H850`} />)}</g>
+              <path d="M-50 520 H850" stroke={WOOD_D} strokeWidth="6" opacity="0.55" />
+              <path d="M250 455 V520 M560 520 V640" stroke={WOOD_D} strokeWidth="6" opacity="0.55" />
+            </g>
+          )}
+          <path d="M-50 455 H850" stroke={look.scene === "room" ? WOOD_D : d2} strokeWidth={look.scene === "room" ? 8 : 3} />
+                    {/* Luz que entra por la ventana y cae en el suelo, detrás de la mascota */}
           <path d="M470 455 L640 455 L560 600 L300 600 Z" fill={l1} opacity={night ? 0.06 : 0.22} />
           <ellipse cx="400" cy="548" rx="170" ry="22" fill={d2} opacity="0.35" />
         </svg>

@@ -38,9 +38,9 @@ export function Focus() {
 
       <section className="card focus-card" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 24, alignItems: "center" }}>
         <svg width="210" height="210" viewBox="0 0 210 210" className="ring" aria-hidden>
-          <circle cx="105" cy="105" r={R} fill="none" stroke="#2a2f33" strokeWidth="6" />
-          <circle cx="105" cy="105" r={R} fill="none" stroke="var(--field)" strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - progress)} />
-          {Array.from({ length: 60 }, (_, i) => <line key={i} x1="105" y1="8" x2="105" y2={i % 5 ? 11 : 15} stroke="#3c434a" strokeWidth="1.5" transform={`rotate(${i * 6} 105 105)`} />)}
+          <circle cx="105" cy="105" r={R} fill="none" stroke="#efe9df" strokeWidth="6" />
+          <circle cx="105" cy="105" r={R} fill="none" stroke="var(--accent)" strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - progress)} />
+          {Array.from({ length: 60 }, (_, i) => <line key={i} x1="105" y1="8" x2="105" y2={i % 5 ? 11 : 15} stroke="#d3c9b8" strokeWidth="1.5" transform={`rotate(${i * 6} 105 105)`} />)}
         </svg>
         <div>
           <span className="tag">{PHASE[f.phase]}{f.paused ? " · pausa" : ""} · ciclo {f.cycle % s.focusSettings.longEvery}/{s.focusSettings.longEvery}</span>
@@ -108,7 +108,7 @@ export function Focus() {
         <div className="card">
           <div className="card-head"><span className="card-title">Agua</span><span className="mono num">{water}/{s.wellbeing.waterGoal}</span></div>
           <div className="row" style={{ gap: 4, margin: "12px 0" }}>
-            {Array.from({ length: s.wellbeing.waterGoal }, (_, i) => <span key={i} style={{ width: 16, height: 24, borderRadius: 3, border: "1px solid var(--line-2)", background: i < water ? "#9cc6ff" : "transparent", transition: "background-color 300ms" }} />)}
+            {Array.from({ length: s.wellbeing.waterGoal }, (_, i) => <span key={i} style={{ width: 16, height: 24, borderRadius: 3, border: "1px solid var(--line-2)", background: i < water ? "#8b6243" : "transparent", transition: "background-color 300ms" }} />)}
           </div>
           <div className="row"><button className="btn sm" onClick={() => s.drinkWater(1)}>+1 vaso</button><button className="btn sm ghost" onClick={() => s.drinkWater(-1)}>−1</button></div>
         </div>
@@ -117,7 +117,7 @@ export function Focus() {
           <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 80, marginTop: 12 }} aria-label="minutos de foco por día">
             {stats.week.map((w) => (
               <div key={w.day} style={{ flex: 1, display: "grid", gap: 4, justifyItems: "center" }} title={`${w.day}: ${w.minutes} min`}>
-                <div style={{ width: "100%", height: 60, transformOrigin: "bottom", transform: `scaleY(${Math.max(2, (w.minutes / maxWeek) * 60) / 60})`, background: w.day === today ? "var(--field)" : "#3c434a", borderRadius: 2, transition: "transform 500ms var(--ease-out)" }} />
+                <div style={{ width: "100%", height: 60, transformOrigin: "bottom", transform: `scaleY(${Math.max(2, (w.minutes / maxWeek) * 60) / 60})`, background: w.day === today ? "var(--accent)" : "#d3c9b8", borderRadius: 2, transition: "transform 500ms var(--ease-out)" }} />
                 <span className="mono" style={{ fontSize: 11, color: "var(--ink-3)" }}>{"dlmxjvs"[new Date(w.day + "T12:00").getDay()]}</span>
               </div>
             ))}

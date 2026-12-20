@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../store";
 import { content, speciesById } from "../content";
-import { COSMETIC_SLOT, FIELDS, LED_COLORS, type Look } from "../look";
+import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look } from "../look";
 import { Pet } from "../components/Pet";
 
 const SLOT_LABEL: Record<string, string> = { hat: "cabeza", neck: "cuello", eyes: "ojos", body: "cuerpo", ears: "orejas" };
@@ -38,7 +38,7 @@ export function Style() {
         <div className="grid3">
           {sp.coats.map((c) => (
             <button key={c.id} className={`card hover ${pet.coat === c.id ? "sel" : ""}`} onClick={() => dispatch({ type: "recolor", coat: c.id })} aria-pressed={pet.coat === c.id} style={{ display: "grid", justifyItems: "center", gap: 4, padding: 10 }}>
-              <Pet ambient="#2a2f33" species={pet.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={{ ...look, hat: null, neck: null, eyes: null, body: null, ears: null }} cyber={{}} size={84} still />
+              <Pet ambient="#efe9df" species={pet.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={{ ...look, hat: null, neck: null, eyes: null, body: null, ears: null }} cyber={{}} size={84} still />
               <span className="small">{c.name}</span>
             </button>
           ))}
@@ -91,7 +91,7 @@ export function Style() {
         <div>
           <h2 className="h2">Pantalla</h2>
           <div className="row">
-            {(Object.keys(FIELDS) as Look["field"][]).map((f) => <button key={f} className="swatch" style={{ background: FIELDS[f], borderRadius: 4 }} aria-pressed={look.field === f} aria-label={`campo ${f}`} onClick={() => setLook({ field: f })} />)}
+            {(Object.keys(FIELDS) as Look["field"][]).map((f) => <button key={f} className="swatch" style={{ background: FIELDS[f], borderRadius: 4 }} aria-pressed={look.field === f} aria-label={`fondo ${FIELD_NAMES[f]}`} title={FIELD_NAMES[f]} onClick={() => setLook({ field: f })} />)}
           </div>
           <div className="row" style={{ marginTop: 12 }}>
             {(["room", "rooftop", "lab"] as Look["scene"][]).map((s) => <button key={s} className={`btn sm ${look.scene === s ? "primary" : ""}`} onClick={() => setLook({ scene: s })}>{{ room: "cuarto", rooftop: "azotea", lab: "taller" }[s]}</button>)}

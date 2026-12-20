@@ -55,7 +55,7 @@ export function Care() {
         })}
         <div className="meter" style={{ marginTop: 12 }}>
           <span className="mono">ternura</span>
-          <div className="bar"><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, (t) / 100)), ["--c" as string]: "#f2b7c6" }} /></div>
+          <div className="bar"><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, (t) / 100)), ["--c" as string]: "#d98f8a" }} /></div>
           <span className="mono num" style={{ textAlign: "right" }}>{t}</span>
         </div>
       </section>

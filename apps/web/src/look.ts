@@ -11,13 +11,13 @@ export interface Look {
   led: string;
   showCyberware: boolean;
   scene: "room" | "rooftop" | "lab";
-  field: "mint" | "pink" | "ice" | "mustard";
+  field: "kinari" | "sakura" | "matcha" | "hinoki";
   size: number;
 }
 
 export const DEFAULT_LOOK: Look = {
   hat: null, neck: null, eyes: null, body: null, ears: null,
-  eyeShape: "round", blush: true, led: "#7fe0c8", showCyberware: true, scene: "room", field: "mint", size: 1,
+  eyeShape: "round", blush: true, led: "#7fe0c8", showCyberware: true, scene: "room", field: "kinari", size: 1,
 };
 
 /** Dónde va cada cosmético de la tienda. */
@@ -30,4 +30,6 @@ export const COSMETIC_SLOT: Record<string, keyof Pick<Look, "hat" | "neck" | "ey
 };
 
 export const LED_COLORS = ["#7fe0c8", "#f2a3b3", "#9cc6ff", "#f1d27a", "#ffb38a", "#ffffff"];
-export const FIELDS = { mint: "#a9d4c1", pink: "#e6c3c0", ice: "#c5d8e3", mustard: "#e0c27a" } as const;
+/** Fondos de la pantalla, paleta crema y madera clara (inspirada en DOSI). */
+export const FIELDS = { kinari: "#e9ddc9", sakura: "#ecd6cd", matcha: "#d8dcc3", hinoki: "#e2cba8" } as const;
+export const FIELD_NAMES: Record<keyof typeof FIELDS, string> = { kinari: "crudo", sakura: "cerezo", matcha: "matcha", hinoki: "hinoki" };

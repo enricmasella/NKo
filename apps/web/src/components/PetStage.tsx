@@ -123,8 +123,8 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
   if (pet.care.away) {
     return (
       <div className="pet-stage" style={{ cursor: "default", bottom: "30%" }}>
-        <div className="card" style={{ background: "var(--ink)", color: "#161819", maxWidth: 280, border: 0 }}>
-          <div className="mono" style={{ color: "#555" }}>[de viaje]</div>
+        <div className="card" style={{ maxWidth: 280 }}>
+          <div className="mono" style={{ color: "var(--ink-3)" }}>[de viaje]</div>
           <p style={{ margin: "6px 0 12px" }}>{pet.name} se ha ido de viaje porque llevaba mucho sin cuidados. Nunca muere: llámala y volverá.</p>
           <button className="btn primary" onClick={() => dispatch({ type: "care", action: { type: "callBack" } })}>llamar a {pet.name}</button>
         </div>

@@ -7,7 +7,7 @@ import {
   type GhostCard, type Habit, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
 } from "@nko/core";
 import { content } from "./content";
-import { DEFAULT_LOOK, type Look } from "./look";
+import { DEFAULT_LOOK, FIELDS, type Look } from "./look";
 import { uid } from "./ids";
 import { cancelLocal, scheduleLocal } from "./native";
 
@@ -264,6 +264,7 @@ export const useStore = create<Store>()(
         const safe: Partial<Data> = {};
         if (p.pet && typeof p.pet === "object" && typeof p.pet.id === "string" && content.species.some((s) => s.id === p.pet!.species)) safe.pet = p.pet;
         if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look };
+        if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
         for (const k of ["events", "sessions", "tasks", "habits", "rivals"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;

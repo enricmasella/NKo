@@ -4,7 +4,7 @@ import { DEFAULT_LOOK } from "./look";
 
 /** Página de control visual (#gallery, solo en desarrollo): todas las especies y pelajes. */
 export function Gallery() {
-  const amb = location.hash.includes("dark") ? "#121416" : "#ffffff";
+  const amb = location.hash.includes("dark") ? "#f7f4ee" : "#ffffff";
   return (
     <div style={{ background: amb, minHeight: "100vh", padding: 16, display: "grid", gap: 8 }}>
       {content.species.map((sp) => (

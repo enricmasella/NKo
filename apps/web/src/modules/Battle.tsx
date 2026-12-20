@@ -71,8 +71,8 @@ function Fight() {
         {!b.state.done && <button className="btn sm ghost" onClick={auto}>resolver automático</button>}
       </header>
       <div className="grid2 fighters">
-        <FighterCard f={me} side="me" shaking={shake === 0} pet={<Pet ambient="#2a2f33" species={me.species} fur={myCoat.fur} belly={myCoat.belly} accent={myCoat.accent} coatId={myCoat.id} mood="happy" look={useStore.getState().look} cyber={{}} size={86} still />} />
-        <FighterCard f={foe} side="them" shaking={shake === 1} pet={<Pet ambient="#2a2f33" species={foe.species} fur={foeCoat.fur} belly={foeCoat.belly} accent={foeCoat.accent} coatId={foeCoat.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={{ os: !!enemy?.implants.length, arms: true }} size={86} still />} />
+        <FighterCard f={me} side="me" shaking={shake === 0} pet={<Pet ambient="#efe9df" species={me.species} fur={myCoat.fur} belly={myCoat.belly} accent={myCoat.accent} coatId={myCoat.id} mood="happy" look={useStore.getState().look} cyber={{}} size={86} still />} />
+        <FighterCard f={foe} side="them" shaking={shake === 1} pet={<Pet ambient="#efe9df" species={foe.species} fur={foeCoat.fur} belly={foeCoat.belly} accent={foeCoat.accent} coatId={foeCoat.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={{ os: !!enemy?.implants.length, arms: true }} size={86} still />} />
       </div>
 
       {!b.state.done ? (
@@ -96,7 +96,7 @@ function Fight() {
           </div>
         </section>
       ) : (
-        <section className="card" style={{ borderColor: b.state.winner === 0 ? "var(--field)" : "var(--bad)" }}>
+        <section className="card" style={{ borderColor: b.state.winner === 0 ? "var(--ok)" : "var(--bad)" }}>
           <div className="h2" style={{ margin: 0 }}>{b.state.winner === 0 ? "Victoria." : "Derrota."}</div>
           <p className="muted small">{b.state.winner === 0 ? "+40 créditos, +2 chatarra, +60 xp." : "+10 créditos, +20 xp. Revisa tu build."}</p>
           <div className="row">

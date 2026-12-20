@@ -87,3 +87,12 @@
 
 ## 2026-12-20 — Online opcional con Supabase y login por código (Claude)
 - Decisión: la app funciona 100 % local; con variables de entorno activa cuenta (OTP por email, sin contraseñas), subir/bajar mascota, amigos y duelos validados en Edge Function. Ver `ONLINE.md`.
+
+## 2026-12-20 — Mascotas calcadas de las referencias (NK aprueba)
+- Problema: las mascotas dibujadas a mano en SVG "parecían IA" y no se parecían a las referencias.
+- Decisión: vectorizar por capas de color las hojas aprobadas de `docs/art/ref` (`apps/web/scripts/trace-pets`), un JSON por pelaje cargado bajo demanda. La animación (respirar, saltar, parpadeo, cabeza) va encima. Se ensanchan un 12 % para que sean más rechonchas. NK: "muchísimo mejor".
+- Impacto: las caras ya no cambian con el ánimo (solo cierran los ojos). La nutria solo tiene hoja base; sus otros 4 pelajes se recolorean.
+
+## 2026-12-20 — Paleta crema y madera clara estilo japonés (petición de NK)
+- Decisión: sustituye al fondo grafito. Tokens llevados de DOSI (crema `#f7f4ee`, tinta `#2b2521`, bordes `#e2dcd0`), acentos en marrón claro (`#8b6243`, madera `#b98f66`) y un rojo sello (`#c8553d`) solo para avisos. Fondos de pantalla: crudo, cerezo, matcha, hinoki. Habitación con shoji, kakejiku, farolillo y tatami.
+- Impacto: sustituye la decisión "dispositivo reparado" en color; tipografías y rejilla LCD se mantienen.
