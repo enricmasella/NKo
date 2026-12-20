@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, net, protocol, screen, session, shell, Tray, type IpcMainEvent } from "electron";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -39,9 +40,20 @@ const webPrefs = (): Electron.WebPreferences => ({
   backgroundThrottling: false,
 });
 
+/** Solo se abren fuera enlaces https a hosts conocidos (repo, Supabase). */
+const EXTERNAL_HOSTS = ["github.com", "supabase.com"];
+function isSafeExternal(url: string) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && EXTERNAL_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith("." + h));
+  } catch { return false; }
+}
+const MODULES = ["care", "focus", "deck", "battle", "story", "shop", "style", "net"];
+const moduleArg = (m: unknown) => (typeof m === "string" && MODULES.includes(m) ? m : undefined);
+
 function harden(win: BrowserWindow) {
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith("https://")) void shell.openExternal(url);
+    if (isSafeExternal(url)) void shell.openExternal(url);
     return { action: "deny" };
   });
   win.webContents.on("will-navigate", (e, url) => {
@@ -141,6 +153,11 @@ app.whenReady().then(() => {
     });
   }
 
+  // Sin <webview> ni ventanas hijas no previstas en ningún webContents.
+  app.on("web-contents-created", (_e, wc) => {
+    wc.on("will-attach-webview", (ev) => ev.preventDefault());
+  });
+
   // Permisos: solo notificaciones.
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === "notifications"));
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === "notifications");
@@ -149,12 +166,12 @@ app.whenReady().then(() => {
     if (!trusted(e) || !overlay || e.sender !== overlay.webContents) return;
     overlay.setIgnoreMouseEvents(!on, { forward: true });
   });
-  ipcMain.on("nko:open", (e, module: unknown) => { if (trusted(e)) openMain(typeof module === "string" ? module : undefined); });
+  ipcMain.on("nko:open", (e, module: unknown) => { if (trusted(e)) openMain(moduleArg(module)); });
   ipcMain.on("nko:action", (e, a: unknown) => {
     if (!trusted(e) || !a || typeof a !== "object") return;
     const { type, module } = a as { type?: unknown; module?: unknown };
     if (typeof type !== "string" || !["pet", "open", "feed", "focus"].includes(type)) return;
-    send({ type, module: typeof module === "string" ? module : undefined });
+    send({ type, module: moduleArg(module) });
   });
   ipcMain.on("nko:menu", (e) => {
     if (!trusted(e)) return;
@@ -181,6 +198,8 @@ app.whenReady().then(() => {
     setTimeout(async () => {
       const n = await main?.webContents.executeJavaScript("document.querySelector('#root')?.children.length ?? 0");
       console.log(`[smoke] root children: ${n}`);
+      // NKO_SMOKE_SHOT=ruta.png guarda una captura de la ventana principal.
+      if (process.env.NKO_SMOKE_SHOT && main) writeFileSync(process.env.NKO_SMOKE_SHOT, (await main.webContents.capturePage()).toPNG());
       quitting = true;
       app.quit();
     }, 6000);

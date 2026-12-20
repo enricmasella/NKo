@@ -5,3 +5,9 @@ allowBuilds:
   esbuild: true
   electron: true
   electron-winstaller: false
+# Parches de seguridad en dependencias de build (electron-builder, workbox): pnpm audit
+overrides:
+  tar: ">=8.0.2"
+  glob@<14.0.6: "^14.0.6"
+  minimatch@>=7 <11.0.8: "^11.0.8"
+  semver@>=7 <7.8.6: "^7.8.6"

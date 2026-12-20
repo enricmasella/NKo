@@ -13,11 +13,8 @@ const json = (req: Request, body: unknown, status = 200) =>
 
 async function rateLimit(owner: string, bucket: string, max: number): Promise<boolean> {
   const window = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString();
-  const { data } = await admin.from("rate_limits").select("hits").eq("owner", owner).eq("bucket", bucket).eq("window_start", window).maybeSingle();
-  const hits = (data?.hits ?? 0) + 1;
-  if (hits > max) return false;
-  await admin.from("rate_limits").upsert({ owner, bucket, window_start: window, hits });
-  return true;
+  const { data, error } = await admin.rpc("rate_hit", { p_owner: owner, p_bucket: bucket, p_window: window });
+  return !error && typeof data === "number" && data <= max;
 }
 
 const elo = (ra: number, rb: number, scoreA: number, k = 24) => Math.round(k * (scoreA - 1 / (1 + 10 ** ((rb - ra) / 400))));

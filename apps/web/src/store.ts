@@ -9,6 +9,7 @@ import {
 import { content } from "./content";
 import { DEFAULT_LOOK, FIELDS, type Look } from "./look";
 import { uid } from "./ids";
+import { isValidPet } from "./save";
 import { cancelLocal, scheduleLocal } from "./native";
 
 export type Module = "care" | "focus" | "deck" | "battle" | "story" | "shop" | "style" | "net";
@@ -267,7 +268,9 @@ export const useStore = create<Store>()(
         const p = persisted as Partial<Data> | null;
         if (!p || typeof p !== "object") return current;
         const safe: Partial<Data> = {};
-        if (p.pet && typeof p.pet === "object" && typeof p.pet.id === "string" && content.species.some((s) => s.id === p.pet!.species)) safe.pet = p.pet;
+        if (isValidPet(p.pet) && content.species.some((s) => s.id === p.pet!.species)) safe.pet = p.pet;
+        // Partida que no pasa la validación: se guarda aparte para poder recuperarla, nunca se borra sin más.
+        else if (p.pet) try { localStorage.setItem("nko:v1:backup", JSON.stringify(persisted)); } catch { /* sin espacio */ }
         if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look };
         if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
         for (const k of ["events", "sessions", "tasks", "habits", "rivals"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];

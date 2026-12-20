@@ -3,6 +3,7 @@ import { decodeGhost, encodeGhost, parseGhost, toGhost } from "@nko/core";
 import { useStore } from "../store";
 import { content } from "../content";
 import { Account } from "./Account";
+import { isValidPet } from "../save";
 
 export function Net() {
   const pet = useStore((s) => s.pet)!;
@@ -45,7 +46,7 @@ export function Net() {
     if (file.size > 2_000_000) return toast("archivo demasiado grande", "warn");
     try {
       const parsed = JSON.parse(await file.text());
-      if (!parsed?.state?.pet?.id) throw new Error("sin mascota");
+      if (!isValidPet(parsed?.state?.pet)) throw new Error("sin mascota válida");
       localStorage.setItem("nko:v1", JSON.stringify(parsed));
       await useStore.persist.rehydrate();
       toast("partida importada", "ok");
