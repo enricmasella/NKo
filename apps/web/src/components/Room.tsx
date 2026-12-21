@@ -245,7 +245,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
         <path d={`M-60 ${L.floor} H${W + 60}`} stroke={WOOD_D} strokeWidth="8" />
         <path d={`M-60 ${L.floor + (H - L.floor) * 0.55} H${W + 60} M${W * 0.36} ${L.floor} V${L.floor + (H - L.floor) * 0.55}`} stroke={WOOD_D} strokeWidth="7" opacity="0.5" />
         <rect x="-60" y="-60" width={W + 120} height={H + 120} filter="url(#grain)" pointerEvents="none" />
-        <rect className="daylight" x="-60" y="-60" width={W + 120} height={H + 120} fill={sky.tint} opacity={sky.amount} pointerEvents="none" style={{ mixBlendMode: "multiply" }} />
+        <rect className="daylight" x="-60" y="-60" width={W + 120} height={H + 120} fill={sky.tint} opacity={sky.amount} pointerEvents="none" />
         {lit && <ellipse cx={L.lantern.x} cy={L.lantern.len + 40} rx="260" ry="200" fill="url(#glow)" pointerEvents="none" opacity={focusing ? 1 : 0.6} />}
 
         <g ref={front}>

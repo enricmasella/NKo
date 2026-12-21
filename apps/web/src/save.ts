@@ -52,6 +52,7 @@ export function cleanList<K extends keyof typeof ITEM_SCHEMAS>(k: K, v: unknown)
 
 /* ---------- "Llévatela": paquete compacto para pasar la mascota a otro dispositivo ---------- */
 export const HANDOFF_PREFIX = "NKOGO1.";
+export const HANDOFF_KEYS = ["pet", "look", "tasks", "habits", "notes", "reminders", "focusSettings", "wellbeing", "sessions", "rivals"] as const;
 const MAX_CODE = 200_000;
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -75,6 +76,8 @@ export async function decodeHandoff(code: string): Promise<Record<string, unknow
     const raw = await pipe(unb64url(c.slice(HANDOFF_PREFIX.length)), new DecompressionStream("deflate-raw"));
     if (raw.length > 4_000_000) return null;
     const st = JSON.parse(new TextDecoder().decode(raw)) as Record<string, unknown>;
-    return st && typeof st === "object" && isValidPet(st.pet) ? st : null;
+    if (!st || typeof st !== "object" || !isValidPet(st.pet)) return null;
+    // Solo pasan las claves que viajan; el resto del paquete se ignora.
+    return Object.fromEntries(HANDOFF_KEYS.filter((k) => k in st).map((k) => [k, st[k]]));
   } catch { return null; }
 }

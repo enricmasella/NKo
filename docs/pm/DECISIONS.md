@@ -102,3 +102,10 @@
 - **Opciones**: caja bentō (rejilla disfrazada, descartada), cajones de tansu, cuaderno abierto, máquina de tickets, habitación navegable.
 - **Decisión**: la habitación ocupa toda la pantalla y cada objeto abre un módulo (cuenco: cuidado, farolillo: enfoque, terminal CRT: cyberdeck, saco: combate, shoji: historia, tansu: tienda, espejo: estilo, radio: red). Etiquetas de manual técnico, cuerdas con física de péndulo, cables reparados. Los módulos se abren en una puerta corredera de papel (fusuma) por la derecha, o desde abajo en el móvil. Teclas 1-8 y Esc. Paleta DOSI y mascotas sin cambios.
 - **Impacto**: `App.tsx` (Device), `components/Room.tsx` nuevo, `store.ts` (`panel`, `closePanel`), estilos al final de `app.css`. `Scene.tsx` solo queda para el onboarding.
+
+
+## 2026-12-21 · Llevarse la mascota sin servidor
+- **Problema**: pasar la mascota del PC al móvil sin tener aún Supabase.
+- **Opciones**: esperar a la sync online; enlace con datos en la URL; paquete comprimido que se copia o se lee por QR.
+- **Decisión**: paquete `NKOGO1.` (JSON → deflate-raw → base64url), QR si cabe (≤2.800 caracteres), validado al recibir (Zod, claves en lista blanca, tamaño máximo) y copia de seguridad antes de sustituir. La mascota queda marcada como fuera en el aparato de origen. Nunca en la URL (acabaría en historiales).
+- **Impacto**: `modules/Handoff.tsx`, `save.ts`. La sync por eventos sigue pendiente; esto no la sustituye.

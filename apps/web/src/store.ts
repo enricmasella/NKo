@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import {
-  advancePet, applyEvent, needsBreak, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
+  advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
   pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
   type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
   type GhostCard, type Habit, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
@@ -341,7 +341,9 @@ export const useStore = create<Store>()(
         if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look, room: { ...DEFAULT_LOOK.room, ...(p.look.room ?? {}) } };
         if (safe.look) { const pr = (safe.look.room as { props?: unknown }).props; safe.look.room.props = Array.isArray(pr) ? ROOM_PROPS.filter((x) => pr.includes(x)) : DEFAULT_ROOM.props; }
         if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
-        for (const k of ["events", "rivals"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];
+        if (Array.isArray(p.events)) safe.events = p.events;
+        // Rivales: cada tarjeta pasa las mismas reglas que al importarla (ids reales, puntos posibles…).
+        if (Array.isArray(p.rivals)) safe.rivals = p.rivals.filter((r: unknown) => parseGhost(r, content).ok).slice(-30);
         for (const k of ["sessions", "tasks", "habits", "notes", "reminders"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;

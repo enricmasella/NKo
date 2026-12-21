@@ -7,10 +7,13 @@
   "scripts": {
     "bundle": "node scripts/bundle-core.mjs",
     "start": "pnpm run bundle && supabase start",
-    "deploy": "pnpm run bundle && supabase db push && supabase functions deploy battle"
+    "deploy": "pnpm run bundle && supabase db push && supabase functions deploy battle",
+    "test": "vitest run"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "esbuild": "^0.28.2",
-    "supabase": "^3.7.0"
+    "supabase": "^3.7.0",
+    "vitest": "^5.1.2"
   }
 }
