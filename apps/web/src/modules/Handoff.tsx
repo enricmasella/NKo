@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useStore } from "../store";
-import { decodeHandoff, encodeHandoff } from "../save";
+import { decodeHandoff, encodeHandoff, handoffRisks, type Decoded } from "../save";
+import { QrScanner, webScanSupported } from "../components/QrScanner";
+import { scanQRNative } from "../native";
 import { isNative } from "../native";
+
+const USED = "nko:handoff-used";
+const usedIds = (): string[] => { try { const v = JSON.parse(localStorage.getItem(USED) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(-50) : []; } catch { return []; } };
 
 /** Lo que viaja con la mascota (sin el historial de eventos, que es largo). */
 function pack() {
@@ -22,22 +27,39 @@ export function Handoff() {
   const toast = useStore((s) => s.toast);
   const [code, setCode] = useState<string | null>(null);
   const [incoming, setIncoming] = useState("");
+  const [scanning, setScanning] = useState(false);
+  const [pending, setPending] = useState<{ d: Decoded; warn: string[] } | null>(null);
   const gone = pet.location !== here() && pet.location !== "battle" && pet.location !== "visiting";
 
   const send = async () => {
     try { setCode(await encodeHandoff(pack())); } catch { toast("este navegador no puede comprimir el paquete", "warn"); }
   };
-  const receive = async () => {
-    const st = await decodeHandoff(incoming);
-    if (!st) return toast("ese código no es un paquete de NKo", "warn");
+  const apply = async (d: Decoded) => {
     const cur = JSON.parse(localStorage.getItem("nko:v1") ?? "{}") as { state?: Record<string, unknown>; version?: number };
     localStorage.setItem("nko:v1:backup", JSON.stringify(cur));
-    localStorage.setItem("nko:v1", JSON.stringify({ ...cur, state: { ...(cur.state ?? {}), ...st } }));
+    localStorage.setItem("nko:v1", JSON.stringify({ ...cur, state: { ...(cur.state ?? {}), ...d.state } }));
+    if (d.meta) localStorage.setItem(USED, JSON.stringify([...usedIds(), d.meta.id].slice(-50)));
     await useStore.persist.rehydrate();
     useStore.getState().dispatch({ type: "move", location: here() });
-    setIncoming("");
+    setIncoming(""); setPending(null);
     useStore.getState().say("¡Ya estoy aquí! ¿Me echabas de menos?", 5000);
     toast("mascota recibida", "ok");
+  };
+  const receive = async (code = incoming) => {
+    const d = await decodeHandoff(code);
+    if (!d) return toast("ese código no es un paquete de NKo", "warn");
+    const r = handoffRisks(d, pet ? { id: pet.id, level: pet.level, xp: pet.xp } : null, usedIds());
+    const warn = [
+      r.reused && "Este paquete ya se recibió aquí antes.",
+      r.older && "La mascota de este aparato tiene progreso más nuevo que la del paquete: lo perderías.",
+      r.stale && "El paquete es de hace más de un día o tiene una fecha rara.",
+    ].filter(Boolean) as string[];
+    if (warn.length) setPending({ d, warn }); else await apply(d);
+  };
+  const scan = async () => {
+    const v = await scanQRNative();
+    if (v === undefined) { if (webScanSupported()) setScanning(true); else toast("este aparato no puede leer QR: pega el código", "warn"); return; }
+    if (v) await receive(v); else toast("no se leyó ningún QR", "warn");
   };
 
   return (
@@ -63,9 +85,17 @@ export function Handoff() {
           </div>
         </div>
       )}
+      {scanning && <QrScanner onCode={(v) => { setScanning(false); void receive(v); }} onClose={() => setScanning(false)} />}
+      {pending && (
+        <div className="handoff-warn" role="alertdialog" aria-label="aviso antes de recibir">
+          {pending.warn.map((w) => <p key={w} className="small">{w}</p>)}
+          <div className="row"><button className="btn sm" onClick={() => void apply(pending.d)}>recibir igualmente</button><button className="btn sm ghost" onClick={() => setPending(null)}>cancelar</button></div>
+        </div>
+      )}
       <form className="row" style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); void receive(); }}>
         <input className="input" style={{ flex: 1 }} placeholder="pega aquí un paquete NKOGO1.…" value={incoming} onChange={(e) => setIncoming(e.target.value)} aria-label="paquete recibido" />
         <button className="btn" type="submit" disabled={!incoming.trim()}>recibir</button>
+        <button className="btn ghost" type="button" onClick={() => void scan()}>leer QR</button>
       </form>
     </section>
   );

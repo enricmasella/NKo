@@ -63,13 +63,19 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
   return new Uint8Array(await out.arrayBuffer());
 }
 
+export interface HandoffMeta { id: string; sentAt: number }
+const META_RE = /^[a-z0-9]{8,32}$/;
+
 export async function encodeHandoff(state: Record<string, unknown>): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(state));
+  const meta: HandoffMeta = { id: crypto.getRandomValues(new Uint32Array(3)).reduce((a, n) => a + n.toString(36), "").slice(0, 20).padEnd(8, "0"), sentAt: Date.now() };
+  const json = new TextEncoder().encode(JSON.stringify({ ...state, _meta: meta }));
   return HANDOFF_PREFIX + b64url(await pipe(json, new CompressionStream("deflate-raw")));
 }
 
+export type Decoded = { state: Record<string, unknown>; meta: HandoffMeta | null };
+
 /** Devuelve el estado o null si el código no es válido. Nunca confía en el contenido: lo valida. */
-export async function decodeHandoff(code: string): Promise<Record<string, unknown> | null> {
+export async function decodeHandoff(code: string): Promise<Decoded | null> {
   const c = code.trim();
   if (!c.startsWith(HANDOFF_PREFIX) || c.length > MAX_CODE) return null;
   try {
@@ -77,7 +83,25 @@ export async function decodeHandoff(code: string): Promise<Record<string, unknow
     if (raw.length > 4_000_000) return null;
     const st = JSON.parse(new TextDecoder().decode(raw)) as Record<string, unknown>;
     if (!st || typeof st !== "object" || !isValidPet(st.pet)) return null;
+    const m = st._meta as Partial<HandoffMeta> | undefined;
+    const meta = m && typeof m.id === "string" && META_RE.test(m.id) && typeof m.sentAt === "number" && Number.isFinite(m.sentAt) ? { id: m.id, sentAt: m.sentAt } : null;
     // Solo pasan las claves que viajan; el resto del paquete se ignora.
-    return Object.fromEntries(HANDOFF_KEYS.filter((k) => k in st).map((k) => [k, st[k]]));
+    return { state: Object.fromEntries(HANDOFF_KEYS.filter((k) => k in st).map((k) => [k, st[k]])), meta };
   } catch { return null; }
+}
+
+/**
+ * Antirrepetición: qué riesgos tiene aplicar este paquete aquí.
+ * - ya usado: el mismo paquete no se aplica dos veces (lista de los últimos 50 ids).
+ * - más viejo: la mascota de aquí tiene progreso más reciente que la del paquete (sobrescribiría).
+ * - caducado: el paquete tiene más de 24 h, o viene "del futuro" (reloj manipulado).
+ */
+export function handoffRisks(d: Decoded, local: { id: string; level: number; xp: number } | null, used: string[], now = Date.now()) {
+  const pet = d.state.pet as { id: string; level: number; xp: number };
+  const progress = (p: { level: number; xp: number }) => p.level * 1e7 + p.xp;
+  return {
+    reused: !!d.meta && used.includes(d.meta.id),
+    older: !!local && local.id === pet.id && progress(local) > progress(pet),
+    stale: !d.meta || now - d.meta.sentAt > 24 * 3_600_000 || d.meta.sentAt - now > 10 * 60_000,
+  };
 }

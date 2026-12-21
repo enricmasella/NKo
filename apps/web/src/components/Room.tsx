@@ -1,3 +1,4 @@
+import { useWeather } from "../weather";
 import { useEffect, useRef, useState, type KeyboardEvent as RKE, type ReactNode } from "react";
 import type { Module } from "../store";
 import { prefersReducedMotion } from "../hooks/spring";
@@ -187,7 +188,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
   const lit = focusing || night || active === "focus";
   const t = new Date();
   const sky = skyAt(t.getHours() + t.getMinutes() / 60);
-  const weather = weatherOf(t);
+  const weather = useWeather();
 
   return (
     <div className="room">

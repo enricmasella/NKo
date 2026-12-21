@@ -118,6 +118,7 @@ export function Style() {
       <section className="card">
         <h2 className="h2">Ajustes</h2>
         <div style={{ display: "grid", gap: 10 }}>
+          <label className="row small"><input type="checkbox" checked={settings.realWeather} onChange={(e) => { if (e.target.checked) localStorage.removeItem("nko:weather"); setSettings({ realWeather: e.target.checked }); }} /> tiempo real tras el shoji (pide tu ubicación aproximada; se redondea a unos 11 km y solo se consulta a Open-Meteo)</label>
           <label className="row small"><input type="checkbox" checked={settings.notifications} onChange={(e) => setSettings({ notifications: e.target.checked })} /> notificaciones (pomodoro, descansos)</label>
           <label className="row small"><input type="checkbox" checked={settings.sound} onChange={(e) => setSettings({ sound: e.target.checked })} /> sonido</label>
           <label className="small" style={{ display: "grid", gap: 4 }}>cuánto habla

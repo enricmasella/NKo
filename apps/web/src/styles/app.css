@@ -556,3 +556,7 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 @keyframes maneki { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-16deg); } 80% { transform: rotate(4deg); } 90% { transform: rotate(-12deg); } }
 .heat { animation: g-steam 3s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .maneki-paw, .heat { animation: none; } }
+.qr-scan { margin-top: 12px; display: grid; gap: 8px; }
+.qr-scan video { width: 100%; max-width: 320px; aspect-ratio: 1; object-fit: cover; background: #2b2521; }
+.handoff-warn { margin-top: 12px; padding: 10px 12px; background-color: #f6e7df; display: grid; gap: 6px; }
+.handoff-warn p { margin: 0; color: var(--ink); }

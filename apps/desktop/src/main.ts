@@ -159,8 +159,11 @@ app.whenReady().then(() => {
   });
 
   // Permisos: solo notificaciones.
-  session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === "notifications"));
-  session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === "notifications");
+  // Solo avisos y, si la persona activa el tiempo real, ubicación aproximada; y solo para la propia app.
+  const ALLOWED = new Set(["notifications", "geolocation"]);
+  const ours = (url?: string) => !!url && url.startsWith("app://nko/");
+  session.defaultSession.setPermissionRequestHandler((wc, permission, cb, details) => cb(ALLOWED.has(permission) && ours(details.requestingUrl ?? wc.getURL())));
+  session.defaultSession.setPermissionCheckHandler((_wc, permission, origin) => ALLOWED.has(permission) && (origin ?? "").startsWith("app://nko"));
 
   ipcMain.on("nko:interactive", (e, on: unknown) => {
     if (!trusted(e) || !overlay || e.sender !== overlay.webContents) return;

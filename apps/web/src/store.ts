@@ -35,7 +35,7 @@ interface Data {
   tasks: Task[];
   habits: Habit[];
   wellbeing: Wellbeing;
-  settings: { sound: boolean; reducedMotion: boolean; talkative: number; notifications: boolean };
+  settings: { sound: boolean; reducedMotion: boolean; talkative: number; notifications: boolean; realWeather: boolean };
   rivals: GhostCard[];
   notes: Note[];
   reminders: Reminder[];
@@ -108,7 +108,7 @@ const initialData = (): Data => ({
   tasks: [],
   habits: [],
   wellbeing: newWellbeing(Date.now()),
-  settings: { sound: true, reducedMotion: false, talkative: 2, notifications: true },
+  settings: { sound: true, reducedMotion: false, talkative: 2, notifications: true, realWeather: false },
   rivals: [],
   notes: [],
   reminders: [],

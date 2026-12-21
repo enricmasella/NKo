@@ -22,3 +22,19 @@ export async function scheduleLocal(id: number, title: string, body: string, at:
 export async function cancelLocal(id: number) {
   await cap()?.Plugins.LocalNotifications?.cancel({ notifications: [{ id }] }).catch(() => {});
 }
+
+/**
+ * Lee un QR con la cámara. En Android/iOS usa el escáner de ML Kit (en Android no pide permiso de cámara:
+ * lo hace el módulo de Google). En el navegador usa BarcodeDetector si existe. Devuelve null si no hay forma.
+ */
+export async function scanQRNative(): Promise<string | null | undefined> {
+  const bs = cap()?.Plugins.BarcodeScanner;
+  if (!cap()?.isNativePlatform() || !bs) return undefined;
+  const { supported } = await bs.isSupported().catch(() => ({ supported: false }));
+  if (!supported) return null;
+  const mod = await bs.isGoogleBarcodeScannerModuleAvailable?.().catch(() => null);
+  if (mod && !mod.available) { await bs.installGoogleBarcodeScannerModule?.().catch(() => {}); return null; }
+  const res = await bs.scan({ formats: ["QR_CODE"] }).catch(() => null);
+  const v = res?.barcodes?.[0]?.rawValue;
+  return typeof v === "string" ? v : null;
+}
