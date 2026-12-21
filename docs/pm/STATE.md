@@ -15,8 +15,9 @@
 | Mejora ronda 3 | `feat/mejora-ronda-3` | QR con cámara, tiempo real opcional, dojo animado, capítulo 3, estados vacíos, móvil táctil, accesibilidad (teclado, contraste), módulos bajo demanda, ahorro de batería, modelo de amenazas. Ver `features/mejora-ronda-3.md` |
 | Mejora ronda 4 | `feat/mejora-ronda-4` | Tarjetas de repaso (Leitner), diario de ánimo, sonido de fondo generado, pestañas de archivador, tienda en balda, precarga de módulos. Ver `features/mejora-ronda-4.md` |
 | Mejora ronda 5 | `feat/mejora-ronda-5` | Tetera, potos, cintas, pergamino de luna, zabuton, 3 cosméticos; cuentas atrás; editar fichas; habitación validada. Ver `features/mejora-ronda-5.md` |
+| Mejora ronda 6 | `feat/mejora-ronda-6` | Escritorio: caída con gravedad, balanceo al arrastrar, zetas; habitación: mirada al objeto, campanilla, potos con péndulo, gestos al pasar el ratón. Ver `features/mejora-ronda-6.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-5` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-6` contiene todo.
 
 ## Validación
 - core 44/44, server (RLS con PGlite) 15/15, web 8/8. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
