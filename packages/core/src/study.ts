@@ -88,3 +88,43 @@ export function upcomingCountdowns(list: Countdown[], today: string): (Countdown
 export function editCard(c: Card, front: string, back: string): Card {
   return { ...c, front: front.trim().slice(0, 300) || c.front, back: back.trim().slice(0, 600) || c.back };
 }
+
+/** Plan del día por bloques horarios (estilo agenda visual). `start` en minutos desde las 00:00. */
+export type BlockKind = "estudio" | "trabajo" | "descanso" | "personal";
+export const BLOCK_KINDS: BlockKind[] = ["estudio", "trabajo", "descanso", "personal"];
+export interface DayBlock { id: string; day: string; start: number; mins: number; title: string; kind: BlockKind; done: boolean }
+
+/** Bloques de un día, ordenados por hora. */
+export function dayPlan(blocks: DayBlock[], day: string): DayBlock[] {
+  return blocks.filter((b) => b.day === day).sort((a, b) => a.start - b.start || a.mins - b.mins);
+}
+
+/** El bloque que está en curso a esa hora (si hay varios solapados, el que empezó más tarde). */
+export function currentBlock(blocks: DayBlock[], day: string, minute: number): DayBlock | undefined {
+  return dayPlan(blocks, day).filter((b) => minute >= b.start && minute < b.start + b.mins).at(-1);
+}
+
+/** Los bloques que se pisan con otro del mismo día (para avisar en la interfaz). */
+export function overlapping(blocks: DayBlock[], day: string): Set<string> {
+  const list = dayPlan(blocks, day), out = new Set<string>();
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i]!, b = list[j]!;
+    if (b.start >= a.start + a.mins) break;
+    out.add(a.id); out.add(b.id);
+  }
+  return out;
+}
+
+/** Copia los bloques de un día a otro (sin marcar como hechos), saltando los que ya existen a la misma hora y con el mismo nombre. */
+export function copyPlan(blocks: DayBlock[], from: string, to: string, makeId: () => string): DayBlock[] {
+  const have = new Set(dayPlan(blocks, to).map((b) => `${b.start}|${b.title}`));
+  return dayPlan(blocks, from).filter((b) => !have.has(`${b.start}|${b.title}`)).map((b) => ({ ...b, id: makeId(), day: to, done: false }));
+}
+
+export const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+export function parseHHMM(s: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(s.trim());
+  if (!m) return null;
+  const h = +m[1]!, mi = +m[2]!;
+  return h < 24 && mi < 60 ? h * 60 + mi : null;
+}

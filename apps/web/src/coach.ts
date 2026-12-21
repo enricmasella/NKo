@@ -23,6 +23,9 @@ const hm = (ms: number) => { const d = new Date(ms); return `${String(d.getHours
  */
 export function usefulLine(s: S, now: number): string | null {
   const today = dayKey(new Date(now));
+  const nowMin = new Date(now).getHours() * 60 + new Date(now).getMinutes();
+  const cur = s.blocks.find((b) => b.day === today && !b.done && nowMin >= b.start && nowMin < b.start + b.mins);
+  if (cur) return `Ahora toca «${cur.title}». Ánimo.`;
   const soon = s.reminders.find((r) => !r.notified && r.at > now && r.at - now < 2 * 3_600_000);
   if (soon) return `A las ${hm(soon.at)}: ${soon.text}.`;
   const due = s.tasks.filter((t) => !t.done && t.due === today);
@@ -39,4 +42,24 @@ export function usefulLine(s: S, now: number): string | null {
   const water = s.wellbeing.water[today] ?? 0;
   if (hour >= 12 && water < Math.floor(s.wellbeing.waterGoal / 3)) return `Solo ${water} ${water === 1 ? "vaso" : "vasos"} de agua hoy. Bebe un poco.`;
   return null;
+}
+
+/**
+ * Aviso al empezar cada bloque del plan del día. Se comprueba cada 20 s; cada bloque avisa una vez
+ * (se apunta en sessionStorage). Devuelve la función para pararlo.
+ */
+export function watchBlocks(get: () => S, notify: (text: string) => void): () => void {
+  const seen = (id: string) => sessionStorage.getItem(`nko:bl:${id}`) === "1";
+  const check = () => {
+    const s = get(), d = new Date(), today = dayKey(d), m = d.getHours() * 60 + d.getMinutes();
+    for (const b of s.blocks) {
+      if (b.day !== today || b.done || seen(b.id) || m < b.start || m > b.start + 1) continue;
+      sessionStorage.setItem(`nko:bl:${b.id}`, "1");
+      const end = b.start + b.mins;
+      notify(`Toca «${b.title}» hasta las ${String(Math.floor(end / 60) % 24).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}.`);
+    }
+  };
+  check();
+  const t = setInterval(check, 20_000);
+  return () => clearInterval(t);
 }

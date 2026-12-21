@@ -9,6 +9,7 @@ import { PetStage } from "./components/PetStage";
 import { Onboarding } from "./modules/Onboarding";
 import { useNow } from "./hooks/useNow";
 import { bridge } from "./bridge";
+import { watchBlocks } from "./coach";
 import { react as petReact } from "./components/PetStage";
 
 // Cada módulo se carga aparte (el arranque solo trae la habitación) y se precarga en un rato libre,
@@ -81,6 +82,8 @@ function Device() {
   const s = useStore();
   const next = upcomingCountdowns(s.countdowns, dayKey(new Date()))[0];
   useEffect(prefetchModules, []);
+  // Plan del día: aviso al empezar cada bloque. En Electron avisa la mascota de escritorio, no esta ventana.
+  useEffect(() => (bridge() ? undefined : watchBlocks(useStore.getState, (t) => { useStore.getState().say(t, 7000); if ("Notification" in window && Notification.permission === "granted" && document.hidden) new Notification("NKo", { body: t, silent: true }); })), []);
   // Al abrir un módulo, la mascota mira el objeto que lo abre.
   useEffect(() => {
     if (!s.panel) return;

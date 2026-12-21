@@ -5,7 +5,7 @@ import { content, coatOf } from "./content";
 import { Pet } from "./components/Pet";
 import { Spring, prefersReducedMotion, power, nextFrame } from "./hooks/spring";
 import { bridge } from "./bridge";
-import { usefulLine } from "./coach";
+import { usefulLine, watchBlocks } from "./coach";
 
 /**
  * Mascota de escritorio: ventana transparente a pantalla completa, click-through salvo sobre la mascota.
@@ -42,7 +42,10 @@ export function Overlay() {
   const turn = useRef(new Spring(1, 120, 16));
   useEffect(() => {
     const reduce = prefersReducedMotion();
-    const MAX = 90, ACC = 160;
+    const ACC = 160;
+    // Carácter: velocidad, frecuencia de paseo y de asomarse.
+    const T = () => { const t = useStore.getState().look.temper; return t === "inquieta" ? { max: 120, gap: 0.55, peek: 0.18 } : t === "dormilona" ? { max: 55, gap: 1.8, peek: 0.08 } : t === "curiosa" ? { max: 90, gap: 0.9, peek: 0.4 } : { max: 90, gap: 1, peek: 0.18 }; };
+    let MAX = 90;
     const onLand = () => { setReaction("jump"); setPoke((p) => p + 1); setTimeout(() => setReaction(null), 380); };
     let peeking = false, peekFace = 1;
     const unpeek = () => { peeking = false; };
@@ -56,12 +59,13 @@ export function Overlay() {
       const W = window.innerWidth;
       const pos = x.current;
       if (!drag.current && !sleeping && !reduce && t > nextWander) {
+        const tp = T(); MAX = tp.max;
         if (peeking) {
           // Vuelve a salir del borde hacia dentro.
           peeking = false;
           pos.target = pos.value < W / 2 ? size * 0.9 : W - size * 0.9;
           nextWander = t + 5000 + Math.random() * 8000;
-        } else if (Math.random() < 0.18) {
+        } else if (Math.random() < tp.peek) {
           // Se esconde tras el borde de la pantalla más cercano y se asoma mirando hacia dentro.
           peeking = true;
           const left = pos.value < W / 2;
@@ -70,7 +74,7 @@ export function Overlay() {
           nextWander = t + 9000 + Math.random() * 6000;
         } else {
           pos.target = Math.max(size / 2, Math.min(W - size / 2, pos.value + (Math.random() * 2 - 1) * W * 0.35));
-          nextWander = t + 6000 + Math.random() * 12000;
+          nextWander = t + (6000 + Math.random() * 12000) * tp.gap;
         }
       }
       if (!drag.current) {
@@ -140,13 +144,16 @@ export function Overlay() {
   // Cursor desde Electron → evento que la mascota escucha igual que pointermove.
   useEffect(() => bridge()?.onCursor?.((c) => window.dispatchEvent(new CustomEvent("nko:cursor", { detail: c }))), []);
 
+  // Plan del día: la mascota de escritorio avisa al empezar cada bloque.
+  useEffect(() => watchBlocks(useStore.getState, (t) => { setBubble(t); setTimeout(() => setBubble(null), 7000); }), []);
+
   // Charla espontánea.
   useEffect(() => {
     const rng = createRng(Date.now() >>> 0);
     let t: ReturnType<typeof setTimeout>;
     const loop = () => {
       const s = useStore.getState();
-      const gap = [0, 240_000, 100_000, 45_000][s.settings.talkative] ?? 100_000;
+      const gap = ([0, 240_000, 100_000, 45_000][s.settings.talkative] ?? 100_000) * (s.look.temper === "inquieta" ? 0.7 : s.look.temper === "dormilona" ? 1.4 : 1);
       if (gap && s.pet && s.focus.phase !== "focus") {
         // Primero lo útil (agenda, tareas, racha, agua, descanso); si no hay nada, una frase suya.
         const useful = rng.chance(0.6) ? usefulLine(s, Date.now()) : null;

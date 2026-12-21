@@ -70,9 +70,10 @@ export function Pet(p: PetProps) {
   const pivot = useRef(104);
   // En las mascotas calcadas la cabeza es un recorte: se inclina menos para que no se note la unión.
   const tiltK = useRef(1);
-  const state = useRef({ reaction: p.reaction, mood: p.mood });
+  const state = useRef({ reaction: p.reaction, mood: p.mood, temper: p.look?.temper ?? "tranquila" });
   state.current.reaction = p.reaction;
   state.current.mood = p.mood;
+  state.current.temper = p.look?.temper ?? "tranquila";
 
   const springs = useRef({
     gx: new Spring(0, 120, 16), gy: new Spring(0, 120, 16),
@@ -104,7 +105,7 @@ export function Pet(p: PetProps) {
     let wander = { x: 0, y: 0, until: 0 };
     let nextHop = last + 4000;
     let nextIdle = last + 9000 + Math.random() * 8000;
-    let blinkStart = -1;
+    let blinkStart = -1, blinkK = 1;
     const tailSeed = Math.random() * 1000;
     let px = 0, py = 0;
 
@@ -115,7 +116,7 @@ export function Pet(p: PetProps) {
       const cy = r.top + r.height * 0.38;
       const dx = e.clientX - cx, dy = e.clientY - cy;
       const d = Math.hypot(dx, dy) || 1;
-      const k = Math.min(1, d / 260);
+      const k = Math.min(1, d / (state.current.temper === "curiosa" ? 170 : 260));
       px = (dx / d) * k;
       py = (dy / d) * k;
       lastPointer = performance.now();
@@ -154,17 +155,23 @@ export function Pet(p: PetProps) {
       s.tilt.target = sleeping ? 6 : tx * 7;
 
       // Saltitos de alegría.
-      if (!reduce && mood === "happy" && t > nextHop) { s.hop.kick(-140); s.sq.kick(-2); nextHop = t + 5000 + Math.random() * 6000; }
+      const temper = state.current.temper;
+      if (!reduce && (mood === "happy" || (temper === "inquieta" && mood !== "sleeping" && mood !== "sad")) && t > nextHop) { s.hop.kick(temper === "inquieta" ? -170 : -140); s.sq.kick(-2); nextHop = t + (temper === "inquieta" ? 2600 : 5000) + Math.random() * 6000; }
 
       s.hx.target = s.gx.value; s.hy.target = s.gy.value;
 
       // Gestos sueltos cuando está tranquila: mirar alrededor, estirarse o sacudirse.
       if (!reduce && !sleeping && t > nextIdle && t - lastPointer > 2000) {
         const g = Math.random();
+        // Carácter: la dormilona bosteza (cierra los ojos despacio y se hunde un poco); la curiosa mira más alrededor.
+        if (temper === "dormilona" && g < 0.5) { blinkStart = t; blinkK = 7; s.sq.kick(1.2); nextIdle = t + 16000 + Math.random() * 16000; }
+        else if (temper === "curiosa" && g < 0.6) { wander = { x: (Math.random() < 0.5 ? -1 : 1), y: -0.4, until: t + 1100 }; s.tilt.kick(Math.sign(wander.x) * 80); nextIdle = t + 6000 + Math.random() * 6000; }
+        else {
         if (g < 0.4) { wander = { x: -0.9, y: 0.1, until: t + 700 }; setTimeout(() => { wander = { x: 0.9, y: 0.1, until: performance.now() + 800 }; }, 700); }
         else if (g < 0.7) { s.sq.kick(1.6); s.hop.kick(-40); }
         else { s.tilt.kick(70); setTimeout(() => s.tilt.kick(-110), 120); setTimeout(() => s.tilt.kick(60), 240); }
-        nextIdle = t + 12000 + Math.random() * 14000;
+        nextIdle = t + (temper === "inquieta" ? 6000 : 12000) + Math.random() * (temper === "inquieta" ? 6000 : 14000);
+        }
       }
 
       for (const sp of Object.values(s)) sp.step(dt);
@@ -183,8 +190,9 @@ export function Pet(p: PetProps) {
       let lid = 1;
       if (blinkStart >= 0) {
         const e = t - blinkStart;
-        lid = e < 55 ? 1 - e / 55 : e < 75 ? 0 : e < 175 ? (e - 75) / 100 : 1;
-        if (e >= 175) blinkStart = -1;
+        const k = blinkK;
+        lid = e < 55 * k ? 1 - e / (55 * k) : e < 75 * k ? 0 : e < 175 * k ? (e - 75 * k) / (100 * k) : 1;
+        if (e >= 175 * k) { blinkStart = -1; blinkK = 1; }
       }
       const ly = Math.max(0.08, lid);
       lids.current?.style.setProperty("--lid", (1 - lid).toFixed(3));

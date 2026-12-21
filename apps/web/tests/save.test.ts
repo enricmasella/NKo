@@ -85,3 +85,16 @@ describe("exportar", () => {
     expect(notesToMarkdown([{ id: "1", title: "", body: "texto", label: "bio", updatedAt: 0 }])).toContain("## bio\n\n### sin título\n\ntexto");
   });
 });
+
+describe("plan del día en el paquete", () => {
+  it("descarta bloques con hora, día o tipo inválidos", async () => {
+    const { cleanList } = await import("../src/save");
+    const out = cleanList("blocks", [
+      { id: "a", day: "2026-12-21", start: 600, mins: 60, title: "ok", kind: "estudio", done: false },
+      { id: "b", day: "2026-12-21", start: 1500, mins: 60, title: "x", kind: "estudio", done: false },
+      { id: "c", day: "ayer", start: 60, mins: 60, title: "x", kind: "estudio", done: false },
+      { id: "d", day: "2026-12-21", start: 60, mins: 60, title: "x", kind: "malo", done: false },
+    ]);
+    expect(out.map((b: { id: string }) => b.id)).toEqual(["a"]);
+  });
+});

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { tabKeys } from "../components/tabs";
 import { Cards } from "./Cards";
 import { Journal } from "./Journal";
+import { DayPlan } from "./DayPlan";
 import { AmbientBar } from "../components/AmbientBar";
 import { dayKey, habitStreak, needsBreak, phaseMinutes, remainingMs, sortTasks } from "@nko/core";
 import { useStore } from "../store";
@@ -42,7 +43,7 @@ export function Focus() {
         <p className="lede">Pomodoro, tarjetas de repaso, diario y apuntes. Cada bloque de foco le da créditos y experiencia, y se pone la cinta de estudiar.</p>
       </header>
       <div className="tabstrip" role="tablist" onKeyDown={tabKeys}>
-        {([["clock", "reloj"], ["tasks", "tareas"], ["cards", "tarjetas"], ["journal", "diario"], ["agenda", "agenda"], ["notes", "apuntes"], ["stats", "estadísticas"]] as const).map(([k, l]) => (
+        {([["clock", "reloj"], ["day", "día"], ["tasks", "tareas"], ["cards", "tarjetas"], ["journal", "diario"], ["agenda", "agenda"], ["notes", "apuntes"], ["stats", "estadísticas"]] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className="tab" tabIndex={tab === k ? 0 : -1} onClick={(e) => { setTab(k); e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}>{l}</button>
         ))}
       </div>
@@ -154,6 +155,7 @@ export function Focus() {
       </>}
 
       {tab === "cards" && <Cards />}
+      {tab === "day" && <DayPlan />}
       {tab === "journal" && <Journal />}
       {tab === "agenda" && <Agenda now={now} />}
       {tab === "notes" && <Notes />}
@@ -162,8 +164,8 @@ export function Focus() {
   );
 }
 
-type FocusTab = "clock" | "tasks" | "cards" | "journal" | "agenda" | "notes" | "stats";
-const TABS: FocusTab[] = ["clock", "tasks", "cards", "journal", "agenda", "notes", "stats"];
+type FocusTab = "clock" | "day" | "tasks" | "cards" | "journal" | "agenda" | "notes" | "stats";
+const TABS: FocusTab[] = ["clock", "day", "tasks", "cards", "journal", "agenda", "notes", "stats"];
 function takeTabHint(): FocusTab {
   const h = sessionStorage.getItem("nko:focus-tab") as FocusTab | null;
   return h && TABS.includes(h) ? h : "clock";

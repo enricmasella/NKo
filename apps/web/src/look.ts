@@ -13,9 +13,19 @@ export interface Look {
   scene: "room" | "rooftop" | "lab";
   field: "kinari" | "sakura" | "matcha" | "hinoki";
   size: number;
+  /** Carácter: cambia sus gestos, cuánto salta, cómo pasea por el escritorio y cuánto habla. */
+  temper: Temper;
   /** Decoración de la habitación (la interfaz). */
   room: RoomLook;
 }
+
+export type Temper = "tranquila" | "inquieta" | "dormilona" | "curiosa";
+export const TEMPERS: { id: Temper; name: string; hint: string }[] = [
+  { id: "tranquila", name: "tranquila", hint: "gestos suaves, a su ritmo" },
+  { id: "inquieta", name: "inquieta", hint: "salta y pasea más, habla más" },
+  { id: "dormilona", name: "dormilona", hint: "bosteza, pasea poco y despacio" },
+  { id: "curiosa", name: "curiosa", hint: "te sigue con la mirada y se asoma más" },
+];
 
 export const ROOM_PROPS = ["furin", "bonsai", "libros", "maneki", "radiador", "tetera", "potos", "cintas"] as const;
 export type RoomProp = (typeof ROOM_PROPS)[number];
@@ -24,7 +34,7 @@ export const DEFAULT_ROOM: RoomLook = { view: "ciudad", lantern: "papel", floor:
 
 export const DEFAULT_LOOK: Look = {
   hat: null, neck: null, eyes: null, body: null, ears: null,
-  eyeShape: "round", blush: true, led: "#7fe0c8", showCyberware: true, scene: "room", field: "kinari", size: 1, room: DEFAULT_ROOM,
+  eyeShape: "round", blush: true, led: "#7fe0c8", showCyberware: true, scene: "room", field: "kinari", size: 1, temper: "tranquila", room: DEFAULT_ROOM,
 };
 
 /** Dónde va cada cosmético de la tienda. */

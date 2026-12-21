@@ -53,3 +53,18 @@ describe("cuentas atrás", () => {
     expect(editCard(c, "  ", "nueva").back).toBe("nueva");
   });
 });
+
+describe("plan del día", async () => {
+  const { dayPlan, currentBlock, overlapping, copyPlan, parseHHMM, hhmm } = await import("../src/study");
+  const b = (id: string, start: number, mins: number, day = "2026-12-21") => ({ id, day, start, mins, title: id, kind: "estudio" as const, done: id === "a" });
+  const list = [b("c", 600, 60), b("a", 480, 90), b("b", 540, 30), b("z", 480, 60, "2026-12-20")];
+  it("ordena por hora y filtra el día", () => expect(dayPlan(list, "2026-12-21").map((x) => x.id)).toEqual(["a", "b", "c"]));
+  it("bloque en curso: el último que empezó", () => { expect(currentBlock(list, "2026-12-21", 550)?.id).toBe("b"); expect(currentBlock(list, "2026-12-21", 700)).toBeUndefined(); });
+  it("detecta solapes", () => expect([...overlapping(list, "2026-12-21")].sort()).toEqual(["a", "b"]));
+  it("copia el plan sin duplicar y sin hechos", () => {
+    let n = 0; const out = copyPlan(list, "2026-12-21", "2026-12-22", () => `n${n++}`);
+    expect(out).toHaveLength(3); expect(out.every((x) => !x.done && x.day === "2026-12-22")).toBe(true);
+    expect(copyPlan([...list, ...out], "2026-12-21", "2026-12-22", () => "x")).toHaveLength(0);
+  });
+  it("horas", () => { expect(parseHHMM("7:05")).toBe(425); expect(parseHHMM("24:00")).toBeNull(); expect(hhmm(425)).toBe("07:05"); });
+});

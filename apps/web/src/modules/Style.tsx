@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { Empty } from "../components/Empty";
 import { useStore } from "../store";
 import { content, speciesById } from "../content";
-import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook , ROOM_PROPS } from "../look";
+import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook, ROOM_PROPS, TEMPERS } from "../look";
 import { Pet } from "../components/Pet";
 
 const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
@@ -70,6 +70,18 @@ export function Style() {
           <h2 className="h2">Tamaño</h2>
           <input type="range" min={0.8} max={1.25} step={0.05} value={look.size} onChange={(e) => setLook({ size: Number(e.target.value) })} style={{ width: "100%" }} aria-label="tamaño" />
           <div className="mono muted num">{Math.round(look.size * 100)} %</div>
+        </div>
+      </section>
+
+      <section>
+        <div className="card-head"><h2 className="h2">Carácter</h2><span className="tag">cambia sus gestos y cómo pasea</span></div>
+        <div className="tempers" role="radiogroup" aria-label="carácter">
+          {TEMPERS.map((t) => (
+            <button key={t.id} role="radio" aria-checked={look.temper === t.id} className="temper" onClick={() => setLook({ temper: t.id })}>
+              <span className="temper-name">{t.name}</span>
+              <span className="small">{t.hint}</span>
+            </button>
+          ))}
         </div>
       </section>
 

@@ -4,10 +4,10 @@ import {
   advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
   pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
   type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
-  type GhostCard, type Habit, type Card, type JournalEntry, type Countdown, editCard as editCardCore, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
+  type GhostCard, type Habit, type Card, type JournalEntry, type Countdown, type DayBlock, type BlockKind, BLOCK_KINDS, copyPlan, editCard as editCardCore, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
 } from "@nko/core";
 import { content } from "./content";
-import { DEFAULT_LOOK, FIELDS, type Look, cleanRoom } from "./look";
+import { DEFAULT_LOOK, FIELDS, TEMPERS, type Look, cleanRoom } from "./look";
 import { uid } from "./ids";
 import { cleanList, isValidPet } from "./save";
 import { EXERCISES } from "./coach";
@@ -42,6 +42,7 @@ interface Data {
   cards: Card[];
   journal: JournalEntry[];
   countdowns: Countdown[];
+  blocks: DayBlock[];
 }
 
 interface UI {
@@ -89,6 +90,11 @@ interface Actions {
   editCard(id: string, front: string, back: string): void;
   addCountdown(title: string, day: string): void;
   removeCountdown(id: string): void;
+  addBlock(b: { day: string; start: number; mins: number; title: string; kind: BlockKind }): void;
+  toggleBlock(id: string): void;
+  removeBlock(id: string): void;
+  moveBlock(id: string, start: number): void;
+  copyYesterday(day: string, from: string): number;
   saveJournal(mood: JournalEntry["mood"], text: string): void;
   drinkWater(delta?: number): void;
   tookBreak(): void;
@@ -126,6 +132,7 @@ const initialData = (): Data => ({
   cards: [],
   journal: [],
   countdowns: [],
+  blocks: [],
 });
 
 const MAX_EVENTS = 1000;
@@ -305,6 +312,26 @@ export const useStore = create<Store>()(
         set((s) => ({ countdowns: [...s.countdowns, { id: uid("cu_"), title: title.trim().slice(0, 60), day }].slice(-30) }));
       },
       removeCountdown: (id) => set((s) => ({ countdowns: s.countdowns.filter((c) => c.id !== id) })),
+      addBlock({ day, start, mins, title, kind }) {
+        if (!title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(start) || start < 0 || start > 1439) return;
+        const m = Math.max(5, Math.min(600, Math.round(mins)));
+        const k = BLOCK_KINDS.includes(kind) ? kind : "personal";
+        // Se guardan los 60 últimos días como mucho (unos 1500 bloques).
+        set((s) => ({ blocks: [...s.blocks, { id: uid("bl_"), day, start, mins: Math.min(m, 1440 - start), title: title.trim().slice(0, 60), kind: k, done: false }].slice(-1500) }));
+      },
+      toggleBlock(id) {
+        const b = get().blocks.find((x) => x.id === id);
+        if (!b) return;
+        set((s) => ({ blocks: s.blocks.map((x) => (x.id === id ? { ...x, done: !x.done } : x)) }));
+        if (!b.done && get().pet) get().say(pickDone(b.title));
+      },
+      removeBlock: (id) => set((s) => ({ blocks: s.blocks.filter((b) => b.id !== id) })),
+      moveBlock: (id, start) => set((s) => ({ blocks: s.blocks.map((b) => (b.id === id ? { ...b, start: Math.max(0, Math.min(1440 - b.mins, Math.round(start / 5) * 5)) } : b)) })),
+      copyYesterday(day, from) {
+        const add = copyPlan(get().blocks, from, day, () => uid("bl_"));
+        if (add.length) set((s) => ({ blocks: [...s.blocks, ...add].slice(-1500) }));
+        return add.length;
+      },
       removeDeck: (deck) => set((s) => ({ cards: s.cards.filter((c) => c.deck !== deck) })),
       saveJournal(mood, text) {
         const day = dayKey(new Date());
@@ -386,11 +413,12 @@ export const useStore = create<Store>()(
         // Partida que no pasa la validación: se guarda aparte para poder recuperarla, nunca se borra sin más.
         else if (p.pet) try { localStorage.setItem("nko:v1:backup", JSON.stringify(persisted)); } catch { /* sin espacio */ }
         if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look, room: cleanRoom(p.look.room) };
+        if (safe.look && !TEMPERS.some((t) => t.id === safe.look!.temper)) safe.look.temper = DEFAULT_LOOK.temper;
         if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
         if (Array.isArray(p.events)) safe.events = p.events;
         // Rivales: cada tarjeta pasa las mismas reglas que al importarla (ids reales, puntos posibles…).
         if (Array.isArray(p.rivals)) safe.rivals = p.rivals.filter((r: unknown) => parseGhost(r, content).ok).slice(-30);
-        for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal", "countdowns"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
+        for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal", "countdowns", "blocks"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;
         return { ...current, ...safe };
@@ -439,3 +467,6 @@ const REASONS: Record<string, string> = {
   "not-for-sale": "no se vende",
   "bad-name": "nombre no válido",
 };
+
+const DONE_LINES = ["Hecho: «%». Uno menos.", "«%» tachado. Respira un poco.", "Bien. «%» ya está."];
+function pickDone(t: string) { return DONE_LINES[Math.floor(Math.random() * DONE_LINES.length)]!.replace("%", t.slice(0, 40)); }
