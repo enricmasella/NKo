@@ -21,7 +21,7 @@ function describe(a: QuickAction | null): string {
 }
 
 /** Ejecuta la acción. Todo pasa por las acciones del store, que ya validan y limitan. */
-function run(a: QuickAction) {
+function run(a: QuickAction, raw = "") {
   const s = useStore.getState();
   switch (a.kind) {
     case "brief": window.dispatchEvent(new Event("nko:brief")); break;
@@ -30,7 +30,7 @@ function run(a: QuickAction) {
     case "block": s.addBlock({ day: dayKey(new Date()), start: a.start, mins: a.mins, title: a.title, kind: a.block }); s.toast(`bloque a las ${hhmm(a.start)}`, "ok"); break;
     case "reminder": s.addReminder(a.text, Date.now() + a.inMin * 60_000); s.toast("aviso puesto", "ok"); break;
     case "focus": if (s.focus.phase === "idle") s.focusStart(a.label || undefined); s.setModule("focus"); break;
-    case "open": s.setModule(a.module); break;
+    case "open": if (a.module === "style" && /(ajustes|opciones)$/i.test(raw.trim())) sessionStorage.setItem("nko:style-tab", "settings"); s.setModule(a.module); break;
   }
 }
 
@@ -69,7 +69,7 @@ export function Quick() {
   }, []);
 
   const close = () => ref.current?.close();
-  const submit = (e: React.FormEvent) => { e.preventDefault(); if (!action) return; run(action); close(); };
+  const submit = (e: React.FormEvent) => { e.preventDefault(); if (!action) return; run(action, text); close(); };
 
   return (
     <dialog ref={ref} className="quick" aria-label="apuntar rápido" onClick={(e) => { if (e.target === ref.current) close(); }}>

@@ -43,15 +43,16 @@ export function Focus() {
 
   return (
     <div className="module-enter">
-      <header>
-        <h1 className="h1">Trabaja. Yo vigilo el reloj.</h1>
-        <p className="lede">Cada bloque de foco le da créditos y experiencia.</p>
-      </header>
-      <div className="tabstrip" role="tablist" onKeyDown={tabKeys}>
-        {([["clock", "reloj"], ["day", "día"], ["tasks", "tareas"], ["cards", "tarjetas"], ["journal", "diario"], ["agenda", "agenda"], ["notes", "apuntes"], ["stats", "estadísticas"]] as const).map(([k, l]) => (
+      <div className="tabstrip fit" role="tablist" onKeyDown={tabKeys}>
+        {([["clock", "reloj"], ["day", "día"], ["tasks", "tareas"], ["agenda", "agenda"], ["notes", "apuntes"], ["cards", "tarjetas"], ["journal", "diario"], ["stats", "progreso"]] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className="tab" tabIndex={tab === k ? 0 : -1} onClick={(e) => { setTab(k); e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}>{l}</button>
         ))}
       </div>
+
+      <header className="tab-head" key={tab}>
+        <h1 className="h1">{TITLE[tab][0]}</h1>
+        <p className="lede">{TITLE[tab][1]}</p>
+      </header>
 
       {tab === "clock" && <>
 
@@ -101,8 +102,7 @@ export function Focus() {
 
       {tab === "tasks" && <>
       <section>
-        <div className="card-head"><h2 className="h2">Tareas</h2><span className="tag">{s.tasks.filter((t) => !t.done).length} pendientes</span></div>
-        <form className="row" onSubmit={(e) => { e.preventDefault(); s.addTask(taskTitle, { priority, due: due || (repeat ? today : null), repeat: repeat || null }); setTaskTitle(""); setDue(""); setRepeat(""); }}>
+                <form className="row" onSubmit={(e) => { e.preventDefault(); s.addTask(taskTitle, { priority, due: due || (repeat ? today : null), repeat: repeat || null }); setTaskTitle(""); setDue(""); setRepeat(""); }}>
           <input className="input" style={{ flex: 1, minWidth: 160 }} placeholder="nueva tarea" value={taskTitle} maxLength={140} onChange={(e) => setTaskTitle(e.target.value)} aria-label="nueva tarea" />
           <select className="select" value={priority} onChange={(e) => setPriority(Number(e.target.value) as 0 | 1 | 2)} aria-label="prioridad"><option value={2}>alta</option><option value={1}>media</option><option value={0}>baja</option></select>
           <input className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label="fecha límite" />
@@ -166,6 +166,17 @@ export function Focus() {
     </div>
   );
 }
+
+const TITLE: Record<FocusTab, [string, string]> = {
+  clock: ["Trabaja. Yo vigilo el reloj.", "Cada bloque de foco le da créditos y experiencia."],
+  day: ["Tu día, por horas.", "Toca un hueco de la tira para poner un bloque. Te aviso cuando empiece."],
+  tasks: ["Tareas y hábitos.", "Tachar da créditos. «Foco» empieza un bloque con esa tarea."],
+  agenda: ["Agenda.", "Exámenes, entregas y avisos."],
+  notes: ["Apuntes.", "Se guardan solos y no salen de este aparato."],
+  cards: ["Tarjetas de repaso.", "Si aciertas, la ficha vuelve más tarde. Si fallas, mañana otra vez."],
+  journal: ["¿Qué tal hoy?", "Una línea al día basta."],
+  stats: ["Tu progreso.", "Metas, racha y en qué se te va el tiempo."],
+};
 
 type FocusTab = "clock" | "day" | "tasks" | "cards" | "journal" | "agenda" | "notes" | "stats";
 const TABS: FocusTab[] = ["clock", "day", "tasks", "cards", "journal", "agenda", "notes", "stats"];

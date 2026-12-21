@@ -13,3 +13,6 @@ export function tabKeys(e: KeyboardEvent<HTMLElement>) {
   tabs[j]!.click();
   tabs[j]!.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
+
+/** Pide otro plano de cámara sin cambiar de sección: el de otro módulo, la habitación entera («wide») o el suyo (null). */
+export const shot = (to: string | null) => { window.dispatchEvent(new CustomEvent("nko:shot", { detail: to })); };

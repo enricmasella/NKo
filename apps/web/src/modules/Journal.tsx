@@ -45,7 +45,7 @@ export function Journal() {
   return (
     <>
       <section className="card">
-        <div className="card-head"><h2 className="h2">¿Qué tal hoy?</h2><span className="tag">{avg === null ? "sin datos esta semana" : `media semanal ${avg.toFixed(1)}`}</span></div>
+        {avg !== null && <p className="small muted" style={{ margin: "0 0 10px" }}>Media de la semana: {avg.toFixed(1).replace(".", ",")} de 5</p>}
         <div className="moods" role="radiogroup" aria-label="ánimo de hoy">
           {MOODS.map((m) => (
             <button key={m.v} role="radio" aria-checked={mood === m.v} className="mood" data-on={mood === m.v ? "1" : undefined} onClick={() => setMood(m.v)}>

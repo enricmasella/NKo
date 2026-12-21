@@ -29,7 +29,7 @@ export function Battle() {
                 <span className="rival-pic" aria-hidden><Stagger i={i}><Pet ambient="#4a382c" species={e.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={slotsOf(e.implants)} size={132} still frozen /></Stagger></span>
                 <span className="rival-lv mono">nv {e.level}</span>
                 <span className="rival-name">{e.name}</span>
-                <span className="rival-kind">{e.hacks.length ? `netrunner, ${e.hacks.length} hacks` : e.implants.length ? `cuerpo a cuerpo, ${e.implants.length} implantes` : "cuerpo a cuerpo"}</span>
+                <span className="rival-kind">{far ? "aún te queda grande" : e.hacks.length ? `netrunner, ${e.hacks.length} hacks` : e.implants.length ? `cuerpo a cuerpo, ${e.implants.length} implantes` : "cuerpo a cuerpo"}</span>
               </button>
             );
           })}

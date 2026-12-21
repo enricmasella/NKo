@@ -1214,3 +1214,33 @@ path.worn[transform], g.worn[transform] { animation-name: worn-fade; }
 .pet-iris { animation: worn-fade 300ms var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) { .worn, .pet-iris, .quick-hits li, .dyes { animation: none; } }
 .pet-stage > svg:not(.zabuton), .overlay-pet svg { overflow: visible; } /* las boinas y gorros altos se cortaban por arriba */
+/* ============ Ronda 19 · auditoría: todas las pestañas a la vista y un título por pestaña ============ */
+.tabstrip.fit { gap: 0; padding-right: 0; margin: 0 0 4px; justify-content: space-between; overflow: visible; }
+.tabstrip.fit .tab { padding: 0 9px; }
+.module-enter > .tabstrip.fit + * { margin-top: 20px; }
+.tab-head { animation: rise 420ms var(--ease-out) both !important; }
+@container (max-width: 460px) { .tabstrip.fit:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(4, 1fr); } .tabstrip.fit:has(> :nth-child(5)) .tab { padding: 0 2px; min-height: 42px; } .tabstrip.fit { justify-content: stretch; } .tabstrip.fit .tab { flex: 1; } }
+/* Tienda: una sola forma de etiqueta; la ropa se prueba */
+.shelf.one { grid-template-columns: minmax(0, 1fr); }
+.shelf-item.plain { grid-template-columns: minmax(0, 1fr) auto; }
+.shelf-item.wearable { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 0; }
+.shelf-meta { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 11.5px; line-height: 1.5; color: var(--ink-3); }
+.rar-ink { color: var(--rc); }
+.shelf-tip { margin: 0; }
+.try { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; border: 0; background: transparent; padding: 0; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.try-pic { height: 84px; overflow: hidden; transition: transform 320ms var(--ease-out); } .try:hover .try-pic { transform: translateY(-3px); }
+.wearable[data-on] .card-title { color: var(--seal-ink); }
+.price { display: grid; justify-items: end; gap: 3px; }
+.price-short { font-size: 12px; line-height: 1.2; color: var(--ink-3); white-space: nowrap; }
+.price-own { color: var(--accent); padding: 0 6px; }
+.item-glyph { color: var(--ink); filter: none !important; }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) { .unit { display: none; } .hud-right > span:first-of-type::after { content: "c"; } }
+/* Primeros pasos: una nota con solo lo siguiente */
+.first { position: absolute; right: 28px; bottom: 26px; z-index: 13; width: min(300px, calc(100vw - 28px)); padding: 16px 18px 14px; background-color: #fffcf5; color: #2b2521; --ink: #2b2521; --ink-2: #5f564e; --line-2: #d3c9b8; --hover: #f6f2ea; animation: brief-in 560ms var(--ease-out) 900ms both; }
+.first-beads { display: flex; gap: 5px; margin-bottom: 10px; } .first-beads i { width: 22px; height: 4px; background: #e8e1d4; transition: background-color 300ms; } .first-beads i[data-s="done"] { background: #b98f66; } .first-beads i[data-s="now"] { background: var(--seal); }
+.first-h { margin: 0; font-size: 20px; line-height: 1.15; letter-spacing: -0.025em; font-weight: 700; }
+.first-p { margin: 4px 0 12px; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.first .btn.primary { color: #fffcf5; background: #2b2521; border-color: #2b2521; }
+.room-app:has(.first) .room-hint, .room-app:has(.brief) .first { display: none; }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) { .first { right: 14px; left: 14px; width: auto; bottom: calc(166px + env(safe-area-inset-bottom)); padding: 12px 14px; } .first-beads { position: absolute; right: 14px; top: 18px; margin: 0; } .first-beads i { width: 14px; } .first-p { margin-bottom: 8px; } .first .btn { min-height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .first, .tab-head { animation: none !important; } }

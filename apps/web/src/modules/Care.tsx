@@ -96,7 +96,7 @@ export function Care() {
         <div className="meter" style={{ gridTemplateColumns: "1fr", marginTop: 10 }}><div className="bar"><div className="fill" style={{ ["--v" as string]: Math.max(0, Math.min(1, ((pet.xp / xpNeed) * 100) / 100)) }} /></div></div>
         <div className="row mono" style={{ marginTop: 12, color: "var(--ink-2)" }}>
           <span>{pet.wallet.credits} créditos</span><span>{pet.wallet.scrap} chatarra</span><span>{pet.wallet.blueprints} planos</span>
-          <span className="spacer" /><span>{pet.stats.battlesWon}v · {pet.stats.battlesLost}d</span>
+          <span className="spacer" /><span>{pet.stats.battlesWon} ganados, {pet.stats.battlesLost} perdidos</span>
         </div>
       </section>
     </div>

@@ -23,7 +23,7 @@ export function Cards() {
   return (
     <>
       <section className="card">
-        <div className="card-head"><h2 className="h2">Tarjetas</h2><span className="tag">{due} para hoy</span></div>
+        <div className="card-head"><h2 className="h2">Caja de fichas</h2><span className="tag">{due} para hoy</span></div>
         <LeitnerBox cards={cards} />
         <p className="small muted" style={{ maxWidth: "52ch" }}>
           Si aciertas, la ficha pasa al siguiente compartimento y vuelve más tarde ({BOX_DAYS.slice(1).join(", ")} días). Si fallas, vuelve al primero. Así repasas justo lo que se te olvida.

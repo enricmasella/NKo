@@ -363,9 +363,9 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     const onCancel = () => { down = null; }; cv.addEventListener("pointercancel", onCancel);
 
     // Decorando, plano general; escondida en la bandeja (Electron), parada.
-    let wide = false, away = false;
-    const onWide = (e: Event) => { wide = (e as CustomEvent<boolean>).detail; dirty = true; }, onAway = (e: Event) => { away = !(e as CustomEvent<boolean>).detail; dirty = true; };
-    window.addEventListener("nko:wide", onWide); window.addEventListener("nko:visible", onAway);
+    let ask: Module | "wide" | null = null, away = false;
+    const onShot = (e: Event) => { const d = (e as CustomEvent<unknown>).detail; ask = d === "wide" || (typeof d === "string" && Object.hasOwn(SHOTS, d)) ? (d as Module | "wide") : null; dirty = true; }, onAway = (e: Event) => { away = !(e as CustomEvent<boolean>).detail; dirty = true; };
+    window.addEventListener("nko:shot", onShot); window.addEventListener("nko:visible", onAway);
 
     // ---- bucle: solo mientras algo se mueve ----
     const v = new THREE.Vector3();
@@ -380,7 +380,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       cam.vy += (k * (cam.ty - cam.y) - c * cam.vy) * dt; cam.y += cam.vy * dt;
       let moving = Math.abs(cam.tx - cam.x) > 1e-3 || Math.abs(cam.vx) > 1e-3 || Math.abs(cam.ty - cam.y) > 1e-3 || Math.abs(cam.vy) > 1e-3;
       // plano: distancia justa para encuadrar h × w en el hueco libre
-      const open = state.active, far = wide && open === "style", shot: Shot = far ? ROOM_WIDE : open ? SHOTS[open] : state.arrival ? ARRIVAL : tall ? HOME_TALL : HOME;
+      const open = state.active, far = !!open && ask === "wide", shot: Shot = far ? ROOM_WIDE : open ? SHOTS[ask && ask !== "wide" ? ask : open] : state.arrival ? ARRIVAL : tall ? HOME_TALL : HOME;
       const ox = open ? shift.x : state.arrival && W0 > 760 ? W0 * 0.34 : 0, oy = open ? shift.y : 0;
       const th = Math.tan((camera.fov * Math.PI) / 360), tw = th * camera.aspect, home = !open && !state.arrival;
       // En casa llena la pantalla (la habitación se sale del cuadro); en los planos cortos el objeto cabe entero.
@@ -468,7 +468,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
 
     return () => {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); so.disconnect(); clearInterval(clockT); post.dispose(); env?.dispose(); pmrem.dispose(); delete el.dataset.ready;
-      window.removeEventListener("pointermove", onMove); window.removeEventListener("nko:wide", onWide); window.removeEventListener("nko:visible", onAway); document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pointermove", onMove); window.removeEventListener("nko:shot", onShot); window.removeEventListener("nko:visible", onAway); document.removeEventListener("visibilitychange", onVis);
       cv.removeEventListener("pointerdown", onDown); cv.removeEventListener("pointerup", onUp); cv.removeEventListener("pointercancel", onCancel); cv.removeEventListener("webglcontextlost", onLost);
       scene.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { me.geometry.dispose(); const mt = me.material as THREE.Material & { map?: THREE.Texture }; mt.map?.dispose(); mt.dispose(); } });
       renderer.dispose(); if (labels.current) labels.current.innerHTML = ""; api.current = null;

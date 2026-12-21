@@ -1,8 +1,8 @@
 import { isNative } from "../native";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { currentMood, type SlotId } from "@nko/core";
 import { useStore } from "../store";
-import { FIELDS } from "../look";
+import { COSMETIC_SLOT, FIELDS } from "../look";
 import { shade } from "./color";
 import { coatOf } from "../content";
 import { Pet } from "./Pet";
@@ -13,7 +13,9 @@ import { vibrate } from "../native";
 export function PetStage({ size: maxSize = 240 }: { size?: number }) {
   const [size, setSize] = useState(maxSize);
   const pet = useStore((s) => s.pet)!;
-  const look = useStore((s) => s.look);
+  const own = useStore((s) => s.look), trying = useStore((s) => s.trying);
+  // Probador de la tienda: se ve puesta sin tocar lo que lleva de verdad.
+  const look = useMemo(() => { const slot = trying ? COSMETIC_SLOT[trying] : undefined; return slot ? { ...own, [slot]: trying, dye: {} } : own; }, [own, trying]);
   const focusing = useStore((s) => s.focus.phase === "focus");
   const ambient = shade(FIELDS[look.field], -0.12);
   const dispatch = useStore((s) => s.dispatch);

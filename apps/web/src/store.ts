@@ -47,7 +47,12 @@ interface Data {
   sleepLog: SleepEntry[];
   goals: Goal[];
   outfits: Outfit[];
+  /** Primeros pasos: lo hecho, y si la nota ya está cerrada. */
+  first: { done: FirstStep[]; closed: boolean };
 }
+
+export type FirstStep = "comer" | "foco" | "apuntar" | "estilo";
+export const FIRST_STEPS: FirstStep[] = ["comer", "foco", "apuntar", "estilo"];
 
 interface UI {
   module: Module;
@@ -59,6 +64,8 @@ interface UI {
   /** Pausa activa en curso (no se guarda). */
   coach: { id: string; startedAt: number | null } | null;
   lastCoachOffer: number;
+  /** Prenda que se está probando en la tienda (no se guarda). */
+  trying: string | null;
 }
 
 interface Actions {
@@ -81,6 +88,9 @@ interface Actions {
   focusResume(): void;
   focusStop(): void;
   setFocusSettings(patch: Partial<FocusSettings>): void;
+  tryOn(id: string | null): void;
+  firstStep(k: FirstStep): void;
+  closeFirst(): void;
   saveOutfit(name: string): void;
   wearOutfit(id: string): void;
   removeOutfit(id: string): void;
@@ -148,6 +158,7 @@ const initialData = (): Data => ({
   sleepLog: [],
   goals: [],
   outfits: [],
+  first: { done: [], closed: false },
 });
 
 const MAX_EVENTS = 1000;
@@ -168,7 +179,7 @@ export const useStore = create<Store>()(
       bubble: null,
       battle: null,
       coach: null,
-      lastCoachOffer: Date.now(),
+      lastCoachOffer: Date.now(), trying: null,
 
       adopt(name, species, coat) {
         const now = Date.now();
@@ -187,6 +198,8 @@ export const useStore = create<Store>()(
           return false;
         }
         set((s) => ({ pet: r.pet, events: [...s.events, env].slice(-MAX_EVENTS) }));
+        if (event.type === "use") get().firstStep("comer");
+        if (event.type === "recolor") get().firstStep("estilo");
         return true;
       },
 
@@ -267,18 +280,26 @@ export const useStore = create<Store>()(
       },
       dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
       say: (text, ms = 4500) => set({ bubble: { text, until: Date.now() + ms } }),
-      setLook: (patch) => set((s) => ({ look: { ...s.look, ...patch } })),
+      setLook: (patch) => { set((s) => ({ look: { ...s.look, ...patch } })); get().firstStep("estilo"); },
       setSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
 
       focusStart(label, taskId) {
         set((s) => ({ focus: startFocus(s.focus, Date.now(), { label, taskId }) }));
         void scheduleLocal(1, "NKo", "Pomodoro completado. Toca descanso.", new Date(Date.now() + get().focusSettings.focusMin * 60_000));
         get().say("Modo foco. Me quedo calladita.", 3500);
+        get().firstStep("foco");
       },
       focusPause: () => { void cancelLocal(1); set((s) => ({ focus: pauseFocus(s.focus, Date.now()) })); },
       focusResume: () => set((s) => ({ focus: resumeFocus(s.focus, Date.now()) })),
       focusStop: () => { void cancelLocal(1); set((s) => ({ focus: stopFocus(s.focus) })); },
       setFocusSettings: (patch) => set((s) => ({ focusSettings: sanitizeFocus({ ...s.focusSettings, ...patch }) })),
+      tryOn: (id) => { if (get().trying !== id) { set({ trying: id }); if (id) emitReact("jump"); } },
+      firstStep(k) {
+        const f = get().first; if (f.closed || f.done.includes(k)) return;
+        const done = [...f.done, k], all = done.length === FIRST_STEPS.length; set({ first: { done, closed: all } });
+        if (all) { get().dispatch({ type: "reward", credits: 40, xp: 10 }); setTimeout(() => get().say("Ya te sabes la casa. Toma, 40 créditos para algo bonito.", 7000), 1200); }
+      },
+      closeFirst: () => set((s) => ({ first: { ...s.first, closed: true } })),
       saveOutfit: (name) => set((s) => { const { hat, neck, eyes, body, ears, dye } = s.look; return { outfits: [...s.outfits, { id: uid("of_"), name: name.trim().slice(0, 24) || `conjunto ${s.outfits.length + 1}`, hat, neck, eyes, body, ears, dye }].slice(-MAX_OUTFITS) }; }),
       // Solo se pone lo que tienes: un conjunto recibido en un paquete no regala ropa.
       wearOutfit: (id) => set((s) => {
@@ -291,6 +312,7 @@ export const useStore = create<Store>()(
       removeGoal: (label) => set((s) => ({ goals: s.goals.filter((g) => g.label !== label) })),
       addTask(title, extra) {
         if (!title.trim()) return;
+        get().firstStep("apuntar");
         set((s) => ({ tasks: [...s.tasks, newTask(uid("tk_"), title, Date.now(), extra)].slice(-500) }));
       },
       updateTask(id, patch) {
@@ -434,7 +456,8 @@ export const useStore = create<Store>()(
       // La ventana overlay solo lee: nunca escribe, para no pisar el estado de la ventana principal.
       storage: createJSONStorage(() => (IS_OVERLAY ? readOnly : localStorage)),
       partialize: (s) => {
-        const { module, panel, toasts, bubble, battle, coach, lastCoachOffer, ...rest } = s;
+        const { module, panel, toasts, bubble, battle, coach, lastCoachOffer, trying, ...rest } = s;
+        void trying;
         void module; void panel; void coach; void lastCoachOffer; void toasts; void bubble; void battle;
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function")) as unknown as Data;
       },
@@ -454,6 +477,9 @@ export const useStore = create<Store>()(
         if (Array.isArray(p.rivals)) safe.rivals = p.rivals.filter((r: unknown) => parseGhost(r, content).ok).slice(-30);
         for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal", "countdowns", "blocks", "sleepLog", "goals"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
+        // Quien ya jugaba antes de que existieran no los ve.
+        const f = p.first as { done?: unknown; closed?: unknown } | undefined;
+        safe.first = f && typeof f === "object" ? { done: FIRST_STEPS.filter((k) => Array.isArray(f.done) && f.done.includes(k)), closed: f.closed === true } : { done: [], closed: !!safe.pet };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;
         return { ...current, ...safe };
       },

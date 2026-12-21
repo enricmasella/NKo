@@ -6,7 +6,8 @@ import { Overlay } from "./Overlay";
 
 const isOverlay = location.hash.startsWith("#overlay");
 document.documentElement.dataset.mode = isOverlay ? "overlay" : "app";
-const GalleryLazy = lazy(() => import("./Gallery").then((m) => ({ default: m.Gallery })));
+// Solo en desarrollo: en el build de producción ni siquiera se genera.
+const GalleryLazy = import.meta.env.DEV ? lazy(() => import("./Gallery").then((m) => ({ default: m.Gallery }))) : () => null;
 const isGallery = import.meta.env.DEV && location.hash.startsWith("#gallery");
 createRoot(document.getElementById("root")!).render(<StrictMode>{isOverlay ? <Overlay /> : isGallery ? <Suspense fallback={null}><GalleryLazy /></Suspense> : <App />}</StrictMode>);
 

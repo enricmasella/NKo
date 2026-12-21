@@ -28,7 +28,7 @@ export const QUICK_MAX = 200;
 
 const OPEN: Record<string, QuickModule> = {
   cuidado: "care", enfoque: "focus", foco: "focus", cyberdeck: "deck", deck: "deck", combate: "battle",
-  historia: "story", tienda: "shop", estilo: "style", red: "net", amigos: "net",
+  historia: "story", tienda: "shop", estilo: "style", ajustes: "style", opciones: "style", red: "net", amigos: "net",
 };
 
 const KIND_WORDS: [RegExp, BlockKind][] = [

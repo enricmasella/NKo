@@ -1,6 +1,7 @@
 import { Fragment, useState, useEffect } from "react";
 import { Empty } from "../components/Empty";
 import { useStore } from "../store";
+import { shot, tabKeys } from "../components/tabs";
 import { content, speciesById, coatOf } from "../content";
 import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook, ROOM_PROPS, TEMPERS, type Temper, DYES, IRIS, MARKS, MAX_OUTFITS, SLOTS, type Dye, type Iris, type Mark } from "../look";
 import { Pet, Stagger } from "../components/Pet";
@@ -47,15 +48,20 @@ function Outfits() {
   );
 }
 
-/** Mientras decoras, la cámara se aparta para ver toda la habitación. */
-const wide = (on: boolean) => { window.dispatchEvent(new CustomEvent("nko:wide", { detail: on })); };
+type StyleTab = "pet" | "wear" | "room" | "settings";
+const STYLE_TITLE: Record<StyleTab, [string, string]> = {
+  pet: ["Hazla tuya.", "Los cambios se ven al momento."], wear: ["Armario.", "Ropa, tintes y conjuntos. Más ropa en la tienda."],
+  room: ["Su habitación.", "Es la portada de la app: cámbiala a tu gusto."], settings: ["Ajustes.", "Avisos, sonido y cuánto habla."],
+};
 
 const PROP_NAME: Record<string, string> = { furin: "furin", bonsai: "bonsái", libros: "libros", maneki: "maneki-neko", radiador: "radiador", tetera: "tetera", potos: "potos colgante", cintas: "cintas de casete" };
 
 const SLOT_LABEL: Record<string, string> = { hat: "cabeza", neck: "cuello", eyes: "ojos", body: "cuerpo", ears: "orejas" };
 
 export function Style() {
-  useEffect(() => () => wide(false), []);
+  const [tab, setTab] = useState<StyleTab>(() => { const h = sessionStorage.getItem("nko:style-tab"); sessionStorage.removeItem("nko:style-tab"); return h === "settings" || h === "wear" || h === "room" ? h : "pet"; });
+  // Decorando, la cámara se aparta para ver la habitación entera.
+  useEffect(() => { shot(tab === "room" ? "wide" : null); return () => shot(null); }, [tab]);
   const pet = useStore((s) => s.pet)!;
   const look = useStore((s) => s.look);
   const setLook = useStore((s) => s.setLook);
@@ -68,11 +74,15 @@ export function Style() {
 
   return (
     <div className="module-enter">
-      <header>
-        <h1 className="h1">Hazla tuya.</h1>
-        <p className="lede">Los cambios se ven en directo en la habitación.</p>
+      <div className="tabstrip fit" role="tablist" onKeyDown={tabKeys}>
+        {([["pet", "mascota"], ["wear", "ropa"], ["room", "habitación"], ["settings", "ajustes"]] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className="tab" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{l}</button>)}
+      </div>
+      <header className="tab-head" key={tab}>
+        <h1 className="h1">{STYLE_TITLE[tab][0]}</h1>
+        <p className="lede">{STYLE_TITLE[tab][1]}</p>
       </header>
 
+      {tab === "pet" && <>
       <section>
         <h2 className="h2">Nombre</h2>
         <form className="row" onSubmit={(e) => { e.preventDefault(); dispatch({ type: "rename", name }); }}>
@@ -132,6 +142,9 @@ export function Style() {
         </div>
       </section>
 
+      </>}
+
+      {tab === "wear" && <>
       <section>
         <h2 className="h2">Ropa y accesorios</h2>
         {owned.length === 0 && <Empty art="hanger" action={<button className="btn sm" onClick={() => useStore.getState().setModule("shop")}>ver ropa</button>}>Aún no tienes ropa. Hay gorros, bufandas, gafas y visores en la tienda.</Empty>}
@@ -167,8 +180,10 @@ export function Style() {
         </div>
       </section>
 
-      <section onPointerEnter={() => wide(true)} onPointerLeave={() => wide(false)} onFocus={() => wide(true)} onBlur={() => wide(false)}>
-        <div className="card-head"><h2 className="h2">Habitación</h2><span className="tag">es la interfaz: cambia en directo</span></div>
+      </>}
+
+      {tab === "room" && (
+      <section>
         <div className="deco">
           <span className="small muted">pared</span>
           <div className="row">{(Object.keys(FIELDS) as Look["field"][]).map((f) => <button key={f} className={`btn sm ${look.field === f ? "primary" : "ghost"}`} onClick={() => setLook({ field: f })}><i className="dot" style={{ background: FIELDS[f] }} />{FIELD_NAMES[f]}</button>)}</div>
@@ -183,8 +198,10 @@ export function Style() {
         </div>
       </section>
 
-      <section className="card">
-        <h2 className="h2">Ajustes</h2>
+      )}
+
+      {tab === "settings" && (
+      <section>
         <div style={{ display: "grid", gap: 10 }}>
           <label className="row small"><input type="checkbox" checked={settings.realWeather} onChange={(e) => { if (e.target.checked) localStorage.removeItem("nko:weather"); setSettings({ realWeather: e.target.checked }); }} /> tiempo real tras el shoji (pide tu ubicación aproximada; se redondea a unos 11 km y solo se consulta a Open-Meteo)</label>
           <label className="row small"><input type="checkbox" checked={settings.notifications} onChange={(e) => setSettings({ notifications: e.target.checked })} /> notificaciones (pomodoro, descansos)</label>
@@ -195,6 +212,7 @@ export function Style() {
           </label>
         </div>
       </section>
+      )}
     </div>
   );
 }

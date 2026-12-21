@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { tabKeys } from "../components/tabs";
 import { useStore } from "../store";
-import { content } from "../content";
+import { content, coatOf } from "../content";
+import { COSMETIC_SLOT } from "../look";
+import { Pet, Stagger } from "../components/Pet";
+import { shot } from "../components/tabs";
 import { SLOT } from "./Deck";
 
 type Tab = "supplies" | "ware" | "hacks" | "wear";
@@ -13,13 +16,17 @@ export function Shop() {
   const toast = useStore((s) => s.toast);
   const [tab, setTab] = useState<Tab>("supplies");
   const w = pet.wallet;
+  const look = useStore((s) => s.look), setLook = useStore((s) => s.setLook), trying = useStore((s) => s.trying), tryOn = useStore((s) => s.tryOn);
+  const coat = coatOf(pet.species, pet.coat);
+  // En ropa, la cámara va a la mascota: hace de probador.
+  useEffect(() => { shot(tab === "wear" ? "style" : null); tryOn(null); }, [tab]);
+  useEffect(() => () => { shot(null); tryOn(null); }, []);
   const buy = (ok: boolean, name: string) => { if (ok) toast(`comprado: ${name}`, "ok"); };
 
   return (
     <div className="module-enter">
       <header>
-        <span className="tag">mercado de chatarra</span>
-        <h1 className="h1">Tienda.</h1>
+        <h1 className="h1">Mercado de chatarra.</h1>
         <p className="lede">Todo se consigue jugando. Lo épico y legendario pide planos.</p>
         <div className="row mono" style={{ marginTop: 12 }}><span className="chip">{w.credits} créditos</span><span className="chip">{w.scrap} chatarra</span><span className="chip">{w.blueprints} planos</span></div>
       </header>
@@ -38,26 +45,24 @@ export function Shop() {
                 <span className="card-title">{i.name}{(pet.inventory[i.id] ?? 0) > 0 && <span className="owned-n mono"> ×{pet.inventory[i.id]}</span>}</span>
                 <span className="muted small">{i.description}</span>
               </div>
-              <button className="price-tag" disabled={w.credits < i.price} onClick={() => buy(dispatch({ type: "buy", itemId: i.id }), i.name)} aria-label={`comprar ${i.name} por ${i.price} créditos`}><span className="num">{i.price}</span>c</button>
+              <Price price={i.price} name={i.name} onBuy={() => buy(dispatch({ type: "buy", itemId: i.id }), i.name)} />
             </div>
           ))}
         </div>
       )}
 
       {tab === "ware" && (
-        <div style={{ display: "grid", gap: 8 }}>
+        <div className="shelf one">
           {content.implants.filter((i) => i.rarity !== "prototype").sort((a, b) => a.price - b.price).map((i) => {
-            const owned = (pet.inventory[i.id] ?? 0) > 0;
             const bp = i.rarity === "epic" ? 1 : i.rarity === "legendary" ? 3 : 0;
             return (
-              <div key={i.id} className="card hover" style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 10, alignItems: "center" }}>
-                <div>
-                  <div className="row" style={{ gap: 8 }}><span className="card-title">{i.name}</span><span className={`chip rar rar-${i.rarity}`}>{RAR[i.rarity]}</span><span className="chip">{SLOT[i.slot]}</span></div>
-                  <div className="muted small" style={{ marginTop: 4 }}>{i.description} · coste {i.cost} · ternura −{i.ternura}</div>
+              <div key={i.id} className="shelf-item plain">
+                <div className="shelf-text">
+                  <span className="card-title">{i.name}</span>
+                  <span className="muted small">{i.description}</span>
+                  <span className="shelf-meta mono"><span className={`rar-ink rar-${i.rarity}`}>{RAR[i.rarity]}</span><span>{SLOT[i.slot]}</span><span>ocupa {i.cost}</span><span>ternura −{i.ternura}</span></span>
                 </div>
-                <button className="btn sm" disabled={owned || w.credits < i.price || w.blueprints < bp} onClick={() => buy(dispatch({ type: "buyImplant", implantId: i.id }), i.name)}>
-                  {owned ? "tuyo" : `${i.price}c${bp ? ` + ${bp}p` : ""}`}
-                </button>
+                <Price price={i.price} plans={bp} owned={(pet.inventory[i.id] ?? 0) > 0} name={i.name} onBuy={() => buy(dispatch({ type: "buyImplant", implantId: i.id }), i.name)} />
               </div>
             );
           })}
@@ -65,39 +70,58 @@ export function Shop() {
       )}
 
       {tab === "hacks" && (
-        <div className="grid2">
-          {content.hacks.map((h) => {
-            const owned = (pet.inventory[h.id] ?? 0) > 0;
-            return (
-              <div key={h.id} className="card hover">
-                <div className="card-head"><span className="card-title">{h.name}</span><span className="chip">{h.ram} ram</span></div>
-                <p className="muted small" style={{ margin: "4px 0 10px" }}>{h.description}</p>
-                <div className="row"><span className="tag">{h.kind}</span><span className="spacer" /><button className="btn sm" disabled={owned || w.credits < h.price} onClick={() => buy(dispatch({ type: "buyHack", hackId: h.id }), h.name)}>{owned ? "tuyo" : `${h.price}c`}</button></div>
+        <div className="shelf one">
+          {content.hacks.map((h) => (
+            <div key={h.id} className="shelf-item plain">
+              <div className="shelf-text">
+                <span className="card-title">{h.name}</span>
+                <span className="muted small">{h.description}</span>
+                <span className="shelf-meta mono"><span>{HACK_KIND[h.kind] ?? h.kind}</span><span>{h.ram} de ram</span></span>
               </div>
-            );
-          })}
+              <Price price={h.price} owned={(pet.inventory[h.id] ?? 0) > 0} name={h.name} onBuy={() => buy(dispatch({ type: "buyHack", hackId: h.id }), h.name)} />
+            </div>
+          ))}
         </div>
       )}
 
-      {tab === "wear" && (
-        <div className="grid2">
-          {content.shop.filter((i) => i.kind === "cosmetic").map((i) => {
-            const owned = (pet.inventory[i.id] ?? 0) > 0;
+      {tab === "wear" && <>
+        <p className="small muted shelf-tip">Toca una prenda para probársela.</p>
+        <div className="shelf one">
+          {content.shop.filter((i) => i.kind === "cosmetic").map((i, n) => {
+            const slot = COSMETIC_SLOT[i.id], owned = (pet.inventory[i.id] ?? 0) > 0, on = trying === i.id;
+            if (!slot) return null;
             return (
-              <div key={i.id} className="card hover">
-                <div className="card-head"><span className="card-title">{i.name}</span><span className="mono num">{i.price}c</span></div>
-                <p className="muted small" style={{ margin: "4px 0 10px" }}>{i.description}</p>
-                <div className="row"><span className="spacer" /><button className="btn sm" disabled={owned || w.credits < i.price} onClick={() => buy(dispatch({ type: "buy", itemId: i.id }), i.name)}>{owned ? "tuyo · póntelo en estilo" : "comprar"}</button></div>
+              <div key={i.id} className="shelf-item wearable" data-on={on || undefined}>
+                <button className="try" aria-pressed={on} onClick={() => tryOn(on ? null : i.id)}>
+                  <span className="try-pic" aria-hidden><Stagger i={n}><Pet ambient="#efe9df" species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood="happy" look={{ ...look, hat: null, neck: null, eyes: null, body: null, ears: null, dye: {}, [slot]: i.id }} cyber={{}} size={84} still frozen /></Stagger></span>
+                  <span className="shelf-text"><span className="card-title">{i.name}</span><span className="muted small">{i.description}</span></span>
+                </button>
+                {owned ? <button className="btn sm" onClick={() => { tryOn(null); setLook({ [slot]: look[slot] === i.id ? null : i.id }); }}>{look[slot] === i.id ? "quitar" : "poner"}</button>
+                  : <Price price={i.price} name={i.name} onBuy={() => { if (dispatch({ type: "buy", itemId: i.id })) { tryOn(null); setLook({ [slot]: i.id }); toast(`comprado y puesto: ${i.name}`, "ok"); } }} />}
               </div>
             );
           })}
         </div>
-      )}
+      </>}
     </div>
   );
 }
 
-const ink = "#2b2521";
+/** Etiqueta de precio, igual en toda la tienda. Si no llega, dice cuánto falta en vez de apagarse sin más. */
+function Price({ price, plans = 0, owned = false, name, onBuy }: { price: number; plans?: number; owned?: boolean; name: string; onBuy: () => void }) {
+  const w = useStore((s) => s.pet!.wallet);
+  if (owned) return <span className="price-own small">tuyo</span>;
+  const c = price - w.credits, p = plans - w.blueprints, short = c > 0 || p > 0;
+  return (
+    <span className="price">
+      <button className="price-tag" disabled={short} onClick={onBuy} aria-label={`comprar ${name} por ${price} créditos${plans ? ` y ${plans} planos` : ""}`}><span className="num">{price}</span>c{plans ? ` + ${plans}p` : ""}</button>
+      {short && <span className="price-short">{c > 0 ? `faltan ${c}c` : `faltan ${p} ${p === 1 ? "plano" : "planos"}`}</span>}
+    </span>
+  );
+}
+const HACK_KIND: Record<string, string> = { recon: "reconocimiento", damage: "daño", control: "control", defense: "defensa", ultimate: "definitivo" };
+
+const ink = "currentColor";
 /** Dibujo a línea del tipo de provisión: la balda se lee de un vistazo sin iconos genéricos. */
 function ItemGlyph({ kind }: { kind: string }) {
   const p = { fill: "none", stroke: ink, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };

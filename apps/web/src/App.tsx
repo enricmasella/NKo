@@ -7,6 +7,7 @@ import { Room, RoomStage, MODULE_NAMES, MODULE_ORDER } from "./components/Room";
 import { Glyph } from "./components/Glyph";
 import { BreakCoach } from "./components/BreakCoach";
 import { Brief } from "./components/Brief";
+import { FirstSteps } from "./components/FirstSteps";
 import { PetStage } from "./components/PetStage";
 import { Onboarding } from "./modules/Onboarding";
 import { useNow } from "./hooks/useNow";
@@ -161,8 +162,8 @@ function Device() {
         <div className="hud-right mono">
           {focusing && <button className="hud-timer" onClick={() => s.setModule("focus")}>{s.focus.phase === "focus" ? "foco" : "descanso"} {String(Math.floor(rem / 60000)).padStart(2, "0")}:{String(Math.floor((rem % 60000) / 1000)).padStart(2, "0")}</button>}
           {next && next.days <= 14 && <button className="hud-count" onClick={() => { sessionStorage.setItem("nko:focus-tab", "agenda"); window.dispatchEvent(new CustomEvent("nko:focus-tab", { detail: "agenda" })); s.setModule("focus"); }} title={`${next.title}: ${next.day}`}>{next.title.slice(0, 18)} · {next.days === 0 ? "hoy" : `${next.days} d`}</button>}
-          <button className="hud-quick" onClick={() => window.dispatchEvent(new Event("nko:quick"))} aria-keyshortcuts="Control+K /">apuntar<kbd>⌘K</kbd></button>
-          <span>{pet.wallet.credits}c</span>
+          <button className="hud-quick" onClick={() => window.dispatchEvent(new Event("nko:quick"))} aria-keyshortcuts="Control+K /">apuntar<kbd>{MAC ? "⌘K" : "Ctrl K"}</kbd></button>
+          <span title="créditos: se ganan cuidándola, con foco y peleando">{pet.wallet.credits}<span className="unit"> créditos</span></span>
           <span className="muted">{clock}</span>
         </div>
       </header>
@@ -193,6 +194,7 @@ function Device() {
       </section>
       <BreakCoach />
       <Brief night={night} />
+      <FirstSteps />
       <Quick />
       {focusing && !s.panel && (
         <div className="scene-clock">
@@ -219,6 +221,7 @@ function Toasts() {
 }
 
 const MOOD: Record<string, string> = { happy: "contenta", ok: "tranquila", hungry: "con hambre", sleepy: "con sueño", dirty: "sucia", sad: "triste", sleeping: "durmiendo", away: "de viaje" };
+const MAC = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform);
 const LABEL = { hunger: "hambre", energy: "energía", mood: "ánimo", hygiene: "higiene" } as const;
 
 function useTall() {

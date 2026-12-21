@@ -103,7 +103,6 @@ export function Net() {
           {!confirmReset ? <button className="btn sm ghost" onClick={() => setConfirmReset(true)}>borrar todo</button>
             : <><span className="small" style={{ color: "var(--bad)" }}>¿seguro? no se puede deshacer</span><button className="btn sm" onClick={() => { resetAll(); setConfirmReset(false); }}>sí, borrar</button><button className="btn sm ghost" onClick={() => setConfirmReset(false)}>no</button></>}
         </div>
-        <p className="mono muted" style={{ marginTop: 10 }}>dispositivo {useStore.getState().deviceId.slice(0, 12)} · {useStore.getState().events.length} eventos</p>
       </section>
     </div>
   );
