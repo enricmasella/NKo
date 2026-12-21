@@ -70,6 +70,9 @@ function createMain() {
   harden(main);
   void main.loadURL(pageUrl());
   main.once("ready-to-show", () => main?.show());
+  // Escondida en la bandeja o minimizada, la app deja de dibujar la habitación (los temporizadores siguen).
+  const seen = (on: boolean) => () => { if (main && !main.isDestroyed()) main.webContents.send("nko:visible", on); };
+  main.on("hide", seen(false)); main.on("minimize", seen(false)); main.on("show", seen(true)); main.on("restore", seen(true));
   main.on("close", (e) => {
     if (!quitting) { e.preventDefault(); main?.hide(); }
   });

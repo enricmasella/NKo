@@ -21,6 +21,11 @@ contextBridge.exposeInMainWorld("nko", {
     ipcRenderer.on("nko:cursor", fn);
     return () => ipcRenderer.removeListener("nko:cursor", fn);
   },
+  onVisible: (cb) => {
+    const fn = (_e, on) => cb(on === true);
+    ipcRenderer.on("nko:visible", fn);
+    return () => ipcRenderer.removeListener("nko:visible", fn);
+  },
   showMenu: () => ipcRenderer.send("nko:menu"),
   workArea: () => ipcRenderer.invoke("nko:workArea"),
 });
