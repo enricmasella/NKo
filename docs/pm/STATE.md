@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 2026-12-20 (desarrollo autónomo mientras NK no estaba)
+Última actualización: 2026-12-21 (desarrollo autónomo mientras NK no estaba)
 
 ## Hecho (cada fase en su rama `feat/*`, apiladas; nada mergeado a `main`)
 | Fase | Rama | Qué hay |
@@ -10,16 +10,18 @@
 | 5 Móvil | `feat/fase-5-movil` | Capacitor 9, proyecto Android generado, notificaciones del pomodoro |
 | 6-8 Online (esqueleto) | `feat/fase-6-8-online` | Supabase: tablas con RLS, Edge Function `battle`, cuenta por código al email |
 | Revisión de diseño 1 | `feat/revision-diseno-1` | anti-slop en verde en las 9 pantallas, ritmo vertical, barras sin reflow |
+| Mejora ronda 1 | `feat/mejora-ronda-1` | mascotas calcadas, paleta DOSI, la habitación es la interfaz, estudio (agenda, apuntes, estadísticas), personalización de la habitación, auditoría de seguridad. Ver `features/mejora-ronda-1.md` |
 
-Cada rama parte de la anterior: `feat/revision-diseno-1` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-1` contiene todo.
 
 ## Validación
-- `pnpm --filter @nko/core test`: 30/30. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
+- `pnpm --filter @nko/core test`: 38/38. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
 - Electron: prueba de humo `NKO_SMOKE=1` carga app y overlay sin errores.
 - QA en navegador a 1440 y 375. anti-slop: 0 hallazgos que bloqueen (quedan avisos de filas densas en tienda/cyberdeck).
 - No probado: instalador `.exe` (electron-builder), APK en dispositivo, Supabase real (no hay proyecto creado), iOS.
 
 ## Pendiente
+- Onboarding con el lenguaje de la habitación. Recordatorios nativos probados en Android.
 - Arte: variantes de color y hoja de cyberware de la nutria (límite de Gemini).
 - Build híbrida Net+Ghost demasiado débil (≈0,5 %).
 - Sync por eventos (hoy instantánea, gana la última). PvP en directo (Realtime).
