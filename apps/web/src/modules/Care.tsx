@@ -1,4 +1,5 @@
 import { dayKey, ternura, xpForLevel } from "@nko/core";
+import { Empty } from "../components/Empty";
 import { useStore } from "../store";
 import { content } from "../content";
 import { react } from "../components/PetStage";
@@ -76,7 +77,7 @@ export function Care() {
 
       <section>
         <div className="card-head"><h2 className="h2">Despensa</h2><span className="tag">{food.length} tipos</span></div>
-        {food.length === 0 && <p className="muted small">Vacía. Pásate por la tienda.</p>}
+        {food.length === 0 && <Empty art="bowl" action={<button className="btn sm" onClick={() => useStore.getState().setModule("shop")}>ir a la tienda</button>}>La despensa está vacía.</Empty>}
         <div className="grid2">
           {food.map((i) => (
             <button key={i.id} className="card hover" style={{ textAlign: "left" }} disabled={pet.care.sleeping}

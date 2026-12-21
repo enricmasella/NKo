@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Empty } from "../components/Empty";
 import { capacity, combatStats, deckSize, PERK_TIERS, SLOT_COUNTS, ternura, usedCapacity, type AttributeId, type SlotId } from "@nko/core";
 import { useStore } from "../store";
 import { content, speciesById } from "../content";
@@ -132,7 +133,7 @@ export function Deck() {
               );
             })}
           </div>
-          {hacks.length === 0 && <p className="muted small">Aún no tienes hacks. Se compran en la tienda.</p>}
+          {hacks.length === 0 && <Empty art="chip" action={<button className="btn sm" onClick={() => useStore.getState().setModule("shop")}>ver hacks en la tienda</button>}>Aún no tienes quickhacks.</Empty>}
         </section>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import { Empty } from "../components/Empty";
 import { useStore } from "../store";
 import { content, speciesById } from "../content";
 import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook , ROOM_PROPS } from "../look";
@@ -73,7 +74,7 @@ export function Style() {
 
       <section>
         <h2 className="h2">Ropa y accesorios</h2>
-        {owned.length === 0 && <p className="muted small">Aún no tienes ropa. La tienda tiene gorros, bufandas, visores…</p>}
+        {owned.length === 0 && <Empty art="hanger" action={<button className="btn sm" onClick={() => useStore.getState().setModule("shop")}>ver ropa</button>}>Aún no tienes ropa. Hay gorros, bufandas, gafas y visores en la tienda.</Empty>}
         <div className="grid2">
           {owned.map((i) => {
             const slot = COSMETIC_SLOT[i.id];

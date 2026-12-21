@@ -66,6 +66,8 @@ export function App() {
 }
 
 function Device() {
+  const sheet = useRef<HTMLElement>(null);
+  const swipe = useSheetSwipe(sheet, () => useStore.getState().closePanel());
   const now = useNow(1000);
   const s = useStore();
   const pet = s.pet!;
@@ -128,8 +130,9 @@ function Device() {
         <div className="gauge-t mono">ternura {ternura(pet.build, pet.level, content)}</div>
       </aside>
 
-      <section className="fusuma" data-mod={s.module} aria-hidden={!s.panel} aria-label={MODULE_NAMES[s.module]} inert={!s.panel}>
-        <div className="fusuma-head">
+      <section ref={sheet} className="fusuma" data-mod={s.module} aria-hidden={!s.panel} aria-label={MODULE_NAMES[s.module]} inert={!s.panel}>
+        <div className="fusuma-head" {...swipe}>
+          <span className="grab" aria-hidden />
           <button className="hikite" onClick={s.closePanel} aria-label="cerrar (esc)"><span /></button>
           <Glyph m={s.module} key={s.module} />
           <div className="fusuma-title"><span className="mono">{String(idx + 1).padStart(2, "0")} / 08</span>{MODULE_NAMES[s.module]}</div>
@@ -160,4 +163,21 @@ function useTall() {
   const [t, setT] = useState(q);
   useEffect(() => { const on = () => setT(q()); window.addEventListener("resize", on); return () => window.removeEventListener("resize", on); }, []);
   return t;
+}
+
+/** En el móvil, la hoja de papel se cierra arrastrándola hacia abajo desde su cabecera. */
+function useSheetSwipe(ref: React.RefObject<HTMLElement | null>, close: () => void) {
+  const st = useRef<{ y: number; id: number } | null>(null);
+  const mobile = () => window.matchMedia("(max-width: 760px), (max-aspect-ratio: 10/11)").matches;
+  return {
+    onPointerDown: (e: React.PointerEvent) => { if (!mobile() || (e.target as HTMLElement).closest("button")) return; st.current = { y: e.clientY, id: e.pointerId }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); },
+    onPointerMove: (e: React.PointerEvent) => { if (!st.current || !ref.current) return; const dy = Math.max(0, e.clientY - st.current.y); ref.current.style.transition = "none"; ref.current.style.transform = `translateY(${dy}px)`; },
+    onPointerUp: (e: React.PointerEvent) => {
+      if (!st.current || !ref.current) return;
+      const dy = e.clientY - st.current.y; st.current = null;
+      ref.current.style.transition = ""; ref.current.style.transform = "";
+      if (dy > 90) close();
+    },
+    onPointerCancel: () => { st.current = null; if (ref.current) { ref.current.style.transition = ""; ref.current.style.transform = ""; } },
+  };
 }

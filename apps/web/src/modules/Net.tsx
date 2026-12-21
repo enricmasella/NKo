@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Empty } from "../components/Empty";
 import { decodeGhost, encodeGhost, parseGhost, toGhost } from "@nko/core";
 import { useStore } from "../store";
 import { content } from "../content";
@@ -86,7 +87,7 @@ export function Net() {
             </div>
           ))}
         </div>
-        {rivals.length === 0 && <p className="muted small">Sin rivales aún.</p>}
+        {rivals.length === 0 && <Empty art="radio">Sin rivales aún. Pide a un amigo su código de fantasma y pégalo arriba.</Empty>}
       </section>
 
       <Account />

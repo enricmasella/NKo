@@ -610,3 +610,18 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 .chapter-title { font-weight: 600; }
 .chapter-leader { flex: 1; border-bottom: 1.5px dotted var(--line); transform: translateY(-4px); }
 @media (prefers-reduced-motion: reduce) { .district[data-kind="battle"], .rack-led, .story-paper { animation: none; } }
+.empty { display: flex; gap: 14px; align-items: center; padding: 14px 0; color: var(--ink-2); }
+.empty svg { flex: none; opacity: 0.7; }
+.empty-body { display: grid; gap: 8px; justify-items: start; }
+.empty-body p { margin: 0; font-size: 14px; line-height: 1.45; max-width: 44ch; }
+/* Móvil: hoja con asa, objetivos táctiles de 44 px y zonas seguras */
+.grab { display: none; }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) {
+  .fusuma-head { position: relative; touch-action: none; padding-top: 20px; }
+  .grab { display: block; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--ink-3); opacity: 0.5; }
+  .fusuma .btn { min-height: 44px; }
+  .fusuma .btn.sm { min-height: 40px; padding: 0 12px; font-size: 14px; }
+  .fusuma .module { padding: 18px 18px calc(32px + env(safe-area-inset-bottom)); }
+  .fusuma .h1 { font-size: 30px; }
+  .arena { grid-template-rows: auto 140px auto; }
+}
