@@ -573,8 +573,7 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 .arena-fighter[data-side="me"] { grid-column: 1; }
 .arena-fighter[data-side="them"] { grid-column: 2; }
 .arena-fighter .flip { transform: scaleX(-1); }
-.arena-fighter .shield { position: absolute; bottom: 8px; width: 120px; height: 130px; border-radius: 50% 50% 46% 46%; opacity: 0; transition: opacity 200ms; pointer-events: none;
-  background: radial-gradient(closest-side, transparent 70%, rgba(127, 224, 200, 0.45) 92%, transparent); }
+.arena-fighter .shield { position: absolute; bottom: 8px; width: 120px; height: 130px; opacity: 0; transition: opacity 200ms; pointer-events: none; }
 .arena-fighter.guard .shield { opacity: 1; }
 .arena-fighter.overclock::after { content: ""; position: absolute; bottom: 10px; width: 90px; height: 10px; border-radius: 50%; background: var(--led, #7fe0c8); opacity: 0.6; filter: blur(4px); }
 .arena-fighter.down { opacity: 0.55; transform: translateY(6px) rotate(-4deg); }

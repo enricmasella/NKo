@@ -170,8 +170,8 @@ function Arena({ me, foe, beat, mine, theirs, done, winner }: { me: Fighter; foe
       <svg className="arena-wire" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden>
         {kind === "hack" && <path key={beat!.n} className={`wire ${a === 1 ? "rev" : ""}`} d="M70 40 C150 -10 250 -10 330 40" />}
       </svg>
-      <div ref={refs[0]} className={cls(0)} data-side="me">{mine}<span className="shield" aria-hidden /></div>
-      <div ref={refs[1]} className={cls(1)} data-side="them"><div className="flip">{theirs}</div><span className="shield" aria-hidden /></div>
+      <div ref={refs[0]} className={cls(0)} data-side="me">{mine}<svg className="shield" viewBox="0 0 120 130" aria-hidden><path d="M60 4 C100 10 116 40 112 80 C106 112 80 126 60 126 C40 126 14 112 8 80 C4 40 20 10 60 4Z" fill="#7fe0c8" fillOpacity="0.14" stroke="#4fae96" strokeWidth="2.5" strokeDasharray="6 5" /></svg></div>
+      <div ref={refs[1]} className={cls(1)} data-side="them"><div className="flip">{theirs}</div><svg className="shield" viewBox="0 0 120 130" aria-hidden><path d="M60 4 C100 10 116 40 112 80 C106 112 80 126 60 126 C40 126 14 112 8 80 C4 40 20 10 60 4Z" fill="#7fe0c8" fillOpacity="0.14" stroke="#4fae96" strokeWidth="2.5" strokeDasharray="6 5" /></svg></div>
       {beat?.dmg != null && <span key={`d${beat.n}`} className="dmg num" data-side={beat.e.text.includes("contraataca") || beat.e.text.includes("devuelve") || beat.e.text.includes("ICE") ? (a === 0 ? "them" : "me") : (target === 0 ? "me" : "them")}>−{beat.dmg}</span>}
       <p className="arena-caption mono" aria-live="polite">{beat ? beat.e.text : done ? (winner === 0 ? "victoria" : "derrota") : "elige tus acciones"}</p>
     </section>

@@ -22,4 +22,29 @@ es suyo. Lo competitivo (PvP online) lo valida el servidor (Edge Function `battl
 | Cámara del lector de QR | permisos | en Android el escáner de Google no pide permiso de cámara a la app; en web la imagen no sale del aparato y la cámara se apaga al cerrar | hecho |
 
 ## Informe de cierre
-(se rellena al cerrar la ronda)
+```
+Estado: COMPLETED
+Hecho: el móvil lee el QR con la cámara (ML Kit en Android/iOS, BarcodeDetector en navegador) y el paquete avisa de
+  repeticiones, progreso que se perdería y fechas raras. Tiempo real opcional tras el shoji (Open-Meteo, ubicación
+  redondeada). Combate en un dojo: golpes, hacks por cable, escudo, overclock y daño flotante, con el cyberware real.
+  Capítulo 3 (El subsuelo de servidores) con 3 enemigos; la historia se ve por el shoji del distrito y el texto en papel.
+  Estados vacíos dibujados, hoja móvil con asa y deslizar para cerrar, toques de 44 px. Contraste AA, habitación como
+  barra de herramientas (Tab entra, flechas 1-8), foco que vuelve al objeto, módulos bajo demanda, mascota de escritorio
+  a 15 fps quieta y 8 dormida.
+Archivos: weather.ts, components/QrScanner.tsx, components/Empty.tsx, native.ts (scanQRNative), save.ts (meta y
+  handoffRisks), modules/Handoff.tsx, modules/Battle.tsx (Arena, useBeats), modules/Story.tsx (District, Beads),
+  App.tsx (lazy, foco, swipe), components/Room.tsx (toolbar, useWeather), hooks/spring.ts (power, nextFrame),
+  Overlay.tsx (ahorro, llegada sin oscilar), content chapters/enemies, core scripts/matrix.ts, apps/web/tests/save.test.ts,
+  desktop main.ts (permisos), AndroidManifest (ubicación aproximada), index.html (CSP Open-Meteo).
+Validación: core 38/38, server 15/15, web 6/6. Typecheck web y desktop. validate:content OK (3 capítulos, 11 enemigos).
+  pnpm audit 0. Electron smoke OK. Playwright: paquete ida y vuelta, teclado (Tab + flechas 1-8, foco al abrir y al
+  cerrar), combate y historia a 1440 y 390 sin errores, reduced-motion sin animaciones infinitas. Fotogramas p95 16,8 ms.
+  anti-slop 18/18. Equilibrio: puras entre 46,8 y 54,7 %; Net+Ghost 47 % con speedware (antes 37 %).
+  Overlay: baja a 15 fps a los 4 s quieta (medido en navegador).
+  Peso: el arranque pasa a 462 KB (144 KB gzip); cada módulo se carga al abrirlo (4-27 KB).
+  No probado: lector QR y ubicación en un Android real (no hay aparato aquí), Electron con geolocalización (necesita
+  servicio de ubicación del sistema; si falla, vuelve al tiempo por fecha).
+Desbloquea / afecta: la sync por eventos puede reutilizar el id de paquete como id de lote.
+Pendiente / riesgos: React y Zod siguen en el arranque (~144 KB gzip); Zod mini lo bajaría. Fantasma puro gana 86 %
+  a Netrunner puro (dentro del rango global, pero el emparejamiento concreto está desequilibrado).
+```

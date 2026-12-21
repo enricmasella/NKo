@@ -74,7 +74,10 @@ function Device() {
   useEffect(() => {
     if (s.panel) {
       if (!sheet.current?.contains(document.activeElement)) opener.current = document.activeElement;
-      requestAnimationFrame(() => { const h = sheet.current?.querySelector<HTMLElement>(".module h1") ?? sheet.current?.querySelector<HTMLElement>(".hikite"); if (h && h.tagName === "H1") h.tabIndex = -1; h?.focus({ preventScroll: true }); });
+      // El módulo se carga bajo demanda: se espera a su título unos fotogramas.
+      let tries = 0;
+      const tryFocus = () => { const h = sheet.current?.querySelector<HTMLElement>(".module h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } else if (++tries < 30) requestAnimationFrame(tryFocus); else sheet.current?.querySelector<HTMLElement>(".hikite")?.focus(); };
+      requestAnimationFrame(tryFocus);
     } else if (opener.current instanceof HTMLElement || opener.current instanceof SVGElement) { (opener.current as HTMLElement).focus?.({ preventScroll: true }); opener.current = null; }
   }, [s.panel, s.module]);
   const pet = s.pet!;

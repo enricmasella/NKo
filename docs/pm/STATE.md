@@ -12,19 +12,20 @@
 | Revisión de diseño 1 | `feat/revision-diseno-1` | anti-slop en verde en las 9 pantallas, ritmo vertical, barras sin reflow |
 | Mejora ronda 1 | `feat/mejora-ronda-1` | mascotas calcadas, paleta DOSI, la habitación es la interfaz, estudio (agenda, apuntes, estadísticas), personalización de la habitación, auditoría de seguridad. Ver `features/mejora-ronda-1.md` |
 | Mejora ronda 2 | `feat/mejora-ronda-2` | bienvenida con albarán y hanko, paneles con material propio, habitación viva (gestos, luz del día, clima), llévatela (paquete + QR), pausas activas, bocadillos útiles, cyberware visible, muebles, tests de RLS. Ver `features/mejora-ronda-2.md` |
+| Mejora ronda 3 | `feat/mejora-ronda-3` | QR con cámara, tiempo real opcional, dojo animado, capítulo 3, estados vacíos, móvil táctil, accesibilidad (teclado, contraste), módulos bajo demanda, ahorro de batería, modelo de amenazas. Ver `features/mejora-ronda-3.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-2` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-3` contiene todo.
 
 ## Validación
-- core 38/38 y server (RLS con PGlite) 15/15. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
+- core 38/38, server (RLS con PGlite) 15/15, web 6/6. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
 - Electron: prueba de humo `NKO_SMOKE=1` carga app y overlay sin errores.
 - QA en navegador a 1440 y 375. anti-slop: 0 hallazgos que bloqueen (quedan avisos de filas densas en tienda/cyberdeck).
 - No probado: instalador `.exe` (electron-builder), APK en dispositivo, Supabase real (no hay proyecto creado), iOS.
 
 ## Pendiente
-- Lector de QR con la cámara (hoy el móvil pega el código). Recordatorios nativos probados en Android.
+- Probar en Android real: lector QR, ubicación, recordatorios nativos.
 - Arte: variantes de color y hoja de cyberware de la nutria (límite de Gemini).
-- Build híbrida Net+Ghost demasiado débil (≈0,5 %).
+- Emparejamiento Ghost contra Netrunner (86 %).
 - Sync por eventos (hoy instantánea, gana la última). PvP en directo (Realtime).
 - Esconder la mascota en pantalla completa; multi-monitor.
 - Fase 2 (arte definitivo con Rive) sustituida por SVG paramétrico: ver DECISIONS.

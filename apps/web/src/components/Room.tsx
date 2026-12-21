@@ -176,8 +176,19 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
 
   const [W, H] = L.vb;
   const obj = (m: Module, node: ReactNode) => (
-    still ? <g>{node}</g> : <g className="obj" data-on={active === m ? "1" : undefined} role="button" tabIndex={0} aria-label={`${MODULE_NAMES[m]} (${MODULE_ORDER.indexOf(m) + 1})`}
-      onClick={() => onOpen(m)} onKeyDown={(e: RKE) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(m); } }}>
+    still ? <g>{node}</g> : <g className="obj" data-on={active === m ? "1" : undefined} role="button" data-mod={m} tabIndex={m === (active ?? "care") ? 0 : -1} aria-label={`${MODULE_NAMES[m]} (${MODULE_ORDER.indexOf(m) + 1})`}
+      onClick={() => onOpen(m)} onKeyDown={(e: RKE) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(m); return; }
+        // Barra de herramientas: un solo Tab entra en la habitación y las flechas recorren los objetos en orden 1-8.
+        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : e.key === "Home" ? -99 : e.key === "End" ? 99 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const i = MODULE_ORDER.indexOf(m), n = MODULE_ORDER.length;
+        const next = MODULE_ORDER[Math.abs(step) > 1 ? (step < 0 ? 0 : n - 1) : (i + step + n) % n]!;
+        const el = svg.current?.querySelector<SVGGElement>(`[data-mod="${next}"]`);
+        svg.current?.querySelectorAll<SVGGElement>(".obj").forEach((g) => g.setAttribute("tabindex", g === el ? "0" : "-1"));
+        el?.focus();
+      }}>
       {node}
     </g>
   );
@@ -192,7 +203,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
 
   return (
     <div className="room">
-      <svg ref={svg} className="room-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-label="habitación de la mascota">
+      <svg ref={svg} className="room-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" role={still ? "img" : "toolbar"} aria-label={still ? "habitación de la mascota" : "objetos de la habitación: usa las flechas para elegir, Intro para abrir"}>
         <defs>
           <filter id="grain" x="0" y="0" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" />
