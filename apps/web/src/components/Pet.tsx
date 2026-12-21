@@ -337,6 +337,10 @@ export function Pet(p: PetProps) {
               <g ref={cheeks}>
                 {look.blush && ex.map((e, i) => <ellipse key={i} cx={e.x + (i ? 6 : -6)} cy={e.y + e.ry * 2.1} rx="6.5" ry="3.6" fill="#f08c8c" opacity="0.42" />)}
               </g>
+              {/* Brillo de los ojos en vector: el calcado de una hoja pequeña lo dejaba en un par de píxeles grises. */}
+              <g className="pet-glints" fill="#fffaf2">
+                {ex.map((e, i) => <g key={i}><circle cx={e.x - e.rx * 0.28} cy={e.y - e.ry * 0.34} r={Math.max(1.2, e.rx * 0.3)} /><circle cx={e.x + e.rx * 0.3} cy={e.y + e.ry * 0.3} r={Math.max(0.6, e.rx * 0.13)} opacity="0.8" /></g>)}
+              </g>
               <g ref={lids} className="pet-lids" data-closed="0">
                 {ex.map((e, i) => (
                   <g key={i}>
