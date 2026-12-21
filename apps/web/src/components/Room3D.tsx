@@ -96,9 +96,17 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
 
     const label = (m: Module) => {
       const b = document.createElement("button");
-      b.className = "tag3d"; b.type = "button"; b.dataset.m = m;
+      b.className = "tag3d"; b.type = "button"; b.dataset.m = m; b.setAttribute("aria-label", `${MODULE_NAMES[m]}${m === "care" ? "" : ""}`);
       b.innerHTML = `<span class="n">${String(MODULE_ORDER.indexOf(m) + 1).padStart(2, "0")}</span>${MODULE_NAMES[m]}<i aria-hidden="true"></i>`;
       b.addEventListener("click", () => openRef.current(m));
+      // Flechas para ir de objeto en objeto, como en la habitación de siempre.
+      b.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault(); const all = [...labels.current!.querySelectorAll<HTMLButtonElement>(".tag3d")];
+        const i = all.indexOf(b); all[(i + (e.key === "ArrowRight" ? 1 : -1) + all.length) % all.length]?.focus();
+      });
+      b.addEventListener("focus", () => { hovered = m; dirty = true; });
+      b.addEventListener("blur", () => { if (hovered === m) hovered = null; dirty = true; });
       b.addEventListener("pointerenter", () => { hovered = m; dirty = true; });
       b.addEventListener("pointerleave", () => { if (hovered === m) hovered = null; dirty = true; });
       labels.current!.appendChild(b);
