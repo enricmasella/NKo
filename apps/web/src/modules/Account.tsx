@@ -31,8 +31,8 @@ export function Account() {
   if (!onlineEnabled) {
     return (
       <section className="card">
-        <div className="card-head"><span className="card-title">Cuenta y sincronización</span><span className="tag">sin servidor configurado</span></div>
-        <p className="muted small" style={{ margin: "8px 0 0" }}>Con un proyecto gratuito de Supabase (ver <span className="mono">docs/pm/ONLINE.md</span>) tu mascota viaja entre ordenador y móvil y puedes retar a tus amigos en el servidor. Mientras tanto, todo se guarda en este dispositivo.</p>
+        <div className="card-head"><span className="card-title">Cuenta y sincronización</span><span className="tag">solo en este aparato</span></div>
+        <p className="muted small" style={{ margin: "8px 0 0" }}>Esta versión no tiene servidor: todo se guarda aquí y nada sale del aparato. Para pasar la mascota al otro aparato usa «Llévatela», y para retar a amigos, su código de fantasma.</p>
       </section>
     );
   }

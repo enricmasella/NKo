@@ -64,7 +64,7 @@ export function Handoff() {
 
   return (
     <section>
-      <div className="card-head"><h2 className="h2">Llévatela</h2><span className="tag">sin servidor, de aparato a aparato</span></div>
+      <div className="card-head"><h2 className="h2">Llévatela</h2><span className="tag">de aparato a aparato</span></div>
       <p className="small muted" style={{ marginTop: 4 }}>
         Genera un paquete en este aparato y ábrelo en el otro con «recibir». Viajan la mascota, su ropa, tareas, apuntes, agenda y hábitos. Aquí se queda una copia de seguridad.
       </p>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { currentMood, pickPhrase, createRng, ternura, remainingMs, upcomingCountdowns, dayKey } from "@nko/core";
 import { useStore, type Module } from "./store";
 import { content, speciesById } from "./content";
+import { Quick } from "./components/Quick";
 import { Room, MODULE_NAMES, MODULE_ORDER } from "./components/Room";
 import { Glyph } from "./components/Glyph";
 import { BreakCoach } from "./components/BreakCoach";
@@ -115,6 +116,7 @@ function Device() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if (e.key === "Escape") { useStore.getState().closePanel(); return; }
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return;
       const n = Number(e.key);
@@ -151,6 +153,7 @@ function Device() {
         <div className="hud-right mono">
           {focusing && <button className="hud-timer" onClick={() => s.setModule("focus")}>{s.focus.phase === "focus" ? "foco" : "descanso"} {String(Math.floor(rem / 60000)).padStart(2, "0")}:{String(Math.floor((rem % 60000) / 1000)).padStart(2, "0")}</button>}
           {next && next.days <= 14 && <button className="hud-count" onClick={() => { sessionStorage.setItem("nko:focus-tab", "agenda"); window.dispatchEvent(new CustomEvent("nko:focus-tab", { detail: "agenda" })); s.setModule("focus"); }} title={`${next.title}: ${next.day}`}>{next.title.slice(0, 18)} · {next.days === 0 ? "hoy" : `${next.days} d`}</button>}
+          <button className="hud-quick" onClick={() => window.dispatchEvent(new Event("nko:quick"))} aria-keyshortcuts="Control+K /">apuntar<kbd>⌘K</kbd></button>
           <span>{pet.wallet.credits}c</span>
           <span className="muted">{clock}</span>
         </div>
@@ -180,6 +183,7 @@ function Device() {
         <main className="module" key={s.module}><Suspense fallback={<p className="mono small muted" role="status">abriendo…</p>}><View /></Suspense></main>
       </section>
       <BreakCoach />
+      <Quick />
       {!s.panel && <p className="room-hint mono">toca un objeto de la habitación · 1-8</p>}
       <Toasts />
     </div>

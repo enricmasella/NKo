@@ -29,7 +29,7 @@ export function Battle() {
             </button>
           ))}
         </div>
-        <p className="muted small">Duelos con amigos (contra su "fantasma" o en directo) en el módulo red.</p>
+        <p className="muted small arena-foot">¿Contra amigos? Pega su código de fantasma en <button className="linkish" onClick={() => useStore.getState().setModule("net")}>red</button>.</p>
       </div>
     );
   }
