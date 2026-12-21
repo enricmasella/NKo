@@ -64,6 +64,12 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     const el = host.current!, cv = canvas.current!;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "low-power" }); } catch { failRef.current(); return; }
+    // Sin tarjeta gráfica (render por software) el 3D va a tirones: mejor la habitación de siempre.
+    try {
+      const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
+      const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+      if (/swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(name)) { renderer.dispose(); failRef.current(); return; }
+    } catch { /* sin información: se prueba */ }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
@@ -88,6 +94,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     const floorMats: THREE.Mesh[] = [];
     let wallMat: THREE.MeshStandardMaterial | null = null;
     let state: Omit<Props, "children" | "onFail" | "onOpen"> = { active, night, focusing, alert, deco, field, still };
+    const perf = { n: 0, sum: 0 };
     let hovered: Module | null = null, dirty = true, alive = true, raf = 0, last = 0;
     // cámara: objetivo + paralaje con muelle
     const cam = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
@@ -237,7 +244,8 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       look.x = tall ? -0.1 : -0.05;
       camera.position.set(Math.sin(yaw) * Math.cos(pitch) * R * -1 + 0.1, look.y + Math.sin(pitch) * R, Math.cos(yaw) * Math.cos(pitch) * R + look.z);
       camera.lookAt(look);
-      renderer.render(scene, camera);
+      const r0 = performance.now(); renderer.render(scene, camera);
+      if (perf.n < 40) { perf.n++; perf.sum += performance.now() - r0 + (dt * 1000 > 50 ? 25 : 0); if (perf.n === 40 && perf.sum / 40 > 22) { failRef.current(); return; } }
       // etiquetas y mascota siguen al 3D
       const W = el.clientWidth, H = el.clientHeight;
       for (const o of mods.values()) {
