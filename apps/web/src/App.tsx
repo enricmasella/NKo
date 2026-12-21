@@ -3,6 +3,7 @@ import { currentMood, pickPhrase, createRng, ternura, remainingMs } from "@nko/c
 import { useStore, type Module } from "./store";
 import { content, speciesById } from "./content";
 import { Room, MODULE_NAMES, MODULE_ORDER } from "./components/Room";
+import { Glyph } from "./components/Glyph";
 import { PetStage } from "./components/PetStage";
 import { Onboarding } from "./modules/Onboarding";
 import { Care } from "./modules/Care";
@@ -126,9 +127,10 @@ function Device() {
         <div className="gauge-t mono">ternura {ternura(pet.build, pet.level, content)}</div>
       </aside>
 
-      <section className="fusuma" aria-hidden={!s.panel} aria-label={MODULE_NAMES[s.module]} inert={!s.panel}>
+      <section className="fusuma" data-mod={s.module} aria-hidden={!s.panel} aria-label={MODULE_NAMES[s.module]} inert={!s.panel}>
         <div className="fusuma-head">
           <button className="hikite" onClick={s.closePanel} aria-label="cerrar (esc)"><span /></button>
+          <Glyph m={s.module} key={s.module} />
           <div className="fusuma-title"><span className="mono">{String(idx + 1).padStart(2, "0")} / 08</span>{MODULE_NAMES[s.module]}</div>
           <div className="fusuma-nav">
             <button className="btn sm ghost" onClick={() => step(-1)} aria-label="anterior">←</button>

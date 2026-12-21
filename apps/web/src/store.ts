@@ -160,6 +160,7 @@ export const useStore = create<Store>()(
             const rw = focusReward(done.minutes);
             get().dispatch({ type: "reward", credits: rw.credits, xp: rw.xp });
             get().dispatch({ type: "care", action: { type: "pet" } });
+            emitReact("jump");
             get().say(`¡${done.minutes} min de foco! +${rw.credits} créditos. Toca descanso.`, 7000);
             notify("NKo", `Pomodoro completado. Descansa ${r.state.phase === "longBreak" ? s.focusSettings.longMin : s.focusSettings.shortMin} min.`);
           } else {
@@ -224,6 +225,7 @@ export const useStore = create<Store>()(
         set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch, doneAt: patch.done === undefined ? t.doneAt : patch.done ? Date.now() : null } : t)) }));
         if (before && !before.done && patch.done) {
           get().dispatch({ type: "reward", credits: 5, xp: 5 });
+          emitReact("pet");
           get().say(pick(["¡Una menos!", "Tachada. Qué gusto.", "+5 créditos. Sigue así."]), 3000);
         }
       },
@@ -270,6 +272,7 @@ export const useStore = create<Store>()(
           const won = state.winner === 0;
           get().dispatch({ type: "battleResult", won });
           set({ battle: { ...b, state, rewarded: true } });
+          emitReact(won ? "jump" : "hit");
           get().say(pick(content.phrases[won ? "battleWin" : "battleLose"] ?? ["gg"]), 4000);
         }
       },
@@ -283,6 +286,7 @@ export const useStore = create<Store>()(
           const won = state.winner === 0;
           get().dispatch({ type: "battleResult", won });
           set({ battle: { ...b, state, rewarded: true } });
+          emitReact(won ? "jump" : "hit");
         }
       },
       endBattle: () => set({ battle: null }),
@@ -334,6 +338,9 @@ function sanitizeFocus(s: FocusSettings): FocusSettings {
 function pick<T>(list: readonly T[]): T {
   return list[Math.floor(Math.random() * list.length)]!;
 }
+
+/** Reacción visible de la mascota (la escucha PetStage). */
+const emitReact = (r: "eat" | "pet" | "hit" | "jump") => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("nko:react", { detail: r })); };
 
 function notify(title: string, body: string) {
   const st = useStore.getState().settings;

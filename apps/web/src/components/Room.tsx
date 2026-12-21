@@ -84,7 +84,7 @@ class Pendulum {
   step(dt: number) { const acc = -this.k * this.a - this.c * this.w; this.w += acc * dt; this.a += this.w * dt; }
 }
 
-export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_ROOM, field = "kinari", children }: { active: Module | null; onOpen: (m: Module) => void; night: boolean; focusing: boolean; alert: Partial<Record<Module, boolean>>; deco?: RoomLook; field?: Look["field"]; children?: ReactNode }) {
+export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_ROOM, field = "kinari", children, still = false }: { active: Module | null; onOpen: (m: Module) => void; night: boolean; focusing: boolean; alert: Partial<Record<Module, boolean>>; deco?: RoomLook; field?: Look["field"]; children?: ReactNode; still?: boolean }) {
   const [tall, setTall] = useState(() => typeof window !== "undefined" && window.innerHeight > window.innerWidth * 1.1);
   const svg = useRef<SVGSVGElement>(null);
   const lanternG = useRef<SVGGElement>(null), lanternRope = useRef<SVGPathElement>(null);
@@ -98,9 +98,16 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
     return () => window.removeEventListener("resize", on);
   }, []);
 
+  const pend = useRef({ lp: new Pendulum(9, 1.1), bp: new Pendulum(6, 0.9) });
+  // Al abrir el saco o el farolillo, reciben un empujón.
+  useEffect(() => {
+    if (active === "battle") pend.current.bp.w += 1.6;
+    if (active === "focus") pend.current.lp.w += 0.9;
+  }, [active]);
+
   useEffect(() => {
     const reduce = prefersReducedMotion();
-    const lp = new Pendulum(9, 1.1), bp = new Pendulum(6, 0.9);
+    const { lp, bp } = pend.current;
     let px = 0, py = 0, lastPx = 0, lastT = performance.now(), raf = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
     const toSvg = (cx: number, cy: number) => {
       const el = svg.current, m = el?.getScreenCTM();
@@ -154,7 +161,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
 
   const [W, H] = L.vb;
   const obj = (m: Module, node: ReactNode) => (
-    <g className="obj" data-on={active === m ? "1" : undefined} role="button" tabIndex={0} aria-label={`${MODULE_NAMES[m]} (${MODULE_ORDER.indexOf(m) + 1})`}
+    still ? <g>{node}</g> : <g className="obj" data-on={active === m ? "1" : undefined} role="button" tabIndex={0} aria-label={`${MODULE_NAMES[m]} (${MODULE_ORDER.indexOf(m) + 1})`}
       onClick={() => onOpen(m)} onKeyDown={(e: RKE) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(m); } }}>
       {node}
     </g>
@@ -162,7 +169,10 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
   // La pared toma el color elegido en Estilo, aclarado; de noche se apaga un poco.
   const wall = mix(FIELDS[field], night ? "#c9b89c" : "#fbf7ef", night ? 0.35 : 0.45);
   const LANTERN = { papel: [PAPER, "#f7dca0"], bermellon: ["#e07a5f", "#f29a6b"], anil: ["#5b6f8a", "#8fa3c4"] }[deco.lantern];
-  const lit = focusing || night;
+  const lit = focusing || night || active === "focus";
+  const t = new Date();
+  const sky = skyAt(t.getHours() + t.getMinutes() / 60);
+  const weather = weatherOf(t);
 
   return (
     <div className="room">
@@ -173,6 +183,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
             <feColorMatrix values="0 0 0 0 0.23  0 0 0 0 0.18  0 0 0 0 0.14  0 0 0 0.06 0" />
           </filter>
           <radialGradient id="glow"><stop offset="0" stopColor="#f6c879" stopOpacity="0.55" /><stop offset="1" stopColor="#f6c879" stopOpacity="0" /></radialGradient>
+          <clipPath id="shoji-clip"><rect width={L.shoji.w} height={L.shoji.h} /></clipPath>
           <pattern id="planks" width="220" height="34" patternUnits="userSpaceOnUse"><rect width="220" height="34" fill="#d2b48f" /><path d="M0 33.5 H220 M140 0 V34" stroke="#a9865f" strokeWidth="1.5" /><path d="M20 12 q30 -4 60 0 M150 22 q25 3 50 0" stroke="#c29f78" strokeWidth="1" fill="none" /></pattern>
           <pattern id="tatami" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill={TATAMI} /><path d="M0 7 H14" stroke={TATAMI_D} strokeWidth="1" opacity="0.45" /></pattern>
         </defs>
@@ -190,8 +201,9 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
           {obj("story", (
             <g transform={`translate(${L.shoji.x} ${L.shoji.y})`}>
               <rect x="-10" y="-10" width={L.shoji.w + 20} height={L.shoji.h + 20} rx="3" fill={WOOD_D} />
-              <rect width={L.shoji.w} height={L.shoji.h} fill={night ? "#f2d8a6" : PAPER} />
+              <rect className="shoji-paper" width={L.shoji.w} height={L.shoji.h} fill={sky.paper} />
               {night && <rect width={L.shoji.w} height={L.shoji.h} fill="url(#glow)" />}
+              <g clipPath="url(#shoji-clip)"><Weather kind={weather} w={L.shoji.w} h={L.shoji.h} /></g>
               <ShojiView view={deco.view} w={L.shoji.w} h={L.shoji.h} night={night} />
               <g stroke={WOOD} strokeWidth="4">
                 {[1, 2, 3].map((i) => <path key={`v${i}`} d={`M${(L.shoji.w / 4) * i} 0 V${L.shoji.h}`} />)}
@@ -218,6 +230,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
         <path d={`M-60 ${L.floor} H${W + 60}`} stroke={WOOD_D} strokeWidth="8" />
         <path d={`M-60 ${L.floor + (H - L.floor) * 0.55} H${W + 60} M${W * 0.36} ${L.floor} V${L.floor + (H - L.floor) * 0.55}`} stroke={WOOD_D} strokeWidth="7" opacity="0.5" />
         <rect x="-60" y="-60" width={W + 120} height={H + 120} filter="url(#grain)" pointerEvents="none" />
+        <rect className="daylight" x="-60" y="-60" width={W + 120} height={H + 120} fill={sky.tint} opacity={sky.amount} pointerEvents="none" style={{ mixBlendMode: "multiply" }} />
         {lit && <ellipse cx={L.lantern.x} cy={L.lantern.len + 40} rx="260" ry="200" fill="url(#glow)" pointerEvents="none" opacity={focusing ? 1 : 0.6} />}
 
         <g ref={front}>
@@ -227,7 +240,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
               <rect x="-110" y="-62" width="220" height="16" rx="3" fill={WOOD} />
               <rect x="-100" y="-46" width="14" height="46" fill={WOOD_D} /><rect x="86" y="-46" width="14" height="46" fill={WOOD_D} />
               <rect x="-74" y="-178" width="148" height="116" rx="12" fill="#d9d1c2" stroke={INK} strokeWidth="3" />
-              <rect x="-60" y="-166" width="104" height="84" rx="8" fill={CRT} />
+              <rect className="crt" x="-60" y="-166" width="104" height="84" rx="8" fill={CRT} />
               <g fontFamily="Departure Mono, monospace" fontSize="11" fill="#9fd9c3" opacity="0.9">
                 <text x="-52" y="-146">&gt; build</text>
                 <text x="-52" y="-130">  ref ████░</text>
@@ -246,7 +259,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
               <path d="M-40 0 H40" stroke={WOOD_D} strokeWidth="10" strokeLinecap="round" />
               <ellipse cx="0" cy="-160" rx="46" ry="62" fill={WOOD} />
               <ellipse cx="0" cy="-160" rx="37" ry="53" fill="#e9eef0" />
-              <path d="M-20 -190 L8 -205 M-24 -172 L18 -194" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
+              <path className="glint" d="M-20 -190 L8 -205 M-24 -172 L18 -194" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.8" />
             </g>
           ))}
 
@@ -257,7 +270,8 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
               <circle cx="-14" cy="-31" r="17" fill="none" stroke={INK} strokeWidth="2.5" />
               <circle cx="-14" cy="-31" r="5" fill={INK} />
               <rect x="12" y="-46" width="22" height="10" rx="2" fill={CRT} /><circle cx="23" cy="-20" r="5" fill={alert.net ? SEAL : METAL} />
-              <path d="M30 -62 L52 -128" stroke={INK} strokeWidth="3" strokeLinecap="round" /><circle cx="53" cy="-131" r="5" fill={SEAL} />
+              <g className="antenna"><path d="M30 -62 L52 -128" stroke={INK} strokeWidth="3" strokeLinecap="round" /><circle cx="53" cy="-131" r="5" fill={SEAL} /></g>
+              <g className="waves" fill="none" stroke={SEAL} strokeWidth="2.5" strokeLinecap="round"><path d="M62 -140 q8 9 0 18" /><path d="M70 -146 q13 15 0 30" /></g>
             </g>
           ))}
 
@@ -266,7 +280,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
             <g transform={`translate(${L.tansu.x} ${L.tansu.y})`}>
               <path d="M-90 0 V-120 H0 V-200 H90 V0 Z" fill={WOOD} stroke={WOOD_D} strokeWidth="4" strokeLinejoin="round" />
               {[[-82, -112, 74, 52], [-82, -56, 74, 48], [8, -192, 74, 58], [8, -128, 74, 58], [8, -64, 74, 56]].map(([x, y, w, h], i) => (
-                <g key={i}><rect x={x} y={y} width={w} height={h} rx="2" fill={WOOD_L} stroke={WOOD_D} strokeWidth="2" /><rect x={x! + w! / 2 - 9} y={y! + h! / 2 - 3} width="18" height="6" rx="2" fill={INK} opacity="0.75" /></g>
+                <g key={i} className={i === 2 ? "drawer" : undefined}><rect x={x} y={y} width={w} height={h} rx="2" fill={WOOD_L} stroke={WOOD_D} strokeWidth="2" /><rect x={x! + w! / 2 - 9} y={y! + h! / 2 - 3} width="18" height="6" rx="2" fill={INK} opacity="0.75" /></g>
               ))}
               {/* Pegatina vieja en el lateral */}
               <rect x="30" y="-196" width="26" height="12" fill={SEAL} opacity="0.75" transform="rotate(6 43 -190)" />
@@ -302,12 +316,13 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
             <g transform={`translate(${L.bowl.x} ${L.bowl.y})`}>
               <path d="M-46 -6 Q-44 24 0 26 Q44 24 46 -6 Z" fill={SEAL} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
               <ellipse cx="0" cy="-6" rx="46" ry="10" fill="#f3ead8" stroke={INK} strokeWidth="3" />
+              <g className="steam" stroke={WOOD_D} strokeWidth="3" fill="none" strokeLinecap="round"><path d="M-14 -22 q8 -10 0 -20 q-8 -10 0 -20" /><path d="M10 -24 q8 -10 0 -20 q-8 -10 0 -20" /></g>
               <path d="M-18 -10 Q-4 -18 10 -10 M-2 -9 Q8 -16 20 -9" stroke={WOOD} strokeWidth="5" strokeLinecap="round" fill="none" />
               <path d="M28 -30 L58 -60 M36 -28 L66 -56" stroke={WOOD_D} strokeWidth="3" strokeLinecap="round" />
             </g>
           ))}
           {/* Llamadas de manual técnico: número + nombre, con guía */}
-          <g className="callouts" aria-hidden>
+          {!still && <g className="callouts" aria-hidden>
             {MODULE_ORDER.map((m, i) => {
               const c = L.labels[m]; const left = c.side === "l";
               return (
@@ -320,7 +335,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
                 </g>
               );
             })}
-          </g>
+          </g>}
         </g>
 
       </svg>
@@ -363,4 +378,43 @@ function ScrollArt({ kind }: { kind: RoomLook["scroll"] }) {
   if (kind === "monte") return <path d="M-22 92 L-4 50 L6 66 L14 56 L26 92" stroke={INK} strokeWidth="4" fill="none" strokeLinejoin="round" strokeLinecap="round" opacity="0.85" />;
   if (kind === "ola") return <path d="M-24 86 Q-14 60 4 64 Q18 68 10 80 Q4 86 -2 78 M-24 96 Q0 90 24 96" stroke={INK} strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.85" />;
   return <path d="M10 47 A22 22 0 1 0 22 60" stroke={INK} strokeWidth="5.5" fill="none" strokeLinecap="round" opacity="0.85" />;
+}
+
+/** Luz del día: color del papel del shoji y tinte de la habitación según la hora (continuo). */
+function skyAt(h: number) {
+  const k = (a: number, b: number, x: number) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+  const dusk = k(17.5, 20, h) * (1 - k(21, 23, h));         // atardecer: naranja suave
+  const dawn = k(5.5, 7, h) * (1 - k(7.5, 9, h));            // amanecer: rosado
+  const night = Math.max(k(20, 22, h), 1 - k(5.5, 7.5, h));  // noche: azul tinta
+  if (night > 0.5) return { paper: "#f2d8a6", tint: "#5d6a8a", amount: 0.16 * night };
+  if (dusk > 0) return { paper: "#f6dcb0", tint: "#e9a46f", amount: 0.16 * dusk };
+  if (dawn > 0) return { paper: "#f8e4d6", tint: "#e8b6b0", amount: 0.1 * dawn };
+  return { paper: PAPER, tint: "#ffffff", amount: 0 };
+}
+
+export type WeatherKind = "despejado" | "lluvia" | "nieve" | "niebla";
+/** El tiempo de hoy: determinista por fecha (igual en todos tus dispositivos), nieve solo en invierno. */
+export function weatherOf(d: Date): WeatherKind {
+  const seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
+  const r = ((Math.sin(seed * 12.9898) * 43758.5453) % 1 + 1) % 1;
+  const winter = d.getMonth() === 11 || d.getMonth() <= 1;
+  if (r < 0.22) return winter ? "nieve" : "lluvia";
+  if (r < 0.34) return "niebla";
+  if (r < 0.46) return "lluvia";
+  return "despejado";
+}
+
+/** Lluvia, nieve o niebla vistas a través del papel del shoji. */
+function Weather({ kind, w, h }: { kind: WeatherKind; w: number; h: number }) {
+  if (kind === "despejado") return null;
+  if (kind === "niebla") return <rect width={w} height={h} fill="#ffffff" opacity="0.35" className="fog" />;
+  const n = kind === "lluvia" ? 26 : 22;
+  const drops = Array.from({ length: n }, (_, i) => ({ x: ((i * 53) % 97) / 97 * w, y: ((i * 37) % 89) / 89 * h, d: 0.6 + ((i * 7) % 10) / 14 }));
+  return (
+    <g className={kind === "lluvia" ? "rain" : "snow"} opacity={kind === "lluvia" ? 0.35 : 0.8}>
+      {drops.map((p, i) => kind === "lluvia"
+        ? <path key={i} d={`M${p.x} ${p.y} l-5 16`} stroke={INK} strokeWidth="1.6" strokeLinecap="round" style={{ animationDelay: `${-p.d}s` }} />
+        : <circle key={i} cx={p.x} cy={p.y} r={2 + (i % 3)} fill="#ffffff" style={{ animationDelay: `${-p.d * 3}s`, animationDuration: `${4 + (i % 4)}s` }} />)}
+    </g>
+  );
 }

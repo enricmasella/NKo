@@ -418,3 +418,119 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 .deco { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; align-items: center; margin-top: 12px; }
 .deco .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; box-shadow: inset 0 0 0 1px rgba(43, 37, 33, 0.25); vertical-align: -1px; }
 @media (max-width: 760px) { .deco { grid-template-columns: 1fr; gap: 6px; } }
+
+/* ============ Bienvenida: habitación vacía + albarán con hanko ============ */
+.onb2 { position: fixed; inset: 0; overflow: hidden; background: var(--ground); }
+.onb-pet { position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); display: grid; justify-items: center; pointer-events: none; }
+.onb-pet-inner { position: relative; z-index: 1; animation: onb-pop 620ms var(--ease-out) both; }
+@keyframes onb-pop { from { transform: translateY(40px) scale(0.92); opacity: 0; } }
+.onb-crate { position: absolute; bottom: -6px; width: 270px; height: 64px; background: #c9a77e; border: 3px solid #8a6649; border-radius: 3px; z-index: 2; display: grid; place-items: center;
+  box-shadow: inset 0 -10px 0 rgba(138, 102, 73, 0.25); }
+.onb-crate .mono { font-size: 12px; color: #5c4330; letter-spacing: 0.08em; }
+.onb-head { position: absolute; top: 22px; left: 28px; display: flex; gap: 14px; align-items: center; z-index: 5; }
+.onb-h { margin: 2px 0 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; letter-spacing: -0.035em; font-weight: 780; }
+.slip {
+  position: absolute; z-index: 6; right: clamp(20px, 5vw, 80px); top: 50%; width: min(440px, 40vw); transform: translateY(-50%) rotate(1.2deg);
+  background-color: #fffcf5; padding: 22px 24px 20px; display: grid; gap: 14px;
+  box-shadow: 0 1px 0 rgba(43, 37, 33, 0.08), 0 14px 30px -18px rgba(58, 46, 37, 0.35);
+  /* borde perforado arriba, como un albarán arrancado del taco */
+  -webkit-mask: radial-gradient(circle 5px at 50% 0, transparent 98%, #000) 0 0 / 18px 100% repeat-x;
+          mask: radial-gradient(circle 5px at 50% 0, transparent 98%, #000) 0 0 / 18px 100% repeat-x;
+}
+.slip-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--seal); letter-spacing: 0.08em; border-bottom: 1.5px solid var(--seal); padding: 6px 0 8px; }
+.slip-lede { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.slip-row { border: 0; margin: 0; padding: 10px 0 0; border-top: 1px dashed var(--line-2); display: grid; gap: 8px; min-width: 0; }
+.slip-row legend { float: left; font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; padding: 0; margin-bottom: 6px; }
+.slip-row legend + * { clear: both; }
+.slip-species { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.slip-pick { display: grid; justify-items: center; gap: 2px; padding: 4px 0 6px; border: 0; background: transparent; border-radius: 4px; font: inherit; font-size: 12.5px; color: var(--ink-2); cursor: pointer; transition: background-color 180ms; }
+.slip-pick:hover { background: var(--panel-2); }
+.slip-pick[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.slip-note { margin: 0; }
+.slip-input { border: 0; border-bottom: 1.5px solid var(--ink); background: transparent; font: 600 22px/1.3 var(--font); letter-spacing: -0.02em; color: var(--ink); padding: 2px 0 4px; outline: none; }
+.slip-input:focus { border-bottom-color: var(--seal); }
+.slip-foot { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding-top: 6px; }
+.hanko { display: grid; justify-items: center; gap: 4px; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.hanko-face { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: var(--seal); color: #fbf3e8; font: 700 18px/1 serif; letter-spacing: 0.05em;
+  box-shadow: inset 0 0 0 3px rgba(251, 243, 232, 0.55), 0 4px 0 #8f3a27; transition: transform 160ms var(--ease-out), box-shadow 160ms; }
+.hanko:hover .hanko-face { transform: translateY(-2px); box-shadow: inset 0 0 0 3px rgba(251, 243, 232, 0.55), 0 6px 0 #8f3a27; }
+.hanko:active .hanko-face { transform: translateY(3px); box-shadow: inset 0 0 0 3px rgba(251, 243, 232, 0.55), 0 1px 0 #8f3a27; }
+.hanko-label { font-size: 11px; color: var(--seal); }
+.slip-stamp { position: absolute; right: 34px; top: 46%; width: 112px; height: 112px; border-radius: 50%; border: 4px solid var(--seal); color: var(--seal); display: grid; place-items: center;
+  font: 700 30px/1 serif; opacity: 0; transform: scale(1.6) rotate(-14deg); pointer-events: none; mix-blend-mode: multiply; }
+.slip[data-stamped] .slip-stamp { animation: stamp 420ms cubic-bezier(.2, .9, .3, 1) forwards; }
+@keyframes stamp { 60% { opacity: 0.9; transform: scale(0.96) rotate(-14deg); } to { opacity: 0.82; transform: scale(1) rotate(-14deg); } }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) {
+  .onb2 { overflow-y: auto; }
+  .onb2 .room-world { position: relative; height: 56vh; }
+  .onb-head { top: 16px; left: 18px; }
+  .onb-crate { width: 180px; height: 44px; }
+  .slip { position: relative; right: auto; top: auto; width: auto; margin: -28px 12px 24px; transform: rotate(0.6deg); }
+}
+@media (prefers-reduced-motion: reduce) { .onb-pet-inner, .slip[data-stamped] .slip-stamp { animation: none; } .slip[data-stamped] .slip-stamp { opacity: 0.82; transform: rotate(-14deg); } }
+.slip-legal { max-width: 230px; line-height: 1.45; }
+
+/* ---------- Cada panel con el material de su objeto ---------- */
+.glyph { flex: none; }
+.fusuma-head { position: relative; transition: background-color 400ms var(--ease-out), color 400ms; }
+.fusuma[data-mod="care"] .fusuma-head { background-color: #f6e7df; }
+.fusuma[data-mod="focus"] .fusuma-head { background-color: #fbf3df; }
+.fusuma[data-mod="focus"] .module { background-image: linear-gradient(transparent 31px, rgba(185, 143, 102, 0.12) 31px); background-size: 100% 32px; background-attachment: local; }
+.fusuma[data-mod="deck"] .fusuma-head { background-color: #2f3a34; color: #cfe9de; border-bottom-color: #1f2723; }
+.fusuma[data-mod="deck"] .fusuma-title .mono { color: #9fd9c3; }
+.fusuma[data-mod="deck"] .hikite { border-color: #9fd9c3; } .fusuma[data-mod="deck"] .hikite span { background: #9fd9c3; }
+.fusuma[data-mod="deck"] .fusuma-nav .btn { color: #cfe9de; border-color: #4a5a52; }
+.fusuma[data-mod="battle"] .fusuma-head { background-color: #ece0c6; border-bottom: 2px dashed #b9a17a; }
+.fusuma[data-mod="story"] .fusuma-head { background-color: #f7ebcf; background-image: linear-gradient(90deg, rgba(184, 145, 106, 0.35) 2px, transparent 2px), linear-gradient(rgba(184, 145, 106, 0.35) 2px, transparent 2px); background-size: 64px 100%, 100% 48px; }
+.fusuma[data-mod="shop"] .fusuma-head { background-color: #e6cfae; border-bottom-color: #b8916a; }
+.fusuma[data-mod="style"] .fusuma-head { background-color: #eef0ef; }
+.fusuma[data-mod="net"] .fusuma-head { background-color: #e7e0d0; }
+.fusuma[data-mod="net"] .fusuma-title .mono::after { content: " · 88.7 MHz"; color: var(--ink-3); }
+
+/* Al abrir: el pequeño objeto de la cabecera hace su gesto */
+.glyph .g-steam { animation: g-steam 1.8s ease-out infinite; }
+@keyframes g-steam { from { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } to { opacity: 0; transform: translateY(-5px); } }
+.glyph .g-glow { animation: g-glow 2.4s ease-in-out infinite; }
+@keyframes g-glow { 50% { fill: #fbe7b8; } }
+.glyph .g-cursor { animation: g-blink 1.1s steps(2) infinite; }
+@keyframes g-blink { 50% { opacity: 0.2; } }
+.fusuma[data-mod="battle"] .glyph { transform-origin: 22px 2px; animation: g-swing 1.6s var(--ease-out); }
+@keyframes g-swing { 20% { transform: rotate(14deg); } 45% { transform: rotate(-9deg); } 70% { transform: rotate(4deg); } }
+.glyph .g-drawer { animation: g-drawer 700ms var(--ease-out) 150ms both; }
+@keyframes g-drawer { from { transform: translateX(0); } to { transform: translateX(-5px); } }
+.glyph .g-glint { animation: g-glint 1.4s ease-in-out 200ms both; }
+@keyframes g-glint { from { opacity: 0; transform: translate(-4px, 3px); } 50% { opacity: 1; } to { opacity: 0.7; transform: none; } }
+.glyph .g-antenna { transform-origin: 30px 20px; animation: g-ant 900ms var(--ease-out); }
+@keyframes g-ant { 25% { transform: rotate(-12deg); } 55% { transform: rotate(7deg); } 80% { transform: rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .glyph *, .fusuma[data-mod="battle"] .glyph { animation: none !important; } }
+
+/* ---------- Habitación viva: gestos al abrir, luz del día y clima ---------- */
+.daylight, .shoji-paper { transition: fill 2s ease, opacity 2s ease; }
+.steam { opacity: 0; }
+.obj[data-on] .steam, .obj:hover .steam { animation: steam 2.2s ease-out infinite; }
+@keyframes steam { from { opacity: 0; transform: translateY(6px); } 35% { opacity: 0.7; } to { opacity: 0; transform: translateY(-14px); } }
+.obj[data-on] .crt { animation: crt 900ms steps(6) 1; }
+@keyframes crt { 0% { fill: #dfeee6; } 30% { fill: #2f3a34; } 45% { fill: #4b6158; } 100% { fill: #2f3a34; } }
+.glint { transition: transform 700ms var(--ease-out), opacity 700ms; }
+.obj[data-on] .glint { animation: glint 1.2s var(--ease-out); }
+@keyframes glint { from { transform: translate(-14px, 10px); opacity: 0; } 50% { opacity: 1; } }
+.antenna { transform-box: fill-box; transform-origin: 0% 100%; }
+.obj[data-on] .antenna { animation: ant 1s var(--ease-out); }
+@keyframes ant { 25% { transform: rotate(-10deg); } 55% { transform: rotate(6deg); } 80% { transform: rotate(-2deg); } }
+.waves { opacity: 0; }
+.obj[data-on] .waves path { animation: waves 1.4s ease-out infinite; }
+.obj[data-on] .waves { opacity: 1; }
+.waves path:nth-child(2) { animation-delay: 0.25s !important; }
+@keyframes waves { from { opacity: 0; } 30% { opacity: 1; } to { opacity: 0; } }
+.drawer { transition: transform 600ms var(--ease-out); }
+.obj[data-on] .drawer { transform: translateX(-26px); }
+.obj[data-on] .shoji-paper { fill: #fff4dc; }
+.rain path { animation: rain 0.9s linear infinite; }
+@keyframes rain { from { transform: translate(0, -40px); } to { transform: translate(-12px, 60px); } }
+.snow circle { animation: snow 5s linear infinite; }
+@keyframes snow { from { transform: translate(0, -60px); } 50% { transform: translate(8px, 40px); } to { transform: translate(-4px, 140px); } }
+@media (prefers-reduced-motion: reduce) {
+  .steam, .rain path, .snow circle, .obj[data-on] .crt, .obj[data-on] .glint, .obj[data-on] .antenna, .obj[data-on] .waves path { animation: none !important; }
+  .obj[data-on] .steam { opacity: 0.5; }
+  .daylight, .shoji-paper, .drawer { transition: none; }
+}

@@ -3,9 +3,12 @@ import type { SpeciesId } from "@nko/core";
 import { useStore } from "../store";
 import { content } from "../content";
 import { Pet } from "../components/Pet";
-import { Scene } from "../components/Scene";
-import { FIELDS } from "../look";
+import { Room } from "../components/Room";
 
+/**
+ * Bienvenida: la habitación vacía espera a su inquilina. La adopción es un albarán de entrega
+ * (denpyō) que se rellena y se sella con el hanko.
+ */
 export function Onboarding() {
   const adopt = useStore((s) => s.adopt);
   const look = useStore((s) => s.look);
@@ -13,58 +16,81 @@ export function Onboarding() {
   const sp = content.species.find((s) => s.id === species)!;
   const [coat, setCoat] = useState(sp.coats[0]!.id);
   const [name, setName] = useState("");
+  const [stamped, setStamped] = useState(false);
   const c = sp.coats.find((x) => x.id === coat) ?? sp.coats[0]!;
+  const hour = new Date().getHours();
+
+  const seal = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (stamped) return;
+    setStamped(true);
+    // El sello cae, y luego la mascota sale de la caja.
+    setTimeout(() => adopt(name || sp.name, species, coat), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650);
+  };
 
   return (
-    <div className="onb">
-      <div className="onb-left">
-        <div className="row"><b style={{ fontSize: 19, letterSpacing: "-0.03em" }}>NKo</b><span className="tag">dispositivo rescatado · nº 07</span></div>
-        <h1 className="onb-title">Alguien vive<br />dentro de este aparato.</h1>
-        <p className="lede" style={{ fontSize: 17 }}>Una mascota de escritorio y móvil que te acompaña mientras trabajas, te recuerda descansar, y por la noche se instala cyberware para pelear en la Red. Elige quién sale del contenedor.</p>
+    <div className="onb2">
+      <div className="room-world">
+        <Room active={null} onOpen={() => {}} night={hour >= 20 || hour < 7} focusing={false} alert={{}} deco={look.room} field={look.field} still>
+          <div className="onb-pet" aria-hidden>
+            <div className="onb-crate"><span className="mono">取扱注意 · frágil</span></div>
+            <div className="onb-pet-inner" key={species + coat}>
+              <Pet ambient="#efe9df" species={species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={look} cyber={{}} size={230} light={1} grade={0.12} />
+            </div>
+          </div>
+        </Room>
+      </div>
 
-        <section>
-          <span className="tag">01 · especie</span>
-          <div className="row" style={{ marginTop: 10, gap: 8 }}>
+      <header className="onb-head">
+        <span className="seal">NKo</span>
+        <div>
+          <div className="mono hud-meta">aparato rescatado · nº 07</div>
+          <h1 className="onb-h">Alguien vive aquí dentro.</h1>
+        </div>
+      </header>
+
+      <form className="slip" onSubmit={seal} data-stamped={stamped ? "1" : undefined}>
+        <div className="slip-top mono"><span>albarán de entrega</span><span>nº 0007</span></div>
+        <p className="slip-lede">Una mascota de escritorio y móvil que te acompaña mientras estudias, te recuerda descansar y de noche se instala cyberware para pelear en la Red.</p>
+
+        <fieldset className="slip-row">
+          <legend className="mono">especie</legend>
+          <div className="slip-species">
             {content.species.map((s) => (
-              <button key={s.id} className={`card hover ${species === s.id ? "sel" : ""}`} style={{ padding: 6, display: "grid", justifyItems: "center" }} aria-pressed={species === s.id}
-                onClick={() => { setSpecies(s.id); setCoat(s.coats[0]!.id); }}>
-                <Pet ambient="#efe9df" species={s.id} fur={s.coats[0]!.fur} belly={s.coats[0]!.belly} accent={s.coats[0]!.accent} coatId={s.coats[0]!.id} mood="happy" look={look} cyber={{}} size={72} still />
-                <span className="small">{s.name}</span>
+              <button type="button" key={s.id} className="slip-pick" aria-pressed={species === s.id} onClick={() => { setSpecies(s.id); setCoat(s.coats[0]!.id); }}>
+                <Pet ambient="#f6f0e4" species={s.id} fur={s.coats[0]!.fur} belly={s.coats[0]!.belly} accent={s.coats[0]!.accent} coatId={s.coats[0]!.id} mood="happy" look={look} cyber={{}} size={58} still />
+                <span>{s.name}</span>
               </button>
             ))}
           </div>
-          <p className="muted small" style={{ marginTop: 8 }}>{sp.trait}.</p>
-        </section>
+          <p className="small muted slip-note">{sp.trait}.</p>
+        </fieldset>
 
-        <section>
-          <span className="tag">02 · pelaje</span>
-          <div className="row" style={{ marginTop: 10 }}>
+        <fieldset className="slip-row">
+          <legend className="mono">pelaje</legend>
+          <div className="row">
             {sp.coats.map((x) => (
-              <button key={x.id} className="swatch" aria-pressed={coat === x.id} aria-label={x.name} title={x.name} onClick={() => setCoat(x.id)}
+              <button type="button" key={x.id} className="swatch" aria-pressed={coat === x.id} aria-label={x.name} title={x.name} onClick={() => setCoat(x.id)}
                 style={{ background: `linear-gradient(135deg, ${x.fur} 55%, ${x.belly} 55%)` }} />
             ))}
-            <span className="muted small">{c.name}</span>
+            <span className="small muted">{c.name}</span>
           </div>
-        </section>
+        </fieldset>
 
-        <form onSubmit={(e) => { e.preventDefault(); adopt(name || sp.name, species, coat); }}>
-          <span className="tag">03 · nombre</span>
-          <div className="row" style={{ marginTop: 10 }}>
-            <input className="input" style={{ flex: 1, maxWidth: 320 }} value={name} maxLength={20} placeholder={sp.name.toLowerCase()} onChange={(e) => setName(e.target.value)} aria-label="nombre de la mascota" autoFocus />
-            <button className="btn primary" type="submit">sacarla del contenedor</button>
-          </div>
-        </form>
-        <p className="mono muted">código abierto · gratis · sin anuncios · tus datos se quedan en tu dispositivo</p>
-      </div>
-      <div className="screen" style={{ margin: 16, background: FIELDS[look.field], minHeight: 420 }}>
-        <Scene look={look} field={FIELDS[look.field]}>
-          <div className="pet-stage" style={{ cursor: "default" }}>
-            <Pet ambient="#efe9df" species={species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={look} cyber={{}} size={280} />
-          </div>
-        </Scene>
-        <div className="screen-hud tl">[contenedor 7]<div className="screen-name">{name || sp.name}</div></div>
-        <div className="screen-hud tr">{sp.name.toLowerCase()} · {c.name.toLowerCase()}</div>
-      </div>
+        <fieldset className="slip-row">
+          <legend className="mono">nombre</legend>
+          <input className="slip-input" value={name} maxLength={20} placeholder={sp.name.toLowerCase()} onChange={(e) => setName(e.target.value)} aria-label="nombre de la mascota" />
+        </fieldset>
+
+        <div className="slip-foot">
+          <span className="small muted slip-legal">Código abierto, gratis y sin anuncios. Tus datos se quedan en tu dispositivo.</span>
+          <button className="hanko" type="submit" aria-label="sellar y sacarla de la caja">
+            <span className="hanko-face">受領</span>
+            <span className="hanko-label mono">sellar</span>
+          </button>
+        </div>
+        <span className="slip-stamp" aria-hidden>受領</span>
+      </form>
     </div>
   );
 }
