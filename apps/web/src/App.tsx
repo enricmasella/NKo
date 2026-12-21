@@ -6,6 +6,7 @@ import { Quick } from "./components/Quick";
 import { Room, RoomStage, MODULE_NAMES, MODULE_ORDER } from "./components/Room";
 import { Glyph } from "./components/Glyph";
 import { BreakCoach } from "./components/BreakCoach";
+import { Brief } from "./components/Brief";
 import { PetStage } from "./components/PetStage";
 import { Onboarding } from "./modules/Onboarding";
 import { useNow } from "./hooks/useNow";
@@ -22,13 +23,16 @@ const LOADERS = {
   style: () => import("./modules/Style").then((m) => ({ default: m.Style })), net: () => import("./modules/Net").then((m) => ({ default: m.Net })),
 } satisfies Record<Module, () => Promise<{ default: () => React.ReactElement }>>;
 const VIEWS = Object.fromEntries(Object.entries(LOADERS).map(([k, l]) => [k, lazy(l)])) as Record<Module, React.LazyExoticComponent<() => React.ReactElement>>;
+// Los ya cargados se pintan directamente: React.lazy, aunque esté descargado, enseña el hueco unos 300 ms.
+const READY: Partial<Record<Module, () => React.ReactElement>> = {};
+const loadModule = (m: Module) => LOADERS[m]().then((x) => { READY[m] = x.default; });
 let prefetched = false;
 function prefetchModules() {
   if (prefetched) return;
   prefetched = true;
   const idle = (cb: () => void) => ((window as { requestIdleCallback?: (f: () => void, o?: object) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500)))(cb, { timeout: 4000 });
-  const list = Object.values(LOADERS);
-  const next = () => { const l = list.shift(); if (l) void l().finally(() => idle(next)); };
+  const list = Object.keys(LOADERS) as Module[];
+  const next = () => { const l = list.shift(); if (l) void loadModule(l).catch(() => {}).finally(() => idle(next)); };
   idle(next);
 }
 
@@ -107,7 +111,7 @@ function Device() {
     } else if (opener.current instanceof HTMLElement || opener.current instanceof SVGElement) { (opener.current as HTMLElement).focus?.({ preventScroll: true }); opener.current = null; }
   }, [s.panel, s.module]);
   const pet = s.pet!;
-  const View = VIEWS[s.module];
+  const View = READY[s.module] ?? VIEWS[s.module];
   const mood = currentMood(pet.care);
   const sp = speciesById(pet.species);
   const hour = new Date(now).getHours();
@@ -181,9 +185,10 @@ function Device() {
             <button className="btn sm ghost" onClick={() => step(1)} aria-label="siguiente">→</button>
           </div>
         </div>
-        <main className="module" key={s.module}><Suspense fallback={<p className="mono small muted" role="status">abriendo…</p>}><View /></Suspense></main>
+        <main className="module" key={s.module}><Suspense fallback={null}><View /></Suspense></main>
       </section>
       <BreakCoach />
+      <Brief night={night} />
       <Quick />
       {focusing && !s.panel && (
         <div className="scene-clock">

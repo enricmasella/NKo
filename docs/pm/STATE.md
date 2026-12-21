@@ -25,8 +25,9 @@
 | Mejora ronda 13 | `feat/mejora-ronda-13` | Habitación en 3D (Blender + three.js, modelos y texturas CC0 de Poly Haven), mascotas nítidas, apuntar rápido (Ctrl+K), indicadores legibles. Ver `features/mejora-ronda-13.md` |
 | Mejora ronda 14 | `feat/mejora-ronda-14` | Repaso de la semana (foco, tareas, hábitos, ánimo y sueño frente a la semana anterior, con consejo) y tetsubin modelado. Ver `features/mejora-ronda-14.md` |
 | Mejora ronda 15 | `feat/mejora-ronda-15` | Diseño cinematográfico: cámara dentro de la habitación con un plano por sección, luz por horas, revelado propio, tema de noche, raíl en móvil, bienvenida y combate iluminados. Ver `features/mejora-ronda-15.md` |
+| Mejora ronda 16 | `feat/mejora-ronda-16` | Combate y móvil fluidos, «Tu día» por la mañana, tareas que se repiten, tope al descomprimir paquetes. Ver `features/mejora-ronda-16.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-15` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-16` contiene todo.
 
 ## Validación
 - core 44/44, server (RLS con PGlite) 15/15, web 8/8. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.

@@ -68,6 +68,14 @@ function drawScroll(ctx: CanvasRenderingContext2D, kind: RoomLook["scroll"]) {
   ctx.fillStyle = "#c8553d"; ctx.fillRect(w * 0.7, h * 0.82, w * 0.1, w * 0.1);
 }
 
+const LEVEL = "nko:3d", WEEK2 = 14 * 86_400_000;
+/** Calidad que aguantó este aparato la última vez (caduca a las dos semanas, por si solo estaba ocupado). */
+function readLevel(): { quality: number; scale: number } {
+  try { const v = JSON.parse(localStorage.getItem(LEVEL) ?? "null") as { q?: unknown; s?: unknown; t?: unknown } | null; if (v && [0, 1, 2].includes(v.q as number) && [0.65, 1].includes(v.s as number) && Date.now() - Number(v.t) < WEEK2) return { quality: v.q as number, scale: v.s as number }; } catch { /* dato roto: calidad completa */ }
+  return { quality: 2, scale: 1 };
+}
+function saveLevel(q: number, s: number) { try { localStorage.setItem(LEVEL, JSON.stringify({ q, s, t: Date.now() })); } catch { /* sin almacenamiento */ } }
+
 /** Lo que mide la mascota en la habitación (m). */
 const PET_M = 0.86;
 
@@ -100,14 +108,16 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     } catch { /* sin información: se prueba */ }
     renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-    const post = new Post(renderer, WINDOW); const DPR = Math.min(window.devicePixelRatio || 1, 2); let scale = 1;
+    // Pantalla táctil: menos píxeles y sombras más ligeras (a ese tamaño no se nota). El nivel que aguanta el aparato se recuerda.
+    const touch = window.matchMedia("(pointer: coarse)").matches, saved = readLevel();
+    const post = new Post(renderer, WINDOW, touch ? 2 : 4); const DPR = Math.min(window.devicePixelRatio || 1, touch ? 1.6 : 2); let scale = saved.scale; post.quality = saved.quality;
 
     const scene = new THREE.Scene(); scene.background = new THREE.Color("#0d0a08");
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
     const hemi = new THREE.HemisphereLight("#fff8ec", "#e6d9b8", 1); scene.add(hemi);
     // Sol: por la ventana del fondo, con su celosía proyectada en el tatami.
     const sun = new THREE.DirectionalLight("#fff1dc", 1); sun.castShadow = true;
-    sun.shadow.mapSize.set(3072, 3072); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012; sun.shadow.radius = 3;
+    sun.shadow.mapSize.setScalar(touch ? 2048 : 3072); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012; sun.shadow.radius = 3;
     Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 4, bottom: -4, near: 0.5, far: 16 });
     scene.add(sun); scene.add(sun.target);
     // Cielo abierto desde la galería (delante, derecha): da volumen a lo que queda a contraluz.
@@ -118,7 +128,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     const screen = new THREE.PointLight("#9fe0c0", 0.5, 1.8, 2); screen.position.set(-1.5, 0.66, -0.42); scene.add(screen);
 
     const reduce = still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mods = new Map<Module, { g: THREE.Object3D; meshes: THREE.Mesh[]; base: THREE.Vector3; lift: number; t: number; tag: HTMLButtonElement }>();
+    const mods = new Map<Module, { g: THREE.Object3D; meshes: THREE.Mesh[]; base: THREE.Vector3; lift: number; t: number; tag: HTMLButtonElement; at: THREE.Vector3; under: boolean; w: number; h: number }>();
     const props = new Map<string, THREE.Object3D>();
     let petSpot: THREE.Object3D | null = null, viewTex: THREE.CanvasTexture | null = null, scrollTex: THREE.CanvasTexture | null = null;
     let furin: THREE.Object3D | null = null, lanternMat: THREE.MeshStandardMaterial | null = null, cushion: THREE.Object3D | null = null;
@@ -136,7 +146,8 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     // [mirada x,y,z · giro · altura · distancia (log) · desplazamiento x,y · desenfoque]; «goal» suaviza la salida, así la cámara arranca y frena sin tirones
     const now = new Float64Array(9), vel = new Float64Array(9), goal = new Float64Array(9), want = new Float64Array(9); let first = true, pan = 0;
     const look = new THREE.Vector3(), dirV = new THREE.Vector3();
-    let shift = { x: 0, y: 0 };
+    let shift = { x: 0, y: 0 }, W0 = 1, H0 = 1, tagsOn = true, stageH = 0;
+    const measure = () => { tagsOn = !!labels.current?.offsetParent; for (const o of mods.values()) { o.w = o.tag.offsetWidth; o.h = o.tag.offsetHeight; } };
     let tall = false;
 
     const label = (m: Module) => {
@@ -180,6 +191,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       dustU.sunDir!.value = l.dir; dustU.color!.value = l.sun; dustU.k!.value = 0.5 * l.shaft;
       el.style.setProperty("--pet-light", s.focusing && !l.dark ? "brightness(.94) sepia(.08)" : l.pet); el.closest(".room-app")?.toggleAttribute("data-dark", l.dark);
       for (const [m, o] of mods) { o.tag.toggleAttribute("data-on", s.active === m); o.tag.toggleAttribute("data-alert", !!s.alert[m]); }
+      measure();
       dirty = shadows = relight = true;
     };
     api.current = { update: (p) => { state = p; apply(); } };
@@ -217,7 +229,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
         const g = root.getObjectByName(`mod-${m}`); if (!g) continue;
         const meshes: THREE.Mesh[] = [];
         g.traverse((o) => { if ((o as THREE.Mesh).isMesh) { const me = o as THREE.Mesh; if (me.name !== "view" && me.name !== "lantern") me.material = (me.material as THREE.Material).clone(); meshes.push(me); me.userData.mod = m; } });
-        mods.set(m, { g, meshes, base: g.position.clone(), lift: 0, t: 0, tag: label(m) });
+        mods.set(m, { g, meshes, base: g.position.clone(), lift: 0, t: 0, tag: label(m), at: new THREE.Vector3(), under: false, w: 0, h: 0 });
       }
       if (lanternMat) lamp.position.copy(root.getObjectByName("lantern")!.getWorldPosition(new THREE.Vector3()).setY(2.04));
       // Lo estático se une por material: muchas menos llamadas de dibujo.
@@ -241,6 +253,14 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       for (const [mat, geos] of groups) { const g = mergeGeometries(geos); if (!g) continue; const mesh = new THREE.Mesh(g, mat); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); }
       root.traverse((o) => { if (/^(desk-top|tansu|sill|shoji-frame-[01]|toko-head)/.test(o.name)) { const uv = (o as THREE.Mesh).geometry.attributes.uv; if (uv) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); } });
       scene.add(root);
+      // Dónde va cada etiqueta: se calcula una vez (medir cajas y maquetación en cada fotograma costaba más que dibujar).
+      root.updateMatrixWorld(true);
+      for (const [m, o] of mods) {
+        const b = new THREE.Box3().setFromObject(o.g), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2; o.under = m === "focus" || m === "battle" || m === "care";
+        if (m === "care") o.at.set(cx, b.min.y, b.min.z - 0.05);
+        else if (o.under) { let lo = Infinity; for (const me of o.meshes) if (!/cord|chain/.test(me.name)) lo = Math.min(lo, new THREE.Box3().setFromObject(me).min.y); o.at.set(cx, lo - 0.05, cz); }
+        else o.at.set(cx, b.max.y + 0.06, cz);
+      }
       if (wallMat && woodMat) scene.add(buildSet(wallMat, woodMat));
       // Farol y saco, torneados con más vueltas: en los planos cortos se les veían las aristas.
       const turn = (name: string, pts: [number, number][], rib = 0) => {
@@ -250,7 +270,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       };
       turn("lantern", [[0.075, 1.855], [0.15, 1.89], [0.196, 1.965], [0.206, 2.06], [0.196, 2.15], [0.15, 2.225], [0.075, 2.262]], 0.007);
       turn("bag", [[0.001, 0.75], [0.1, 0.756], [0.165, 0.81], [0.18, 0.93], [0.18, 1.35], [0.18, 1.76], [0.162, 1.88], [0.09, 1.955], [0.001, 1.97]]);
-      root.traverse((o) => { if (o.name.startsWith("lantern-rib")) o.visible = false; });
+      root.traverse((o) => { if (o.name.startsWith("lantern-rib")) o.visible = false; if (o.name.startsWith("bag-band")) { const m = o as THREE.Mesh; m.geometry.dispose(); m.geometry = new THREE.CylinderGeometry(0.186, 0.186, 0.05, 56); } });
       crate = buildCrate(woodMat); scene.add(crate);
       (petSpot as THREE.Object3D | null)?.getWorldPosition(ghost.position); ghost.position.y += 0.34;
       apply(); resize(); dirty = true; el.dataset.ready = "1";
@@ -266,7 +286,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
 
     // ---- tamaño y cámara (formato ancho o alto) ----
     const resize = () => {
-      const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+      const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; W0 = w; H0 = h;
       tall = h > w * 1.1;
       const d = Math.min(DPR * scale, Math.sqrt(3.2e6 / (w * h)));
       renderer.setPixelRatio(d); renderer.setSize(w, h, false); post.setSize(w * d, h * d); dustU.px!.value = h * d * 1.9;
@@ -274,8 +294,13 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       // Hueco que deja libre el panel: a la izquierda en ancho, arriba en el móvil.
       const sheet = el.closest(".room-app")?.querySelector<HTMLElement>(".fusuma"); const low = !!sheet && sheet.offsetWidth > w * 0.9;
       shift = sheet ? (low ? { x: 0, y: sheet.offsetHeight } : { x: sheet.offsetWidth, y: 0 }) : { x: 0, y: 0 };
+      measure();
     };
     const ro = new ResizeObserver(resize); ro.observe(el);
+    // La mascota llega después (y cambia de tamaño al personalizarla): se observa en vez de medirla en cada fotograma.
+    let stageEl: HTMLElement | null = null; const so = new ResizeObserver(([e]) => { stageH = (e!.target as HTMLElement).offsetHeight; dirty = true; });
+    const stage = () => { if (!stageEl?.isConnected) { stageEl = el.querySelector<HTMLElement>(".pet-zone .pet-stage"); so.disconnect(); if (stageEl) { stageH = stageEl.offsetHeight; so.observe(stageEl); } } return stageEl; };
+    void document.fonts?.ready.then(() => { if (alive) { measure(); dirty = true; } });
 
     // ---- puntero: paralaje y raycast ----
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -286,8 +311,9 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       const hit = ray.intersectObjects(all, false)[0];
       return (hit?.object.userData.mod as Module) ?? null;
     };
-    let down: { x: number; y: number; pan: number } | null = null;
+    let down: { x: number; y: number; pan: number } | null = null, touched = performance.now();
     const onMove = (e: PointerEvent) => {
+      touched = performance.now();
       if (down && tall && !state.active) { pan = Math.max(-0.85, Math.min(0.85, down.pan - (e.clientX - down.x) / el.clientWidth * 2.4)); dirty = true; return; }
       if (!reduce && e.pointerType === "mouse") { cam.tx = (e.clientX / window.innerWidth - 0.5) * 2; cam.ty = (e.clientY / window.innerHeight - 0.5) * 2; }
       if (e.pointerType === "mouse") { const h = pick(e.clientX, e.clientY); if (h !== hovered) { hovered = h; cv.style.cursor = h ? "pointer" : ""; } }
@@ -300,7 +326,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     const onCancel = () => { down = null; }; cv.addEventListener("pointercancel", onCancel);
 
     // ---- bucle: solo mientras algo se mueve ----
-    const v = new THREE.Vector3(), box = new THREE.Box3();
+    const v = new THREE.Vector3();
     const placed: { o: { tag: HTMLButtonElement }; x: number; w: number; y: number; h: number }[] = [];
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
@@ -312,7 +338,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       cam.vy += (k * (cam.ty - cam.y) - c * cam.vy) * dt; cam.y += cam.vy * dt;
       let moving = Math.abs(cam.tx - cam.x) > 1e-3 || Math.abs(cam.vx) > 1e-3 || Math.abs(cam.ty - cam.y) > 1e-3 || Math.abs(cam.vy) > 1e-3;
       // plano: distancia justa para encuadrar h × w en el hueco libre
-      const open = state.active, shot: Shot = open ? SHOTS[open] : state.arrival ? ARRIVAL : tall ? HOME_TALL : HOME, W0 = el.clientWidth, H0 = el.clientHeight;
+      const open = state.active, shot: Shot = open ? SHOTS[open] : state.arrival ? ARRIVAL : tall ? HOME_TALL : HOME;
       const ox = open ? shift.x : state.arrival && W0 > 760 ? W0 * 0.34 : 0, oy = open ? shift.y : 0;
       const th = Math.tan((camera.fov * Math.PI) / 360), tw = th * camera.aspect, home = !open && !state.arrival;
       // En casa llena la pantalla (la habitación se sale del cuadro); en los planos cortos el objeto cabe entero.
@@ -331,7 +357,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
         for (const me of o.meshes) { const mt = me.material as THREE.MeshStandardMaterial; if (me.name !== "lantern" && me.name !== "view") mt.emissive.setRGB(0.09 * o.lift, 0.07 * o.lift, 0.05 * o.lift); }
       }
       // En reposo (polvo, furin) basta con 30 fps; en movimiento, todos.
-      const idle = !moving && !dirty; if (idle && (reduce || t - drawn < 32)) return;
+      const idle = !moving && !dirty; if (idle && (reduce || t - drawn < (touch && t - touched > 15_000 ? 64 : 32))) return;
       if (moving && t - drawn < 200) pace(t - drawn);
       drawn = t; dirty = false; if (!alive) return;
       if (furin?.visible && !reduce) furin.rotation.z = Math.sin(t / 900) * 0.04 + Math.sin(t / 370) * 0.015;
@@ -351,13 +377,10 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       post.render(scene, camera, { sun: light.sun, dir: light.dir, shaft: 0.42 * light.shaft * (state.focusing ? 0.6 : 1), lampPos: lamp.position, lamp: lamp.color, glow: 0.0042 * lamp.intensity, shade: light.shade, expo: light.expo * lit, focus: R, range: 1.1 + R * (0.75 - near * 0.3), blur: 0.006 + near * 0.01, vig: 0.62 + (state.focusing || light.dark ? 0.16 : 0), fade: 1, center: [0.5 - now[6]! / W0, 0.5 + now[7]! / H0], time: t / 1000 });
       // etiquetas y mascota siguen al 3D
       const W = W0, H = H0;
-      for (const o of mods.values()) {
-        box.setFromObject(o.g); const hang = o.g.name === "mod-focus" || o.g.name === "mod-battle", below = o.g.name === "mod-care";
-        if (hang) { let lo = Infinity; for (const me of o.meshes) if (!/cord|chain/.test(me.name)) { const b2 = new THREE.Box3().setFromObject(me); lo = Math.min(lo, b2.min.y); } v.set((box.min.x + box.max.x) / 2, lo - 0.05, (box.min.z + box.max.z) / 2); } else if (below) v.set((box.min.x + box.max.x) / 2, box.min.y, box.min.z - 0.05); else v.set((box.min.x + box.max.x) / 2, box.max.y + 0.06, (box.min.z + box.max.z) / 2);
-        v.project(camera);
-        const tw = o.tag.offsetWidth / 2 + 6, lx = Math.min(W - tw, Math.max(tw, (v.x + 1) / 2 * W));
-        const th = o.tag.offsetHeight, top = (1 - v.y) / 2 * H - (hang || below ? -4 : th);
-        placed.push({ o, x: lx - tw + 6, w: tw * 2 - 12, y: top, h: th });
+      if (tagsOn) for (const o of mods.values()) {
+        v.copy(o.at); v.y += o.lift * 0.025; v.project(camera);
+        const tw = o.w / 2 + 6, lx = Math.min(W - tw, Math.max(tw, (v.x + 1) / 2 * W));
+        placed.push({ o, x: lx - tw + 6, w: tw * 2 - 12, y: (1 - v.y) / 2 * H - (o.under ? -4 : o.h), h: o.h });
       }
       // Que no se pisen: de arriba abajo, cada etiqueta baja lo justo para no tocar a las anteriores.
       placed.sort((a, b) => a.y - b.y);
@@ -374,8 +397,8 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
         // Tamaño de la mascota según la cámara: mide unos 0,8 m en la habitación.
         const y0 = v.y; (petSpot as THREE.Object3D).getWorldPosition(v); v.y += PET_M + (state.arrival ? state.arrival === "open" ? 0.2 : 0.13 : 0); v.project(camera);
         const px = Math.abs(v.y - y0) / 2 * H; el.style.setProperty("--pet-px", px.toFixed(1)); if (state.arrival) { v.set(0, 0.4, 0.31).project(camera); el.style.setProperty("--crate-y", `${((1 - v.y) / 2 * H).toFixed(1)}px`); }
-        el.style.setProperty("--pet-y", `${(feet + px * 0.055).toFixed(1)}px`); const st = el.querySelector<HTMLElement>(".pet-zone .pet-stage");
-        if (st?.offsetHeight) { el.style.setProperty("--pet-k", (px / st.offsetHeight).toFixed(3)); el.style.setProperty("--pet-top", `${Math.max(70, (1 - y0) / 2 * H - px * 0.95).toFixed(1)}px`); }
+        el.style.setProperty("--pet-y", `${(feet + px * 0.055).toFixed(1)}px`); const st = stage();
+        if (st && stageH) { el.style.setProperty("--pet-k", (px / stageH).toFixed(3)); el.style.setProperty("--pet-top", `${Math.max(70, (1 - y0) / 2 * H - px * 0.95).toFixed(1)}px`); }
       }
     };
     // Ritmo real entre fotogramas: si de 45 la mayoría pasa de 24 ms, baja un escalón (desenfoque → resolución → solo color) y, al final, habitación de siempre.
@@ -384,7 +407,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       if (beat.skip > 0) { beat.skip--; return; }
       beat.n++; if (ms > 24) beat.slow++;
       if (beat.n < 45) return;
-      if (beat.slow > 25) { if (post.quality === 2) post.quality = 1; else if (scale > 0.7) { scale = 0.65; resize(); } else if (post.quality === 1) post.quality = 0; else { alive = false; failRef.current(); return; } beat.skip = 10; }
+      if (beat.slow > 25) { if (post.quality === 2) post.quality = 1; else if (scale > 0.7) { scale = 0.65; resize(); } else if (post.quality === 1) post.quality = 0; else { alive = false; failRef.current(); return; } beat.skip = 10; saveLevel(post.quality, scale); }
       beat.n = beat.slow = 0;
     };
     raf = requestAnimationFrame(frame);
@@ -395,7 +418,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     cv.addEventListener("webglcontextlost", onLost);
 
     return () => {
-      alive = false; cancelAnimationFrame(raf); ro.disconnect(); clearInterval(clockT); post.dispose(); env?.dispose(); pmrem.dispose(); delete el.dataset.ready;
+      alive = false; cancelAnimationFrame(raf); ro.disconnect(); so.disconnect(); clearInterval(clockT); post.dispose(); env?.dispose(); pmrem.dispose(); delete el.dataset.ready;
       window.removeEventListener("pointermove", onMove); document.removeEventListener("visibilitychange", onVis);
       cv.removeEventListener("pointerdown", onDown); cv.removeEventListener("pointerup", onUp); cv.removeEventListener("pointercancel", onCancel); cv.removeEventListener("webglcontextlost", onLost);
       scene.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { me.geometry.dispose(); const mt = me.material as THREE.Material & { map?: THREE.Texture }; mt.map?.dispose(); mt.dispose(); } });

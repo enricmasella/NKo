@@ -3,7 +3,7 @@ import { Empty } from "../components/Empty";
 import { useStore } from "../store";
 import { content, speciesById } from "../content";
 import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook, ROOM_PROPS, TEMPERS, type Temper } from "../look";
-import { Pet } from "../components/Pet";
+import { Pet, Stagger } from "../components/Pet";
 
 const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
   ["view", "tras el shoji", [["ciudad", "ciudad"], ["bambu", "bambú"], ["luna", "luna"]]],
@@ -46,9 +46,9 @@ export function Style() {
       <section>
         <div className="card-head"><h2 className="h2">Pelaje</h2><span className="tag">{sp.name}</span></div>
         <div className="grid3">
-          {sp.coats.map((c) => (
+          {sp.coats.map((c, i) => (
             <button key={c.id} className={`card hover ${pet.coat === c.id ? "sel" : ""}`} onClick={() => dispatch({ type: "recolor", coat: c.id })} aria-pressed={pet.coat === c.id} style={{ display: "grid", justifyItems: "center", gap: 4, padding: 10 }}>
-              <Pet ambient="#efe9df" species={pet.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={{ ...look, hat: null, neck: null, eyes: null, body: null, ears: null }} cyber={{}} size={84} still />
+              <span style={{ height: 84 }}><Stagger i={i}><Pet ambient="#efe9df" species={pet.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={{ ...look, hat: null, neck: null, eyes: null, body: null, ears: null }} cyber={{}} size={84} still frozen /></Stagger></span>
               <span className="small">{c.name}</span>
             </button>
           ))}

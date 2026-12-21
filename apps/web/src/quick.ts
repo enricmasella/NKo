@@ -7,14 +7,17 @@
  *   «recuérdame en 20 min la ropa»   → recordatorio
  *   «foco» / «foco leer»             → empieza un pomodoro
  *   «ir a tienda»                    → abre ese módulo
+ *   «hoy» / «mi día»                 → la nota con lo de hoy
+ *   «regar cada día»                 → tarea que se repite (cada día, entre semana, cada semana)
  *   cualquier otra cosa              → tarea
  */
-import type { BlockKind } from "@nko/core";
+import type { BlockKind, Repeat } from "@nko/core";
 
 export type QuickModule = "care" | "focus" | "deck" | "battle" | "story" | "shop" | "style" | "net";
 
 export type QuickAction =
-  | { kind: "task"; title: string }
+  | { kind: "task"; title: string; repeat?: Repeat }
+  | { kind: "brief" }
   | { kind: "note"; title: string; body: string }
   | { kind: "block"; start: number; mins: number; title: string; block: BlockKind }
   | { kind: "reminder"; text: string; inMin: number }
@@ -39,6 +42,8 @@ const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\
 export function parseQuick(raw: string): QuickAction | null {
   const text = clean(raw).slice(0, QUICK_MAX);
   if (!text) return null;
+
+  if (/^(hoy|mi d[ií]a|qu[eé] tengo hoy\??)$/i.test(text)) return { kind: "brief" };
 
   const note = /^nota[:\s]\s*(.+)$/i.exec(text);
   if (note) { const body = note[1]!.trim(); return { kind: "note", title: body.slice(0, 60), body }; }
@@ -67,5 +72,7 @@ export function parseQuick(raw: string): QuickAction | null {
     }
   }
 
+  const rep = /^(.+?)[,\s]+(cada d[ií]a|todos los d[ií]as|a diario|entre semana|cada semana|semanalmente)$/i.exec(text);
+  if (rep) return { kind: "task", title: rep[1]!.trim().slice(0, 140), repeat: /^entre/i.test(rep[2]!) ? "weekdays" : /seman/i.test(rep[2]!) ? "weekly" : "daily" };
   return { kind: "task", title: text.slice(0, 120) };
 }

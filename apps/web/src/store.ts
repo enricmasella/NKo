@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import {
-  advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
+  advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, setTaskDone, newWellbeing,
   pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
   type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
   type GhostCard, type Habit, type Card, type JournalEntry, type Countdown, type DayBlock, type SleepEntry, type NightRoutine, DEFAULT_NIGHT, cleanNight, upsertSleep, type BlockKind, BLOCK_KINDS, copyPlan, editCard as editCardCore, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
@@ -275,7 +275,8 @@ export const useStore = create<Store>()(
       },
       updateTask(id, patch) {
         const before = get().tasks.find((t) => t.id === id);
-        set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch, doneAt: patch.done === undefined ? t.doneAt : patch.done ? Date.now() : null } : t)) }));
+        const { done, ...rest } = patch;
+        set((s) => { const tasks = s.tasks.map((t) => (t.id === id ? { ...t, ...rest } : t)); return { tasks: (done === undefined ? tasks : setTaskDone(tasks, id, done, Date.now(), () => uid("tk_"))).slice(-500) }; });
         if (before && !before.done && patch.done) {
           get().dispatch({ type: "reward", credits: 5, xp: 5 });
           emitReact("pet");

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ACTIVE_ABILITIES, STATUS_LABEL, type Action, type Fighter, type StatusId } from "@nko/core";
 import { useStore } from "../store";
 import { content, coatOf } from "../content";
-import { Pet } from "../components/Pet";
+import { Pet, Stagger } from "../components/Pet";
 import { DEFAULT_LOOK } from "../look";
 import { prefersReducedMotion } from "../hooks/spring";
 import type { LogEntry, SlotId } from "@nko/core";
@@ -22,11 +22,11 @@ export function Battle() {
           <p className="lede">Dos acciones por ronda. Ganar da créditos, chatarra y experiencia.</p>
         </header>
         <div className="rivals">
-          {arena.map((e) => {
+          {arena.map((e, i) => {
             const c = coatOf(e.species, content.species.find((s) => s.id === e.species)!.coats[2]!.id), far = e.level > pet.level + 3;
             return (
               <button key={e.id} className="rival" data-far={far || undefined} onClick={() => start(e.id)} disabled={pet.care.sleeping || pet.care.away}>
-                <span className="rival-pic" aria-hidden><Pet ambient="#4a382c" species={e.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={slotsOf(e.implants)} size={132} still /></span>
+                <span className="rival-pic" aria-hidden><Stagger i={i}><Pet ambient="#4a382c" species={e.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={slotsOf(e.implants)} size={132} still frozen /></Stagger></span>
                 <span className="rival-lv mono">nv {e.level}</span>
                 <span className="rival-name">{e.name}</span>
                 <span className="rival-kind">{e.hacks.length ? `netrunner, ${e.hacks.length} hacks` : e.implants.length ? `cuerpo a cuerpo, ${e.implants.length} implantes` : "cuerpo a cuerpo"}</span>

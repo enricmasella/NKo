@@ -4,12 +4,13 @@ import { parseQuick, QUICK_MAX, type QuickAction } from "../quick";
 import { useStore } from "../store";
 import { MODULE_NAMES } from "./Room";
 
-const EXAMPLES = ["comprar pilas", "10:30 repasar tema 4 45min", "nota: idea para el TFG", "recuérdame en 20 min tender la ropa", "foco leer", "ir a tienda"];
+const EXAMPLES = ["comprar pilas", "10:30 repasar tema 4 45min", "regar las plantas cada semana", "nota: idea para el TFG", "recuérdame en 20 min tender la ropa", "foco leer", "hoy"];
 
 function describe(a: QuickAction | null): string {
   if (!a) return "escribe algo";
   switch (a.kind) {
-    case "task": return "tarea nueva";
+    case "task": return a.repeat ? `tarea ${{ daily: "de cada día", weekdays: "entre semana", weekly: "de cada semana" }[a.repeat]}` : "tarea nueva";
+    case "brief": return "lo que tienes hoy";
     case "note": return "nota nueva";
     case "block": return `bloque de hoy · ${hhmm(a.start)}–${hhmm(a.start + a.mins)} · ${a.block}`;
     case "reminder": return `aviso dentro de ${a.inMin >= 60 && a.inMin % 60 === 0 ? `${a.inMin / 60} h` : `${a.inMin} min`}`;
@@ -22,7 +23,8 @@ function describe(a: QuickAction | null): string {
 function run(a: QuickAction) {
   const s = useStore.getState();
   switch (a.kind) {
-    case "task": s.addTask(a.title); s.say("Apuntado.", 1800); break;
+    case "brief": window.dispatchEvent(new Event("nko:brief")); break;
+    case "task": s.addTask(a.title, a.repeat ? { repeat: a.repeat, due: dayKey(new Date()) } : undefined); s.say("Apuntado.", 1800); break;
     case "note": s.saveNote({ title: a.title, body: a.body }); s.toast("nota guardada", "ok"); break;
     case "block": s.addBlock({ day: dayKey(new Date()), start: a.start, mins: a.mins, title: a.title, kind: a.block }); s.toast(`bloque a las ${hhmm(a.start)}`, "ok"); break;
     case "reminder": s.addReminder(a.text, Date.now() + a.inMin * 60_000); s.toast("aviso puesto", "ok"); break;

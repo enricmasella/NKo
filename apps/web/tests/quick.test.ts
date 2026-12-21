@@ -25,4 +25,11 @@ describe("apuntar rápido", () => {
     expect(parseQuick("a\u0000b\nc")).toEqual({ kind: "task", title: "a b c" });
     expect((parseQuick("x".repeat(500)) as { title: string }).title.length).toBe(120);
   });
+  it("tareas que se repiten y nota del día", () => {
+    expect(parseQuick("regar las plantas cada semana")).toEqual({ kind: "task", title: "regar las plantas", repeat: "weekly" });
+    expect(parseQuick("inglés entre semana")).toEqual({ kind: "task", title: "inglés", repeat: "weekdays" });
+    expect(parseQuick("estirar todos los días")).toEqual({ kind: "task", title: "estirar", repeat: "daily" });
+    expect(parseQuick("cada día")).toEqual({ kind: "task", title: "cada día" });
+    expect(parseQuick("hoy")).toEqual({ kind: "brief" });
+  });
 });

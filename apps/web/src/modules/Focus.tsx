@@ -4,12 +4,18 @@ import { Cards } from "./Cards";
 import { Journal } from "./Journal";
 import { DayPlan } from "./DayPlan";
 import { AmbientBar } from "../components/AmbientBar";
-import { dayKey, habitStreak, needsBreak, phaseMinutes, remainingMs, sortTasks } from "@nko/core";
+import { dayKey, daysUntil, habitStreak, needsBreak, phaseMinutes, remainingMs, sortTasks, type Repeat } from "@nko/core";
 import { useStore } from "../store";
 import { Agenda, Notes, Stats } from "./Study";
 import { useNow } from "../hooks/useNow";
 
 const PHASE: Record<string, string> = { idle: "listo", focus: "foco", shortBreak: "descanso", longBreak: "descanso largo" };
+const REPEAT: Record<Repeat, string> = { daily: "cada día", weekdays: "entre semana", weekly: "cada semana" };
+/** «hoy», «mañana», «ayer» o el día y el mes. */
+function dueLabel(due: string, today: string): string {
+  const n = daysUntil(due, today);
+  return n === 0 ? "hoy" : n === 1 ? "mañana" : n === -1 ? "ayer" : new Date(`${due}T12:00`).toLocaleDateString("es", { day: "numeric", month: "short" });
+}
 const HABIT_ICONS = ["◐", "◆", "▲", "●", "✦", "■"];
 
 export function Focus() {
@@ -24,6 +30,7 @@ export function Focus() {
   const [taskTitle, setTaskTitle] = useState("");
   const [priority, setPriority] = useState<0 | 1 | 2>(1);
   const [due, setDue] = useState("");
+  const [repeat, setRepeat] = useState<Repeat | "">("");
   const [habit, setHabit] = useState("");
   const today = dayKey(new Date(now));
   const tasks = sortTasks(s.tasks, today);
@@ -95,22 +102,26 @@ export function Focus() {
       {tab === "tasks" && <>
       <section>
         <div className="card-head"><h2 className="h2">Tareas</h2><span className="tag">{s.tasks.filter((t) => !t.done).length} pendientes</span></div>
-        <form className="row" onSubmit={(e) => { e.preventDefault(); s.addTask(taskTitle, { priority, due: due || null }); setTaskTitle(""); setDue(""); }}>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); s.addTask(taskTitle, { priority, due: due || (repeat ? today : null), repeat: repeat || null }); setTaskTitle(""); setDue(""); setRepeat(""); }}>
           <input className="input" style={{ flex: 1, minWidth: 160 }} placeholder="nueva tarea" value={taskTitle} maxLength={140} onChange={(e) => setTaskTitle(e.target.value)} aria-label="nueva tarea" />
           <select className="select" value={priority} onChange={(e) => setPriority(Number(e.target.value) as 0 | 1 | 2)} aria-label="prioridad"><option value={2}>alta</option><option value={1}>media</option><option value={0}>baja</option></select>
           <input className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label="fecha límite" />
+          <select className="select" value={repeat} onChange={(e) => setRepeat(e.target.value as Repeat | "")} aria-label="repetición"><option value="">una vez</option><option value="daily">cada día</option><option value="weekdays">entre semana</option><option value="weekly">cada semana</option></select>
           <button className="btn" type="submit">añadir</button>
         </form>
-        <ul style={{ listStyle: "none", padding: 0, margin: "12px 0 0", display: "grid", gap: 6 }}>
+        <ul className="tasks">
           {tasks.map((t) => (
-            <li key={t.id} className="card" style={{ display: "flex", gap: 12, alignItems: "center", padding: "10px 12px", opacity: t.done ? 0.5 : 1 }}>
+            <li key={t.id} data-done={t.done || undefined}>
               <input type="checkbox" checked={t.done} onChange={(e) => s.updateTask(t.id, { done: e.target.checked })} aria-label={`hecha: ${t.title}`} />
-              <span style={{ flex: 1, textDecoration: t.done ? "line-through" : "none" }}>{t.title}</span>
-              {t.due && <span className={`chip ${t.due < today && !t.done ? "rar rar-prototype" : ""}`}>{t.due.slice(5)}</span>}
-              <span className="chip">{["baja", "media", "alta"][t.priority]}</span>
-              <span className="mono num muted">{t.pomos}●</span>
-              {!t.done && <button className="btn sm ghost" onClick={() => { askNotif(); s.focusStart(label || t.title, t.id); }} aria-label={`enfocar en ${t.title}`}>▶</button>}
-              <button className="btn sm ghost" onClick={() => s.removeTask(t.id)} aria-label={`borrar ${t.title}`}>×</button>
+              <span className="task-t">{t.title}</span>
+              <span className="task-m mono">
+                {t.due && <span data-late={(t.due < today && !t.done) || undefined}>{dueLabel(t.due, today)}</span>}
+                {t.repeat && <span>{REPEAT[t.repeat]}</span>}
+                {t.priority !== 1 && <span>{t.priority ? "prioridad alta" : "prioridad baja"}</span>}
+                {t.pomos > 0 && <span>{t.pomos} {t.pomos === 1 ? "pomodoro" : "pomodoros"}</span>}
+              </span>
+              {!t.done && <button className="btn sm ghost" onClick={() => { askNotif(); s.focusStart(label || t.title, t.id); }} aria-label={`enfocar en ${t.title}`}>foco</button>}
+              <button className="btn sm ghost task-x" onClick={() => s.removeTask(t.id)} aria-label={`borrar ${t.title}`}>×</button>
             </li>
           ))}
         </ul>

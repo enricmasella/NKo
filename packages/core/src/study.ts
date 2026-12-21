@@ -1,5 +1,7 @@
 /* Tarjetas de estudio (sistema Leitner) y diario de ánimo. Lógica pura, sin estado global. */
 
+import { dayKey } from "./focus";
+
 export interface Card { id: string; deck: string; front: string; back: string; box: number; due: string; reviews: number; lapses: number }
 export interface JournalEntry { day: string; mood: 1 | 2 | 3 | 4 | 5; text: string }
 
@@ -210,4 +212,22 @@ export function weekReview(inp: ReviewInput, now: Date): WeekReview {
   else if (a.mood !== null && a.mood < 2.6) tip = "El ánimo ha estado bajo. Apunta una cosa buena al día en el diario, aunque sea pequeña.";
   else if (a.focusMin > b.focusMin && a.focusMin >= 60) tip = "Más foco que la semana pasada. Mantén el ritmo y descansa de verdad entre bloques.";
   return { now: a, prev: b, tip };
+}
+
+// ---------- Tu día (parte de la mañana) ----------
+export interface BriefLine { k: "plan" | "due" | "late" | "count" | "remind"; text: string }
+export interface BriefInput { blocks: DayBlock[]; tasks: { title: string; done: boolean; due: string | null }[]; countdowns: Countdown[]; reminders: { at: number; text: string; notified?: boolean }[] }
+/** Lo de hoy en pocas líneas, de lo más inmediato a lo más lejano. Vacío si no hay nada apuntado. */
+export function dayBrief(inp: BriefInput, now: Date): BriefLine[] {
+  const today = dayKey(now), min = now.getHours() * 60 + now.getMinutes(), out: BriefLine[] = [];
+  const left = dayPlan(inp.blocks, today).filter((b) => !b.done && b.start + b.mins > min);
+  if (left[0]) out.push({ k: "plan", text: `${hhmm(left[0].start)} ${left[0].title}${left.length > 1 ? ` y ${left.length - 1} ${left.length === 2 ? "bloque más" : "bloques más"}` : ""}` });
+  const due = inp.tasks.filter((t) => !t.done && t.due === today), late = inp.tasks.filter((t) => !t.done && t.due !== null && t.due < today);
+  if (due.length) out.push({ k: "due", text: due.length === 1 ? `Vence «${due[0]!.title}»` : `Vencen ${due.length} tareas, la primera «${due[0]!.title}»` });
+  if (late.length) out.push({ k: "late", text: late.length === 1 ? `Atrasada: «${late[0]!.title}»` : `${late.length} tareas atrasadas` });
+  const rem = inp.reminders.filter((r) => !r.notified && r.at > now.getTime() && dayKey(new Date(r.at)) === today).sort((a, b) => a.at - b.at)[0];
+  if (rem) { const d = new Date(rem.at); out.push({ k: "remind", text: `${hhmm(d.getHours() * 60 + d.getMinutes())} aviso: ${rem.text}` }); }
+  const c = upcomingCountdowns(inp.countdowns, today)[0];
+  if (c && c.days <= 14) out.push({ k: "count", text: c.days === 0 ? `Hoy es «${c.title}»` : `${c.title}, en ${c.days} ${c.days === 1 ? "día" : "días"}` });
+  return out;
 }

@@ -60,7 +60,7 @@ export function Onboarding() {
           <div className="slip-species">
             {content.species.map((s) => (
               <button type="button" key={s.id} className="slip-pick" aria-pressed={species === s.id} onClick={() => { setSpecies(s.id); setCoat(s.coats[0]!.id); }}>
-                <Pet ambient="#f6f0e4" species={s.id} fur={s.coats[0]!.fur} belly={s.coats[0]!.belly} accent={s.coats[0]!.accent} coatId={s.coats[0]!.id} mood="happy" look={look} cyber={{}} size={58} still />
+                <Pet ambient="#f6f0e4" species={s.id} fur={s.coats[0]!.fur} belly={s.coats[0]!.belly} accent={s.coats[0]!.accent} coatId={s.coats[0]!.id} mood="happy" look={look} cyber={{}} size={58} still frozen />
                 <span>{s.name}</span>
               </button>
             ))}

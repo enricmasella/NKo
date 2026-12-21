@@ -23,6 +23,8 @@ export interface PetProps {
   style?: CSSProperties;
   /** Desactiva seguir el cursor (miniaturas). */
   still?: boolean;
+  /** Retrato: se pinta una vez y no se anima. Para listas con muchas mascotas. */
+  frozen?: boolean;
   title?: string;
   /** Color del entorno: tiñe sombras y luz de borde para que la mascota viva en la escena. */
   ambient?: string;
@@ -50,6 +52,13 @@ function useSprite(species: string, coat: string): Sprite | undefined {
     return () => { live = false; };
   }, [key]);
   return spriteCache.get(key);
+}
+
+/** Monta sus hijos unos fotogramas después: una rejilla de mascotas entra de una en una y no bloquea la puerta ni la cámara. */
+export function Stagger({ i, children }: { i: number; children: ReactNode }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => { let n = 14 + i * 3, id = 0; const f = () => { if (n-- > 0) id = requestAnimationFrame(f); else setOn(true); }; id = requestAnimationFrame(f); return () => cancelAnimationFrame(id); }, []);
+  return on ? <>{children}</> : null;
 }
 
 const GILLS: Record<string, string> = { leucistico: "#ee8fa1", salvaje: "#9c7a55", dorado: "#f3a37e", melanico: "#6a5b78", cobre: "#d77f6a" };
@@ -95,8 +104,11 @@ export function Pet(p: PetProps) {
   }, [p.poke]);
 
   useEffect(() => {
+    if (p.frozen) return;
     const reduce = prefersReducedMotion();
     const s = springs.current;
+    // Fuera de cuadro (la cámara está en otro objeto) no se repinta.
+    let seen = true; const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([e]) => { seen = e!.isIntersecting; }); if (svg.current) io?.observe(svg.current);
     let stop: () => void = () => {};
     let last = performance.now();
     let nextBlink = last + 1500 + Math.random() * 3000;
@@ -140,6 +152,7 @@ export function Pet(p: PetProps) {
     const frame = (t: number) => {
       const dt = Math.min(0.033, (t - last) / 1000);
       last = t;
+      if (!seen) { stop = nextFrame(frame); return; }
       const mood = state.current.mood;
       const sleeping = mood === "sleeping";
 
@@ -218,8 +231,8 @@ export function Pet(p: PetProps) {
       stop = nextFrame(frame);
     };
     stop = nextFrame(frame);
-    return () => { stop(); window.removeEventListener("pointermove", onMove); window.removeEventListener("nko:look", onLook); window.removeEventListener("nko:cursor", onCursor); };
-  }, [p.still]);
+    return () => { stop(); io?.disconnect(); window.removeEventListener("pointermove", onMove); window.removeEventListener("nko:look", onLook); window.removeEventListener("nko:cursor", onCursor); };
+  }, [p.still, p.frozen, !spr]);
 
   const { species, look, mood, cyber } = p;
   const fur = p.grade ? mix(p.fur, p.ambient ?? p.fur, p.grade) : p.fur;
@@ -284,7 +297,7 @@ export function Pet(p: PetProps) {
           <ellipse ref={shadow} className="pet-shadow" cx={100 - (p.light ?? -1) * 4} cy="192" rx={Math.min(66, spr.w * k * 0.48)} ry="7" fill={mix("#000000", amb, 0.3)} opacity="0.34" filter={`url(#${uid}-soft)`} />
           <g ref={root}>
             <g transform={bodyT}>
-            {!whole && layers(`url(#${uid}-cb)`)}
+            {!whole && layers(p.frozen ? undefined : `url(#${uid}-cb)`)}
             {showCw && !whole && <SpriteCyber cyber={cyber} bodyW={bodyW} neckY={neckY} led={led} metal={metal} line={sline} uid={uid} />}
             {look.body === "chaqueta-reflectante" && (
               <g transform={`translate(100 ${neckY + 4}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -120)`}>
@@ -332,7 +345,7 @@ export function Pet(p: PetProps) {
             </g>
             <g ref={head}>
               <g transform={headT}>
-              {layers(whole ? undefined : `url(#${uid}-ch)`)}
+              {(whole || !p.frozen) && layers(whole ? undefined : `url(#${uid}-ch)`)}
               {showCw && whole && <SpriteCyber cyber={cyber} bodyW={bodyW} neckY={neckY} led={led} metal={metal} line={sline} uid={uid} />}
               <g ref={cheeks}>
                 {look.blush && ex.map((e, i) => <ellipse key={i} cx={e.x + (i ? 6 : -6)} cy={e.y + e.ry * 2.1} rx="6.5" ry="3.6" fill="#f08c8c" opacity="0.42" />)}

@@ -104,9 +104,9 @@ export class Post {
   private quad: THREE.Mesh; private scn = new THREE.Scene(); private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private main: THREE.WebGLRenderTarget; private half: THREE.WebGLRenderTarget; private dof: THREE.WebGLRenderTarget; private down: THREE.WebGLRenderTarget[]; private up: THREE.WebGLRenderTarget[];
   private m: Record<"half" | "dof" | "down" | "up" | "final", THREE.ShaderMaterial>;
-  constructor(private r: THREE.WebGLRenderer, win: { x0: number; y0: number; x1: number; y1: number; z: number }) {
+  constructor(private r: THREE.WebGLRenderer, win: { x0: number; y0: number; x1: number; y1: number; z: number }, samples = 4) {
     const rt = (o: THREE.RenderTargetOptions = {}) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o });
-    this.main = rt({ depthBuffer: true, samples: 4 }); this.main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+    this.main = rt({ depthBuffer: true, samples }); this.main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     this.half = rt({ minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.dof = rt(); this.down = [rt(), rt(), rt(), rt()]; this.up = [rt(), rt(), rt()];
     const mk = (fs: string, u: Record<string, unknown>) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, depthTest: false, depthWrite: false, toneMapped: false, uniforms: Object.fromEntries(Object.entries(u).map(([k, value]) => [k, { value }])) });
     const v2 = () => new THREE.Vector2(), m4 = () => new THREE.Matrix4(), v3 = () => new THREE.Vector3();

@@ -95,6 +95,33 @@ export interface Task {
   due: string | null;
   tag: string;
   priority: 0 | 1 | 2;
+  /** Se repite: al tacharla aparece la siguiente. */
+  repeat?: Repeat | null;
+  /** Id de la copia que creó al tacharla (para deshacer sin dejar duplicados). */
+  next?: string | null;
+}
+
+export type Repeat = "daily" | "weekdays" | "weekly";
+export const REPEATS: Repeat[] = ["daily", "weekdays", "weekly"];
+
+/** Próximo día que toca, siempre posterior a hoy: si ibas con retraso no se acumulan. */
+export function nextRepeatDay(due: string | null, repeat: Repeat, today: string): string {
+  const d = new Date(`${repeat === "weekly" && due ? due : today}T12:00`);
+  do d.setDate(d.getDate() + (repeat === "weekly" ? 7 : 1)); while (dayKey(d) <= today || (repeat === "weekdays" && (d.getDay() === 0 || d.getDay() === 6)));
+  return dayKey(d);
+}
+
+/** Marca o desmarca una tarea. Si se repite, tacharla crea la siguiente y desmarcarla la retira (si sigue sin hacer). */
+export function setTaskDone(tasks: Task[], id: string, done: boolean, now: number, makeId: () => string): Task[] {
+  const t = tasks.find((x) => x.id === id); if (!t || t.done === done) return tasks;
+  if (!done) {
+    const back = t.next ? tasks.find((x) => x.id === t.next && !x.done) : undefined;
+    return tasks.filter((x) => x !== back).map((x) => (x.id === id ? { ...x, done: false, doneAt: null, next: null, repeat: back?.repeat ?? x.repeat ?? null } : x));
+  }
+  if (!t.repeat) return tasks.map((x) => (x.id === id ? { ...x, done: true, doneAt: now } : x));
+  const nid = makeId();
+  // La hecha queda en el historial sin repetición; la nueva la hereda.
+  return [...tasks.map((x) => (x.id === id ? { ...x, done: true, doneAt: now, repeat: null, next: nid } : x)), { ...t, id: nid, createdAt: now, pomos: 0, due: nextRepeatDay(t.due, t.repeat, dayKey(new Date(now))), next: null }];
 }
 
 export function newTask(id: string, title: string, now: number, extra: Partial<Task> = {}): Task {
