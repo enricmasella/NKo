@@ -817,3 +817,41 @@ button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
 .temper .small { color: var(--ink-3); }
 .temper[aria-checked="true"] { border-color: var(--ink); background: rgba(185, 143, 102, 0.1); }
 .temper[aria-checked="true"]::after { content: ""; position: absolute; right: 10px; top: 10px; width: 10px; height: 10px; border-radius: 2px; background: var(--seal); transform: rotate(8deg); }
+/* Ronda 11 · plan del día: botón para abrir el formulario (solo en estrecho), hueco propuesto, cinta que se pega, tachado que se traza */
+.add-block { display: none; margin-top: 10px; width: 100%; }
+@container (max-width: 480px) {
+  .add-block { display: block; }
+  .block-form:not([data-open]) { display: none; }
+}
+.strip-inner { cursor: copy; }
+.slot { position: absolute; left: 6px; right: 6px; border: 1.5px dashed var(--ink-3); border-radius: 3px; pointer-events: none; z-index: 1; animation: slot-in 220ms var(--ease-out); }
+.slot span { position: absolute; left: 8px; top: 3px; font-size: 11px; line-height: 1.3; color: var(--ink-2); }
+@keyframes slot-in { from { opacity: 0; transform: scaleY(0.6); transform-origin: top; } }
+.block { animation: tape-in 340ms var(--ease-out) both; }
+@keyframes tape-in { from { opacity: 0; transform: translateY(-6px) rotate(-0.8deg) scale(0.97); } }
+.block-title { position: relative; justify-self: start; max-width: 100%; }
+.block[data-done] .block-title { text-decoration: none; }
+.block-title::after { content: ""; position: absolute; left: 0; right: 0; top: 54%; height: 1.5px; background: var(--k); transform: scaleX(0); transform-origin: 0 50%; transition: transform 280ms var(--ease-out); }
+.block[data-done] .block-title::after { transform: scaleX(1); }
+.block-check { transition: background-color 200ms var(--ease-out), transform 200ms var(--ease-out); }
+.block-body:active .block-check { transform: scale(0.86); }
+@media (prefers-reduced-motion: reduce) { .block, .slot { animation: none; } .block-title::after { transition: none; } }
+/* Caracteres: cada ficha lleva su gesto; se mueve al pasar por encima y una vez al elegirla */
+.temper { grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+.temper .temper-g { grid-row: 1 / 3; color: var(--ink-3); transition: color 200ms; }
+.temper .small { grid-column: 2; }
+.temper:hover .temper-g, .temper[aria-checked="true"] .temper-g { color: var(--ink); }
+.tg-wave { stroke-dasharray: 36; stroke-dashoffset: 0; }
+.temper:hover .tg-wave, .temper[aria-checked="true"] .tg-wave { animation: tg-wave 1.6s ease-in-out 1; }
+@keyframes tg-wave { 0% { stroke-dashoffset: 36; } 100% { stroke-dashoffset: 0; } }
+.tg-hop circle { transform-box: fill-box; transform-origin: 50% 100%; }
+.temper:hover .tg-hop circle, .temper[aria-checked="true"] .tg-hop circle { animation: tg-hop 560ms var(--ease-out) 2; }
+@keyframes tg-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.2, 0.8); } 50% { transform: translateY(-6px) scale(0.92, 1.08); } }
+.tg-z text { opacity: 0.35; }
+.temper:hover .tg-z text, .temper[aria-checked="true"] .tg-z text { animation: tg-z 1.5s ease-out 1 both; }
+.temper:hover .tg-z text:nth-child(2), .temper[aria-checked="true"] .tg-z text:nth-child(2) { animation-delay: 0.2s; }
+.temper:hover .tg-z text:nth-child(3), .temper[aria-checked="true"] .tg-z text:nth-child(3) { animation-delay: 0.4s; }
+@keyframes tg-z { 0% { opacity: 0.1; } 40% { opacity: 1; } 100% { opacity: 0.5; } }
+.temper:hover .tg-pupils, .temper[aria-checked="true"] .tg-pupils { animation: tg-look 1.4s ease-in-out 1; }
+@keyframes tg-look { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2.5px); } 60% { transform: translateX(2.5px); } }
+@media (prefers-reduced-motion: reduce) { .temper .temper-g * { animation: none !important; } }

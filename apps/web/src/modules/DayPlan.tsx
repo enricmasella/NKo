@@ -20,6 +20,9 @@ export function DayPlan() {
   const from = Math.min(7 * 60, ...list.map((b) => Math.floor(b.start / 60) * 60));
   const to = 24 * 60;
   const strip = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [slot, setSlot] = useState<number | null>(null);
 
   useEffect(() => { const t = setInterval(() => setNow(minuteNow()), 30_000); return () => clearInterval(t); }, []);
   // Al abrir hoy, la tira se coloca en la hora actual.
@@ -40,7 +43,7 @@ export function DayPlan() {
     const start = parseHHMM(time);
     if (!title.trim() || start === null) return;
     addBlock({ day, start, mins, title, kind });
-    setTitle(""); setTime(hhmm(Math.min(23 * 60 + 30, start + mins)));
+    setTitle(""); setTime(hhmm(Math.min(23 * 60 + 30, start + mins))); setSlot(null); setFormOpen(false);
   };
 
   const done = list.filter((b) => b.done).length;
@@ -59,8 +62,9 @@ export function DayPlan() {
           <span className="tag">{list.length ? `${done}/${list.length} hechos · ${Math.round(planned / 6) / 10} h` : "sin plan"}</span>
         </div>
 
-        <form className="block-form" onSubmit={add}>
-          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="qué vas a hacer" maxLength={60} aria-label="nombre del bloque" />
+        <button className="btn add-block" aria-expanded={formOpen} onClick={() => { setFormOpen(!formOpen); if (!formOpen) requestAnimationFrame(() => titleRef.current?.focus()); }}>{formOpen ? "cerrar" : "+ añadir bloque"}</button>
+        <form className="block-form" data-open={formOpen ? "1" : undefined} onSubmit={add}>
+          <input ref={titleRef} className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="qué vas a hacer" maxLength={60} aria-label="nombre del bloque" />
           <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label="hora de inicio" step={300} />
           <select className="input" value={mins} onChange={(e) => setMins(+e.target.value)} aria-label="duración">
             {[15, 30, 45, 60, 90, 120, 180].map((m) => <option key={m} value={m}>{m < 60 ? `${m} min` : `${m / 60} h`}</option>)}
@@ -80,13 +84,22 @@ export function DayPlan() {
       </section>
 
       <div className="strip" ref={strip} style={{ ["--hour" as string]: `${HOUR}px` }}>
-        <div className="strip-inner" style={{ height: ((to - from) / 60) * HOUR }}>
+        {/* Tocar un hueco de la tira propone esa hora (en cuartos) y abre el formulario. */}
+        <div className="strip-inner" style={{ height: ((to - from) / 60) * HOUR }} onClick={(e) => {
+          const el = e.target as HTMLElement;
+          if (el.closest(".block")) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          const m = Math.max(0, Math.min(23 * 60 + 45, from + Math.floor((((e.clientY - r.top) / HOUR) * 60) / 15) * 15));
+          setTime(hhmm(m)); setSlot(m); setFormOpen(true);
+          requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true }));
+        }}>
           {Array.from({ length: (to - from) / 60 }, (_, i) => (
             <div key={i} className="hour" style={{ top: i * HOUR }}><span className="mono">{hhmm(from + i * 60)}</span></div>
           ))}
           {day === today && now >= from && <div className="now" style={{ top: ((now - from) / 60) * HOUR }} aria-hidden><span className="mono">{hhmm(now)}</span></div>}
           {list.map((b) => <Block key={b.id} b={b} from={from} lane={lanes.get(b.id) ?? { i: 0, n: 1 }} clash={clash.has(b.id)} live={day === today && now >= b.start && now < b.start + b.mins} onToggle={() => toggleBlock(b.id)} onRemove={() => removeBlock(b.id)} onMove={(m) => moveBlock(b.id, m)} />)}
-          {list.length === 0 && <p className="small strip-empty">Escribe arriba qué toca y a qué hora. Te aviso cuando empiece cada bloque.</p>}
+          {slot !== null && <div className="slot" style={{ top: ((slot - from) / 60) * HOUR, height: (mins / 60) * HOUR - 3 }} aria-hidden><span className="mono">{hhmm(slot)}</span></div>}
+          {list.length === 0 && <p className="small strip-empty">Toca una hora para poner algo ahí, o escríbelo arriba. Te aviso cuando empiece cada bloque.</p>}
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { Empty } from "../components/Empty";
 import { useStore } from "../store";
 import { content, speciesById } from "../content";
-import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook, ROOM_PROPS, TEMPERS } from "../look";
+import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook, ROOM_PROPS, TEMPERS, type Temper } from "../look";
 import { Pet } from "../components/Pet";
 
 const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
@@ -77,7 +77,8 @@ export function Style() {
         <div className="card-head"><h2 className="h2">Carácter</h2><span className="tag">cambia sus gestos y cómo pasea</span></div>
         <div className="tempers" role="radiogroup" aria-label="carácter">
           {TEMPERS.map((t) => (
-            <button key={t.id} role="radio" aria-checked={look.temper === t.id} className="temper" onClick={() => setLook({ temper: t.id })}>
+            <button key={t.id} role="radio" aria-checked={look.temper === t.id} className="temper" onClick={() => { if (look.temper !== t.id) useStore.getState().say(TEMPER_LINE[t.id], 4000); setLook({ temper: t.id }); }}>
+              <TemperGlyph id={t.id} />
               <span className="temper-name">{t.name}</span>
               <span className="small">{t.hint}</span>
             </button>
@@ -142,5 +143,19 @@ export function Style() {
         </div>
       </section>
     </div>
+  );
+}
+
+const TEMPER_LINE: Record<Temper, string> = { tranquila: "Vale. Con calma.", inquieta: "¡Vamos, vamos, vamos!", dormilona: "Mmm… cinco minutos más.", curiosa: "¿Qué es eso? ¿Y eso de ahí?" };
+
+/** Un gesto pequeño por carácter, en tinta: se mueve al pasar por encima y en el elegido. */
+function TemperGlyph({ id }: { id: Temper }) {
+  return (
+    <svg className="temper-g" data-t={id} viewBox="0 0 32 20" width="32" height="20" aria-hidden>
+      {id === "tranquila" && <path className="tg-wave" d="M2 12 Q9 6 16 12 T30 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />}
+      {id === "inquieta" && <g className="tg-hop"><circle cx="16" cy="12" r="4" fill="currentColor" /><path d="M6 18 H26" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></g>}
+      {id === "dormilona" && <g className="tg-z" fill="currentColor" fontFamily="var(--mono)"><text x="6" y="17" fontSize="10">z</text><text x="14" y="12" fontSize="8">z</text><text x="21" y="7" fontSize="6">z</text></g>}
+      {id === "curiosa" && <g className="tg-eyes"><circle cx="10" cy="10" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="22" cy="10" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><g className="tg-pupils"><circle cx="10" cy="10" r="2" fill="currentColor" /><circle cx="22" cy="10" r="2" fill="currentColor" /></g></g>}
+    </svg>
   );
 }
