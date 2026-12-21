@@ -2,6 +2,7 @@ import { useEffect, type JSX } from "react";
 import { getChapter, getNode, nextChapter } from "@nko/core";
 import { useStore } from "../store";
 import { content } from "../content";
+import { District } from "../components/District";
 
 export function Story() {
   const pet = useStore((s) => s.pet)!;
@@ -34,13 +35,13 @@ export function Story() {
 
   return (
     <div className="module-enter">
-      <header>
+      <header className="story-head">
+        <District id={ch.id} kind={node.type} />
         <span className="tag">capítulo {String(idx + 1).padStart(2, "0")}/{String(content.chapters.length).padStart(2, "0")}</span>
         <h1 className="h1">{ch.title}</h1>
         <p className="lede">Nekópolis · {ch.district}{replay ? " · repetición sin recompensas" : ""}</p>
       </header>
 
-      <District id={ch.id} kind={node.type} />
       <section className="story-paper" key={node.id}>
         {node.speaker && <div className="story-speaker mono">{node.speaker}</div>}
         <p className="story-text">{node.text}</p>
@@ -102,32 +103,5 @@ function Beads({ nodes, at }: { nodes: string[]; at: string }) {
     <div className="beads" role="img" aria-label={`escena ${i + 1} de ${nodes.length}`}>
       {nodes.map((n, k) => <i key={n} data-s={k < i ? "done" : k === i ? "now" : "todo"} />)}
     </div>
-  );
-}
-
-/** Lo que se ve por el shoji en cada distrito, dibujado como el resto de la habitación. */
-function District({ id, kind }: { id: string; kind: string }) {
-  const ink = "#2b2521", wood = "#8a6649", paper = "#f2d8a6";
-  const scene: Record<string, JSX.Element> = {
-    cap1: <g>
-      {[[20, 70, 70], [110, 60, 80], [210, 75, 60], [290, 55, 90]].map(([x, h, w], i) => <g key={i}><rect x={x} y={150 - h!} width={w} height={h} fill={ink} opacity="0.16" /><path d={`M${x! - 6} ${150 - h!} h${w! + 12} l-8 -14 h${-w! + 4} Z`} fill="#c8553d" opacity="0.5" /></g>)}
-      <path d="M0 40 Q100 60 200 38 T400 44" stroke={ink} strokeWidth="1.5" fill="none" opacity="0.5" />
-      {[40, 90, 140, 250, 330].map((x) => <circle key={x} cx={x} cy={46 + (x % 3) * 4} r="5" fill="#f7dca0" stroke={wood} strokeWidth="1.5" />)}
-    </g>,
-    cap2: <g>
-      {[[40, 120], [100, 150], [170, 100], [240, 160], [320, 130]].map(([x, h], i) => <g key={i}><rect x={x} y={150 - h!} width="46" height={h} fill={ink} opacity={0.12 + i * 0.03} />{Array.from({ length: Math.floor(h! / 18) }, (_, k) => <rect key={k} x={x! + 8} y={150 - h! + 8 + k * 18} width="30" height="6" fill="#fff" opacity="0.35" />)}</g>)}
-    </g>,
-    cap3: <g>
-      {[30, 110, 190, 270].map((x) => <g key={x}><rect x={x} y="20" width="60" height="130" fill={ink} opacity="0.2" />{Array.from({ length: 7 }, (_, k) => <g key={k}><rect x={x + 6} y={28 + k * 17} width="48" height="11" fill={ink} opacity="0.25" /><circle cx={x + 48} cy={33 + k * 17} r="2" fill={k % 3 ? "#7fe0c8" : "#c8553d"} className="rack-led" style={{ animationDelay: `${(x + k * 70) % 900}ms` }} /></g>)}</g>)}
-      <path d="M0 150 Q80 120 160 148 T330 140 T400 150" stroke={ink} strokeWidth="2" fill="none" opacity="0.4" />
-    </g>,
-  };
-  return (
-    <svg className="district" data-kind={kind} viewBox="0 0 400 160" role="img" aria-label="ilustración del distrito">
-      <rect width="400" height="160" fill={paper} />
-      {scene[id] ?? scene.cap1}
-      <path d="M133 0 V160 M266 0 V160 M0 80 H400" stroke={wood} strokeWidth="5" />
-      <rect x="2.5" y="2.5" width="395" height="155" fill="none" stroke={wood} strokeWidth="5" />
-    </svg>
   );
 }

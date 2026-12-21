@@ -24,14 +24,16 @@ export function Onboarding() {
     e.preventDefault();
     if (stamped) return;
     setStamped(true);
+    // En el móvil el sello queda abajo: se sube a ver cómo se enciende la luz.
+    (e.currentTarget as HTMLElement).closest(".onb2")?.scrollTo({ top: 0, behavior: "smooth" });
     // El sello cae, y luego la mascota sale de la caja.
-    setTimeout(() => adopt(name || sp.name, species, coat), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650);
+    setTimeout(() => adopt(name || sp.name, species, coat), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1500);
   };
 
   return (
-    <div className="onb2">
+    <div className="onb2" data-stamped={stamped ? "1" : undefined}>
       <div className="room-world">
-        <RoomStage active={null} onOpen={() => {}} night={hour >= 20 || hour < 7} focusing={false} alert={{}} deco={look.room} field={look.field} still>
+        <RoomStage active={null} onOpen={() => {}} night={hour >= 20 || hour < 7} focusing={false} alert={{}} deco={look.room} field={look.field} arrival={stamped ? "open" : "wait"}>
           <div className="onb-pet" aria-hidden>
             <div className="onb-crate"><span className="mono">取扱注意 · frágil</span></div>
             <div className="onb-pet-inner" key={species + coat}>

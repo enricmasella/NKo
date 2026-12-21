@@ -3,7 +3,7 @@ import type { Module } from "../store";
 
 /** El objeto de la habitación que abre cada módulo, en pequeño, para la cabecera del panel. */
 export function Glyph({ m }: { m: Module }) {
-  const ink = "#2b2521", wood = "#b8916a", woodD = "#8a6649", seal = "#c8553d", paper = "#f8f2e6";
+  const ink = "var(--glyph-ink, #2b2521)", wood = "#b8916a", woodD = "#8a6649", seal = "#c8553d", paper = "#f8f2e6";
   const g: Record<Module, ReactNode> = {
     care: <g><path d="M8 26 Q8 38 22 38 Q36 38 36 26 Z" fill={seal} stroke={ink} strokeWidth="2" /><ellipse cx="22" cy="26" rx="14" ry="4" fill="#f3ead8" stroke={ink} strokeWidth="2" /><path className="g-steam" d="M17 18 q3 -4 0 -8 M25 18 q3 -4 0 -8" stroke={woodD} strokeWidth="2" fill="none" strokeLinecap="round" /></g>,
     focus: <g><path d="M22 2 V8" stroke={ink} strokeWidth="2" /><rect x="16" y="8" width="12" height="4" rx="1.5" fill={ink} /><ellipse className="g-glow" cx="22" cy="24" rx="12" ry="12" fill="#f7dca0" stroke={woodD} strokeWidth="2" /><path d="M11 20 Q22 23 33 20 M11 28 Q22 31 33 28" stroke={woodD} strokeWidth="1.4" fill="none" /><rect x="17" y="35" width="10" height="4" rx="1.5" fill={ink} /></g>,

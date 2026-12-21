@@ -34,7 +34,7 @@ export function Deck() {
     <div className="module-enter">
       <header>
         <h1 className="h1">Tu build.</h1>
-        <p className="lede">Atributos, perks de rol, cyberware por sistema del cuerpo y hacks. Cada implante resta Ternura: si baja mucho, se vuelve fría.</p>
+        <p className="lede">Cada implante resta ternura. Si baja mucho, se vuelve fría.</p>
       </header>
 
       <section className="card spec" aria-label="estadísticas de combate">
@@ -58,7 +58,7 @@ export function Deck() {
                 <div key={a} className="card" style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: 12, alignItems: "center", padding: "10px 14px" }}>
                   <div><div className="card-title">{ATTR[a][0]}</div><div className="muted small">{ATTR[a][1]}</div></div>
                   <div className="row" style={{ gap: 3 }} aria-label={`${b.attributes[a]} de 20`}>
-                    {Array.from({ length: 20 }, (_, i) => <span key={i} style={{ width: 5, height: 14, borderRadius: 1, background: i < b.attributes[a] ? "var(--accent)" : "#e8e1d4", transition: "background-color 300ms" }} />)}
+                    {Array.from({ length: 20 }, (_, i) => <span key={i} style={{ width: 5, height: 14, borderRadius: 1, background: i < b.attributes[a] ? "var(--accent)" : "var(--track)", transition: "background-color 300ms" }} />)}
                   </div>
                   <button className="btn sm" disabled={b.attributePoints <= 0 || b.attributes[a] >= 20} onClick={() => dispatch({ type: "alloc", attr: a })} aria-label={`subir ${ATTR[a][0]}`}>+</button>
                 </div>

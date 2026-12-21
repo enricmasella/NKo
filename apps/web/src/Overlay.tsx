@@ -19,10 +19,14 @@ export function Overlay() {
   const [reaction, setReaction] = useState<"pet" | "jump" | null>(null);
   const [walking, setWalking] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const ground = useRef<HTMLDivElement>(null);
+  const [day, setDay] = useState(() => dayLight());
+  useEffect(() => { const id = setInterval(() => setDay(dayLight()), 10 * 60_000); return () => clearInterval(id); }, []);
   const x = useRef(new Spring(300, 14, 9));
   const yDrag = useRef<number | null>(null);
   // Altura sobre el suelo (negativa = arriba) y su velocidad: al soltarla cae con gravedad y rebota un poco.
-  const air = useRef({ y: 0, vy: 0, falling: false });
+  // Al arrancar entra cayendo desde arriba.
+  const air = useRef(prefersReducedMotion() ? { y: 0, vy: 0, falling: false } : { y: -window.innerHeight * 0.75, vy: 0, falling: true });
   const dangle = useRef(new Spring(0, 90, 7));
   const lastDragX = useRef<{ x: number; t: number } | null>(null);
   const drag = useRef<{ dx: number; moved: boolean } | null>(null);
@@ -39,6 +43,7 @@ export function Overlay() {
   // Paseo: elige destinos al azar. Control de velocidad con aceleración limitada:
   // arranca y frena con suavidad (sin el tirón del muelle recortado), balanceo y pasos según la velocidad.
   const walkingRef = useRef(false);
+  const dayRef = useRef(day.side); dayRef.current = day.side;
   const turn = useRef(new Spring(1, 120, 16));
   useEffect(() => {
     const reduce = prefersReducedMotion();
@@ -118,6 +123,8 @@ export function Overlay() {
         box.current.style.transform = `translate3d(${(pos.value - size / 2).toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0) rotate(${(lean + swing).toFixed(2)}deg)`;
         box.current.style.transformOrigin = drag.current ? "50% 12%" : "50% 100%";
         box.current.style.setProperty("--turn", turn.current.value.toFixed(3));
+        // La sombra se queda en el suelo: cuanto más alta está, más pequeña, tenue y desplazada por la luz.
+        if (ground.current) { const up = Math.min(1, -Math.min(0, y + bob) / 420), g = ground.current.style; g.transform = `translate3d(${(pos.value - size / 2 + dayRef.current * (10 + up * 90)).toFixed(1)}px, 0, 0) scale(${(1 - up * 0.55).toFixed(3)}, ${(1 - up * 0.4).toFixed(3)})`; g.opacity = (1 - up * 0.75).toFixed(3); }
       }
       stop = nextFrame(frame);
     };
@@ -214,14 +221,21 @@ export function Overlay() {
 
   return (
     <div style={{ position: "fixed", inset: 0, pointerEvents: "none" }}>
-      <div ref={box} style={{ position: "absolute", left: 0, bottom: 0, width: size, height: size, pointerEvents: "auto", cursor: "grab" }}
+      <div ref={ground} className="ground-shadow" style={{ width: size, height: size * 0.16 }} aria-hidden />
+      <div ref={box} className="overlay-pet" style={{ position: "absolute", left: 0, bottom: 0, width: size, height: size, pointerEvents: "auto", cursor: "grab" }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onDoubleClick={() => bridge()?.openApp()} onContextMenu={(e) => { e.preventDefault(); bridge()?.showMenu(); }}>
         {bubble && <div className="bubble" style={{ bottom: size - 6, position: "absolute", whiteSpace: "normal", width: "max-content", maxWidth: 260 }}>{bubble}</div>}
         {(pet.care.sleeping) && <div className="zzz" aria-hidden><span>z</span><span>z</span><span>z</span></div>}
-        <div style={{ transform: "scaleX(var(--turn, 1))", transformOrigin: "50% 100%" }}>
+        <div style={{ transform: "scaleX(var(--turn, 1))", transformOrigin: "50% 100%", filter: day.filter }}>
           <Pet ambient="#7d8a86" species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={currentMood(pet.care)} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size} />
         </div>
       </div>
     </div>
   );
+}
+
+/** Luz del escritorio según la hora: de qué lado cae la sombra (−1…1) y tinte de la mascota (cálida al atardecer, apagada de noche). */
+function dayLight(d = new Date()): { side: number; filter: string } {
+  const h = d.getHours() + d.getMinutes() / 60, side = Math.max(-1, Math.min(1, (h - 13) / 6));
+  return { side, filter: h < 6.5 || h >= 21 ? "brightness(.9) saturate(.94)" : h < 8.5 || h >= 17 ? "sepia(.1) saturate(1.06)" : "none" };
 }

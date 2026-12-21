@@ -29,7 +29,6 @@ export function Focus() {
   const tasks = sortTasks(s.tasks, today);
   const water = s.wellbeing.water[today] ?? 0;
   const breakDue = needsBreak(s.wellbeing, now) && f.phase !== "focus";
-  const R = 92, C = 2 * Math.PI * R;
   const [tab, setTab] = useState<FocusTab>(takeTabHint);
   // La cabecera (cuenta atrás) puede pedir una pestaña aunque el panel ya esté abierto.
   useEffect(() => { sessionStorage.removeItem("nko:focus-tab"); const on = (e: Event) => setTab((e as CustomEvent<FocusTab>).detail); window.addEventListener("nko:focus-tab", on); return () => window.removeEventListener("nko:focus-tab", on); }, []);
@@ -39,7 +38,7 @@ export function Focus() {
     <div className="module-enter">
       <header>
         <h1 className="h1">Trabaja. Yo vigilo el reloj.</h1>
-        <p className="lede">Pomodoro, tarjetas de repaso, diario y apuntes. Cada bloque de foco le da créditos y experiencia, y se pone la cinta de estudiar.</p>
+        <p className="lede">Cada bloque de foco le da créditos y experiencia.</p>
       </header>
       <div className="tabstrip" role="tablist" onKeyDown={tabKeys}>
         {([["clock", "reloj"], ["day", "día"], ["tasks", "tareas"], ["cards", "tarjetas"], ["journal", "diario"], ["agenda", "agenda"], ["notes", "apuntes"], ["stats", "estadísticas"]] as const).map(([k, l]) => (
@@ -49,29 +48,23 @@ export function Focus() {
 
       {tab === "clock" && <>
 
-      <section className="card focus-card" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 24, alignItems: "center" }}>
-        <svg width="210" height="210" viewBox="0 0 210 210" className="ring" aria-hidden>
-          <circle cx="105" cy="105" r={R} fill="none" stroke="#efe9df" strokeWidth="6" />
-          <circle cx="105" cy="105" r={R} fill="none" stroke="var(--accent)" strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - progress)} />
-          {Array.from({ length: 60 }, (_, i) => <line key={i} x1="105" y1="8" x2="105" y2={i % 5 ? 11 : 15} stroke="#d3c9b8" strokeWidth="1.5" transform={`rotate(${i * 6} 105 105)`} />)}
-        </svg>
-        <div>
-          <span className="tag">{PHASE[f.phase]}{f.paused ? " · pausa" : ""} · ciclo {f.cycle % s.focusSettings.longEvery}/{s.focusSettings.longEvery}</span>
-          <div className="timer num" aria-live="polite">{String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}</div>
-          <div className="ring-bar" aria-hidden><span style={{ transform: `scaleX(${progress})` }} /></div>
-          <div className="row" style={{ marginTop: 14 }}>
-            {f.phase === "idle" && <button className="btn primary" onClick={() => { askNotif(); s.focusStart(label, f.taskId); }}>empezar foco</button>}
-            {f.phase !== "idle" && !f.paused && <button className="btn" onClick={s.focusPause}>pausa</button>}
-            {f.phase !== "idle" && f.paused && <button className="btn primary" onClick={s.focusResume}>seguir</button>}
-            {f.phase !== "idle" && <button className="btn ghost" onClick={s.focusStop}>parar</button>}
-          </div>
-          <div className="row" style={{ marginTop: 12 }}>
-            <input className="input" style={{ flex: 1, minWidth: 0 }} placeholder="asignatura o proyecto" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} aria-label="etiqueta de la sesión" />
-            <select className="select" value={f.taskId ?? ""} onChange={(e) => useStore.setState({ focus: { ...f, taskId: e.target.value || null } })} aria-label="tarea">
-              <option value="">sin tarea</option>
-              {s.tasks.filter((t) => !t.done).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-            </select>
-          </div>
+      <section className="clock" data-phase={f.phase} data-paused={f.paused || undefined}>
+        <div className="clock-n num" role="timer" aria-label={`${mm} minutos y ${ss} segundos`}>{String(mm).padStart(2, "0")}<i>:</i>{String(ss).padStart(2, "0")}</div>
+        <div className="clock-line" aria-hidden><span style={{ transform: `scaleX(${progress})` }} /></div>
+        <div className="clock-foot mono">
+          <span>{PHASE[f.phase]}{f.paused ? " · pausa" : ""}</span>
+          <span className="clock-cycles" role="img" aria-label={`ciclo ${f.cycle % s.focusSettings.longEvery} de ${s.focusSettings.longEvery}`}>{Array.from({ length: s.focusSettings.longEvery }, (_, i) => <i key={i} data-on={i < f.cycle % s.focusSettings.longEvery || undefined} />)}</span>
+        </div>
+        <div className="clock-go">
+          <input className="input" placeholder="asignatura o proyecto" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} aria-label="etiqueta de la sesión" />
+          <select className="select" value={f.taskId ?? ""} onChange={(e) => useStore.setState({ focus: { ...f, taskId: e.target.value || null } })} aria-label="tarea">
+            <option value="">sin tarea</option>
+            {s.tasks.filter((t) => !t.done).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+          </select>
+          {f.phase === "idle" && <button className="btn primary" onClick={() => { askNotif(); s.focusStart(label, f.taskId); }}>empezar foco</button>}
+          {f.phase !== "idle" && !f.paused && <button className="btn" onClick={s.focusPause}>pausa</button>}
+          {f.phase !== "idle" && f.paused && <button className="btn primary" onClick={s.focusResume}>seguir</button>}
+          {f.phase !== "idle" && <button className="btn ghost" onClick={s.focusStop}>parar</button>}
         </div>
       </section>
 
@@ -126,7 +119,7 @@ export function Focus() {
       <section className="card">
           <div className="card-head"><span className="card-title">Agua</span><span className="mono num">{water}/{s.wellbeing.waterGoal}</span></div>
           <div className="row" style={{ gap: 4, margin: "12px 0" }}>
-            {Array.from({ length: s.wellbeing.waterGoal }, (_, i) => <span key={i} style={{ width: 16, height: 24, borderRadius: 3, border: "1px solid var(--line-2)", background: i < water ? "#8b6243" : "transparent", transition: "background-color 300ms" }} />)}
+            {Array.from({ length: s.wellbeing.waterGoal }, (_, i) => <span key={i} style={{ width: 16, height: 24, borderRadius: 3, border: "1px solid var(--line-2)", background: i < water ? "var(--accent)" : "transparent", transition: "background-color 300ms" }} />)}
           </div>
           <div className="row"><button className="btn sm" onClick={() => s.drinkWater(1)}>+1 vaso</button><button className="btn sm ghost" onClick={() => s.drinkWater(-1)}>−1</button></div>
       </section>

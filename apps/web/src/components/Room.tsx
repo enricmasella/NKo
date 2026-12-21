@@ -91,7 +91,7 @@ class Pendulum {
   step(dt: number) { const acc = -this.k * this.a - this.c * this.w; this.w += acc * dt; this.a += this.w * dt; }
 }
 
-export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_ROOM, field = "kinari", children, still = false }: { active: Module | null; onOpen: (m: Module) => void; night: boolean; focusing: boolean; alert: Partial<Record<Module, boolean>>; deco?: RoomLook; field?: Look["field"]; children?: ReactNode; still?: boolean }) {
+export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_ROOM, field = "kinari", children, still = false }: { active: Module | null; onOpen: (m: Module) => void; night: boolean; focusing: boolean; alert: Partial<Record<Module, boolean>>; deco?: RoomLook; field?: Look["field"]; children?: ReactNode; still?: boolean; /** solo la 3D: bienvenida */ arrival?: "wait" | "open" }) {
   const [tall, setTall] = useState(() => typeof window !== "undefined" && window.innerHeight > window.innerWidth * 1.1);
   const svg = useRef<SVGSVGElement>(null);
   const lanternG = useRef<SVGGElement>(null), lanternRope = useRef<SVGPathElement>(null);

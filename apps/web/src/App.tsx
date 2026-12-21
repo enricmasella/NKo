@@ -134,7 +134,7 @@ function Device() {
   const alert = { battle: !!(s.battle && !s.battle.state.done), deck: pet.build.attributePoints > 0 || pet.build.perkPoints > 0 };
 
   return (
-    <div className="room-app" data-open={s.panel ? "1" : "0"} data-night={night ? "1" : "0"}>
+    <div className="room-app" data-open={s.panel ? "1" : "0"} data-night={night ? "1" : "0"} data-focusing={focusing ? "1" : undefined}>
       <div className="room-world">
         <RoomStage active={s.panel ? s.module : null} onOpen={s.setModule} night={night} focusing={focusing} alert={alert} deco={s.look.room} field={s.look.field}>
           <div className="pet-zone"><PetStage size={tall ? 135 : 200} /></div>
@@ -185,7 +185,20 @@ function Device() {
       </section>
       <BreakCoach />
       <Quick />
-      {!s.panel && <p className="room-hint mono">toca un objeto de la habitación · 1-8</p>}
+      {focusing && !s.panel && (
+        <div className="scene-clock">
+          <span className="scene-clock-n num" role="timer">{String(Math.floor(rem / 60000)).padStart(2, "0")}:{String(Math.floor((rem % 60000) / 1000)).padStart(2, "0")}</span>
+          <span className="scene-clock-row mono">
+            <span>{s.focus.phase === "focus" ? s.focus.label || "foco" : "descanso"}</span>
+            <button onClick={s.focus.paused ? s.focusResume : s.focusPause}>{s.focus.paused ? "seguir" : "pausa"}</button>
+            <button onClick={s.focusStop}>parar</button>
+          </span>
+        </div>
+      )}
+      <nav className="rail" aria-label="secciones" inert={s.panel}>
+        {MODULE_ORDER.map((m) => <button key={m} onClick={() => s.setModule(m)} data-alert={(alert as Partial<Record<Module, boolean>>)[m] || undefined}><Glyph m={m} />{MODULE_NAMES[m]}</button>)}
+      </nav>
+      {!s.panel && !focusing && <p className="room-hint mono">toca un objeto de la habitación · 1-8</p>}
       <Toasts />
     </div>
   );

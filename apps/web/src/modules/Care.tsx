@@ -33,7 +33,7 @@ export function Care() {
     <div className="module-enter">
       <header>
         <h1 className="h1">Lo básico, cada día.</h1>
-        <p className="lede">Las necesidades bajan con el tiempo real, también con la app cerrada. Cuidarla da ventaja en combate: más batería, primer turno completo y menos glitches.</p>
+        <p className="lede">Bajan con el tiempo real. Bien cuidada, pelea mejor.</p>
       </header>
 
       {(pet.build.attributePoints > 0 || pet.build.perkPoints > 0) && (

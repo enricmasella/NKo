@@ -64,7 +64,7 @@ export function Net() {
     <div className="module-enter">
       <header>
         <h1 className="h1">Amigos y copias.</h1>
-        <p className="lede">Comparte tu código de fantasma: tus amigos pueden retar a tu build aunque estés desconectada. Las cuentas y la sincronización móvil ↔ PC van por el servidor gratuito.</p>
+        <p className="lede">Con tu código de fantasma, tus amigos retan a tu build aunque no estés.</p>
       </header>
 
       <Handoff />

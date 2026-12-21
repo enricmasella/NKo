@@ -124,3 +124,10 @@
   con modelos y texturas CC0 de Poly Haven (planta, suculenta, tatami, cedro), exportada a `public/room/room.glb` (≈1,6 MB) y montada con three.js.
   Sin tarjeta gráfica o si va lenta, vuelve la habitación SVG. CSP: `connect-src` admite `blob:` (texturas internas del GLB).
 - Impacto: three.js va en un trozo aparte que solo se carga con WebGL; las pruebas de la habitación SVG se lanzan sin WebGL.
+
+## 2026-12-21 · Imagen de cine en la habitación 3D
+- Problema: NK pide el diseño «a nivel cinematográfico»; la habitación era una maqueta con luz plana sobre fondo liso.
+- Opciones: EffectComposer con pases sueltos · luz horneada en Blender · revelado propio en pocas pasadas.
+- Decisión: revelado propio (`room3d/post.ts`): oclusión y haces en una sola pasada a media resolución. La luz horneada no sirve porque cambia con la hora.
+  Las sombras solo se recalculan cuando algo cambia. En pantalla estrecha las etiquetas del 3D se cambian por un raíl abajo.
+- Impacto: sin dependencias ni descargas nuevas. Los planos de cámara y las horas se ajustan en `shots.ts` y `light.ts`.

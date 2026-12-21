@@ -32,7 +32,7 @@ export function Style() {
     <div className="module-enter">
       <header>
         <h1 className="h1">Hazla tuya.</h1>
-        <p className="lede">Pelaje, ojos, ropa, LEDs del cyberware y la propia habitación. Los cambios se ven en directo detrás del papel.</p>
+        <p className="lede">Los cambios se ven en directo en la habitación.</p>
       </header>
 
       <section>
