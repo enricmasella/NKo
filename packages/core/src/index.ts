@@ -9,3 +9,4 @@ export * from "./story";
 export * from "./enemy";
 export * from "./focus";
 export * from "./ghost";
+export * from "./study";

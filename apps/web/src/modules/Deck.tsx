@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tabKeys } from "../components/tabs";
 import { Empty } from "../components/Empty";
 import { capacity, combatStats, deckSize, PERK_TIERS, SLOT_COUNTS, ternura, usedCapacity, type AttributeId, type SlotId } from "@nko/core";
 import { useStore } from "../store";
@@ -43,9 +44,9 @@ export function Deck() {
         ))}
       </section>
 
-      <div className="row" role="tablist">
+      <div className="tabstrip" role="tablist" onKeyDown={tabKeys}>
         {([["attr", "atributos y perks"], ["ware", "cyberware"], ["hacks", "hacks"]] as const).map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={`btn sm ${tab === k ? "primary" : "ghost"}`} onClick={() => setTab(k)}>{l}</button>
+          <button key={k} role="tab" aria-selected={tab === k} className="tab" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
 

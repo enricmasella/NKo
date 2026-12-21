@@ -4,7 +4,7 @@ import {
   advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
   pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
   type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
-  type GhostCard, type Habit, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
+  type GhostCard, type Habit, type Card, type JournalEntry, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
 } from "@nko/core";
 import { content } from "./content";
 import { DEFAULT_LOOK, FIELDS, type Look , DEFAULT_ROOM, ROOM_PROPS } from "./look";
@@ -39,6 +39,8 @@ interface Data {
   rivals: GhostCard[];
   notes: Note[];
   reminders: Reminder[];
+  cards: Card[];
+  journal: JournalEntry[];
 }
 
 interface UI {
@@ -79,6 +81,11 @@ interface Actions {
   addHabit(name: string, icon: string): void;
   toggleHabitToday(id: string): void;
   removeHabit(id: string): void;
+  addCards(deck: string, items: { front: string; back: string }[]): number;
+  reviewCard(id: string, knew: boolean): void;
+  removeCard(id: string): void;
+  removeDeck(deck: string): void;
+  saveJournal(mood: JournalEntry["mood"], text: string): void;
   drinkWater(delta?: number): void;
   tookBreak(): void;
   // combate
@@ -112,6 +119,8 @@ const initialData = (): Data => ({
   rivals: [],
   notes: [],
   reminders: [],
+  cards: [],
+  journal: [],
 });
 
 const MAX_EVENTS = 1000;
@@ -268,6 +277,33 @@ export const useStore = create<Store>()(
         if (h && !wasDone) get().dispatch({ type: "reward", credits: 3, xp: 3 });
       },
       removeHabit: (id) => set((s) => ({ habits: s.habits.filter((h) => h.id !== id) })),
+      addCards(deck, items) {
+        const today = dayKey(new Date());
+        const room = Math.max(0, 2000 - get().cards.length); // tope: 2000 tarjetas
+        const add = items.slice(0, room).map((x) => newCard(uid("cd_"), deck, x.front, x.back, today)).filter((c) => c.front && c.back);
+        if (add.length) set((s) => ({ cards: [...s.cards, ...add] }));
+        if (add.length < items.length) get().toast("has llegado al máximo de tarjetas", "warn");
+        return add.length;
+      },
+      reviewCard(id, knew) {
+        const today = dayKey(new Date());
+        const c = get().cards.find((x) => x.id === id);
+        if (!c) return;
+        set((s) => ({ cards: s.cards.map((x) => (x.id === id ? reviewCardCore(x, knew, today) : x)) }));
+        // Una tarjeta que sube a la caja de dominadas da un poco de experiencia (sin créditos: no se puede farmear).
+        if (knew && c.box === 3) get().dispatch({ type: "reward", credits: 0, xp: 1 });
+      },
+      removeCard: (id) => set((s) => ({ cards: s.cards.filter((c) => c.id !== id) })),
+      removeDeck: (deck) => set((s) => ({ cards: s.cards.filter((c) => c.deck !== deck) })),
+      saveJournal(mood, text) {
+        const day = dayKey(new Date());
+        const first = !get().journal.some((j) => j.day === day);
+        set((s) => ({ journal: upsertJournal(s.journal, { day, mood, text }) }));
+        if (first) {
+          get().dispatch({ type: "reward", credits: 2, xp: 2 });
+          get().say(mood <= 2 ? pick(["Gracias por contármelo. Hoy vamos despacio.", "Día gris. Me quedo cerca."]) : mood >= 4 ? pick(["¡Así me gusta!", "Apuntado. Buen día."]) : "Apuntado.", 3000);
+        }
+      },
       drinkWater(delta = 1) {
         const day = dayKey(new Date());
         set((s) => {
@@ -344,7 +380,7 @@ export const useStore = create<Store>()(
         if (Array.isArray(p.events)) safe.events = p.events;
         // Rivales: cada tarjeta pasa las mismas reglas que al importarla (ids reales, puntos posibles…).
         if (Array.isArray(p.rivals)) safe.rivals = p.rivals.filter((r: unknown) => parseGhost(r, content).ok).slice(-30);
-        for (const k of ["sessions", "tasks", "habits", "notes", "reminders"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
+        for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;
         return { ...current, ...safe };

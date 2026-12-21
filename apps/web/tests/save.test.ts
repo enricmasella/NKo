@@ -60,3 +60,12 @@ describe("tiempo real", () => {
     expect(fromWmo(95)).toBe("lluvia");
   });
 });
+
+describe("tarjetas y diario en la partida", () => {
+  it("descarta fichas y entradas manipuladas", async () => {
+    const { cleanList } = await import("../src/save");
+    const ok = { id: "cd_1", deck: "bio", front: "q", back: "r", box: 2, due: "2026-12-21", reviews: 1, lapses: 0 };
+    expect(cleanList("cards", [ok, { ...ok, box: 9 }, { ...ok, due: "mañana" }, { ...ok, front: "x".repeat(301) }, "basura"])).toHaveLength(1);
+    expect(cleanList("journal", [{ day: "2026-12-21", mood: 3, text: "" }, { day: "2026-12-21", mood: 7, text: "" }, { day: "x", mood: 3, text: "" }])).toHaveLength(1);
+  });
+});

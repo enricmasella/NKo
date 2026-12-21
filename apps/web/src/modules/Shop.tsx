@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tabKeys } from "../components/tabs";
 import { useStore } from "../store";
 import { content } from "../content";
 import { SLOT } from "./Deck";
@@ -22,9 +23,9 @@ export function Shop() {
         <p className="lede">Todo se consigue jugando: créditos por cuidarla, por enfocarte y por ganar. Lo épico y legendario pide planos.</p>
         <div className="row mono" style={{ marginTop: 12 }}><span className="chip">{w.credits} créditos</span><span className="chip">{w.scrap} chatarra</span><span className="chip">{w.blueprints} planos</span></div>
       </header>
-      <div className="row" role="tablist">
+      <div className="tabstrip" role="tablist" onKeyDown={tabKeys}>
         {([["supplies", "provisiones"], ["ware", "cyberdoc"], ["hacks", "hacks"], ["wear", "ropa"]] as const).map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={`btn sm ${tab === k ? "primary" : "ghost"}`} onClick={() => setTab(k)}>{l}</button>
+          <button key={k} role="tab" aria-selected={tab === k} className="tab" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
 

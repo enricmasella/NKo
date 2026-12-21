@@ -626,3 +626,63 @@ input[type="checkbox"] { width: 16px; height: 16px; }
   .arena { grid-template-rows: auto 140px auto; }
 }
 .module h1:focus { outline: none; }
+
+/* ---------- Tarjetas (caja Leitner) ---------- */
+.leitner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 4px 0 14px; padding: 10px 10px 8px; background: var(--wood); border-radius: 4px; box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.12); }
+.leitner-slot { display: grid; justify-items: center; gap: 2px; background: #f3ead9; border-radius: 2px; padding: 8px 4px 6px; color: var(--ink); }
+.leitner-stack { position: relative; height: 34px; width: 70%; }
+.leitner-stack i { position: absolute; left: 0; right: 0; bottom: calc(var(--k) * 4px); height: 3px; background: #fffcf5; border-top: 1px solid var(--line-2); border-radius: 1px; }
+.tiny { font-size: 11px; }
+.deck-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line-2); }
+.deck-name { font-weight: 620; }
+.leader { flex: 1; border-bottom: 1px dotted var(--ink-3); transform: translateY(4px); opacity: 0.5; }
+.add-cards { display: grid; gap: 10px; margin-top: 14px; }
+.add-cards label { display: grid; gap: 4px; color: var(--ink-2); }
+.review { display: grid; gap: 14px; padding-top: 8px; }
+.ficha { position: relative; display: block; width: 100%; min-height: 220px; padding: 0; border: 0; background: transparent; perspective: 1200px; cursor: pointer; }
+.ficha-face { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; padding: 28px 24px; text-align: center; background: #fffcf5;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(122, 160, 190, 0.22) 31px 32px); border-top: 3px solid var(--seal);
+  border-radius: 3px; box-shadow: 0 2px 0 var(--line-2); backface-visibility: hidden; transition: transform 520ms var(--ease-out); --slop-allow: repeating-gradient-stripe; }
+.ficha-face.back { transform: rotateY(180deg); border-top-color: var(--ok); }
+.ficha[data-flipped] .front { transform: rotateY(-180deg); }
+.ficha[data-flipped] .back { transform: rotateY(0deg); }
+.ficha-q { font-size: 24px; font-weight: 660; letter-spacing: -0.02em; line-height: 1.25; }
+.ficha-a { font-size: 20px; line-height: 1.4; max-width: 40ch; }
+.review-actions .btn { flex: 1; }
+.review-actions .btn.ghost { flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) { .ficha-face { transition: opacity 120ms; } .ficha[data-flipped] .front { opacity: 0; transform: none; } .ficha-face.back { transform: none; opacity: 0; } .ficha[data-flipped] .back { opacity: 1; } }
+
+/* ---------- Diario y sonido ---------- */
+.moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+.mood { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border: 1px solid var(--line-2); border-radius: var(--r); background: transparent; color: var(--ink-2); cursor: pointer; transition: transform 160ms var(--ease-out), color 160ms, border-color 160ms; }
+.mood:hover { color: var(--ink); border-color: var(--ink-3); }
+.mood[data-on] { color: var(--seal-ink); border-color: var(--seal-ink); transform: translateY(-2px); }
+.mood:active { transform: translateY(1px); }
+.mood-grid { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 4px; }
+.mood-col { display: grid; grid-template-rows: repeat(7, 14px); gap: 3px; }
+.mood-col i { width: 14px; height: 14px; border-radius: 2px; background: var(--panel-2); }
+.mood-col i[data-today] { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+.mood-legend { gap: 4px; align-items: center; margin-top: 8px; }
+.mood-legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+.journal-list li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--line-2); }
+.ambient .row { flex-wrap: wrap; }
+.ambient-row { margin: 12px 0 8px; }
+@media (prefers-reduced-motion: reduce) { .mood, .mood[data-on] { transform: none; } }
+
+/* ---------- Pestañas: separadores de archivador, en una sola línea que se desliza ---------- */
+.tabstrip { display: flex; gap: 2px; margin: 18px 0 4px; border-bottom: 1px solid var(--line-2); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.tabstrip::-webkit-scrollbar { display: none; }
+.tab { flex: none; scroll-snap-align: start; min-height: 40px; padding: 0 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0; background: transparent;
+  font: inherit; font-size: 14px; font-weight: 560; color: var(--ink-2); cursor: pointer; position: relative; top: 1px; transition: color 160ms, background-color 160ms; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); background: var(--panel); border-color: var(--line-2); }
+.tab[aria-selected="true"]::before { content: ""; position: absolute; left: 10px; right: 10px; top: -1px; height: 2px; background: var(--seal); }
+.toast { max-width: min(360px, calc(100vw - 36px)); }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) {
+  .tab { min-height: 44px; }
+  .toasts { top: calc(12px + env(safe-area-inset-top)); bottom: auto; left: 18px; right: 18px; justify-items: center; }
+  .review-actions .kbd { display: none; }
+  .review-actions .btn { padding: 0 10px; }
+}
+.tabstrip + .card, .tabstrip + section.card { border-top: 0; padding-top: 18px; }
+.tabstrip { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }

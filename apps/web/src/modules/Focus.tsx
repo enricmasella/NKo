@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { tabKeys } from "../components/tabs";
+import { Cards } from "./Cards";
+import { Journal } from "./Journal";
+import { AmbientBar } from "../components/AmbientBar";
 import { dayKey, habitStreak, needsBreak, phaseMinutes, remainingMs, sortTasks } from "@nko/core";
 import { useStore } from "../store";
 import { Agenda, Notes, Stats } from "./Study";
@@ -25,7 +29,7 @@ export function Focus() {
   const water = s.wellbeing.water[today] ?? 0;
   const breakDue = needsBreak(s.wellbeing, now) && f.phase !== "focus";
   const R = 92, C = 2 * Math.PI * R;
-  const [tab, setTab] = useState<"clock" | "tasks" | "agenda" | "notes" | "stats">("clock");
+  const [tab, setTab] = useState<"clock" | "tasks" | "cards" | "journal" | "agenda" | "notes" | "stats">("clock");
   const askNotif = () => { if (typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission(); };
 
   return (
@@ -33,11 +37,11 @@ export function Focus() {
       <header>
         <span className="tag">módulo 02 · enfoque</span>
         <h1 className="h1">Trabaja. Yo vigilo el reloj.</h1>
-        <p className="lede">Pomodoro, tareas, agenda, apuntes y estadísticas de estudio. Cada bloque de foco le da créditos y experiencia, y mientras dura se pone la cinta de estudiar.</p>
+        <p className="lede">Pomodoro, tarjetas de repaso, diario y apuntes. Cada bloque de foco le da créditos y experiencia, y se pone la cinta de estudiar.</p>
       </header>
-      <div className="row" role="tablist">
-        {([["clock", "reloj"], ["tasks", "tareas"], ["agenda", "agenda"], ["notes", "apuntes"], ["stats", "estadísticas"]] as const).map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={`btn sm ${tab === k ? "primary" : "ghost"}`} onClick={() => setTab(k)}>{l}</button>
+      <div className="tabstrip" role="tablist" onKeyDown={tabKeys}>
+        {([["clock", "reloj"], ["tasks", "tareas"], ["cards", "tarjetas"], ["journal", "diario"], ["agenda", "agenda"], ["notes", "apuntes"], ["stats", "estadísticas"]] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className="tab" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
 
@@ -80,6 +84,8 @@ export function Focus() {
           <div className="row">{[[25, 5], [50, 10], [90, 20]].map(([a, b]) => <button key={a} className="btn sm" onClick={() => s.setFocusSettings({ focusMin: a, shortMin: b })}>{a}/{b}</button>)}</div>
         </div>
       </details>
+
+      <AmbientBar />
 
       {breakDue && (
         <section className="card" style={{ borderColor: "var(--warn)" }}>
@@ -144,6 +150,8 @@ export function Focus() {
       </section>
       </>}
 
+      {tab === "cards" && <Cards />}
+      {tab === "journal" && <Journal />}
       {tab === "agenda" && <Agenda now={now} />}
       {tab === "notes" && <Notes />}
       {tab === "stats" && <Stats now={now} />}
