@@ -1,3 +1,4 @@
+import { isNative } from "../native";
 import { useEffect, useRef, useState } from "react";
 import { currentMood, type SlotId } from "@nko/core";
 import { useStore } from "../store";
@@ -121,6 +122,18 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
     setTimeout(() => setReaction(null), 500);
   };
 
+  const elsewhere = (pet.location === "mobile" && !isNative()) || (pet.location === "desktop" && isNative());
+  if (elsewhere) {
+    return (
+      <div className="pet-stage" style={{ cursor: "default", bottom: "24%" }}>
+        <div className="away-note">
+          <span className="mono">[fuera]</span>
+          <p>{pet.name} se ha ido contigo en el {pet.location === "mobile" ? "móvil" : "ordenador"}. Cuando vuelva, pega su paquete en la radio.</p>
+          <button className="btn sm" onClick={() => useStore.getState().setModule("net")}>abrir la radio</button>
+        </div>
+      </div>
+    );
+  }
   if (pet.care.away) {
     return (
       <div className="pet-stage" style={{ cursor: "default", bottom: "30%" }}>

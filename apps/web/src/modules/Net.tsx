@@ -4,6 +4,7 @@ import { useStore } from "../store";
 import { content } from "../content";
 import { Account } from "./Account";
 import { isValidPet } from "../save";
+import { Handoff } from "./Handoff";
 
 export function Net() {
   const pet = useStore((s) => s.pet)!;
@@ -62,6 +63,8 @@ export function Net() {
         <h1 className="h1">Amigos y copias.</h1>
         <p className="lede">Comparte tu código de fantasma: tus amigos pueden retar a tu build aunque estés desconectada. Las cuentas y la sincronización móvil ↔ PC van por el servidor gratuito.</p>
       </header>
+
+      <Handoff />
 
       <section className="card">
         <div className="card-head"><span className="card-title">Tu código de fantasma</span><button className="btn sm" onClick={() => navigator.clipboard?.writeText(mine).then(() => toast("copiado", "ok"))}>copiar</button></div>

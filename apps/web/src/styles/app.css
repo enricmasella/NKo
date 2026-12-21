@@ -534,3 +534,21 @@ input[type="checkbox"] { width: 16px; height: 16px; }
   .obj[data-on] .steam { opacity: 0.5; }
   .daylight, .shoji-paper, .drawer { transition: none; }
 }
+.handoff { display: flex; gap: 16px; align-items: center; margin-top: 12px; padding: 12px; background-color: #fffdf8; }
+.handoff-code { font-size: 11px; color: var(--ink-3); word-break: break-all; }
+.away-note { max-width: 300px; background-color: #fffcf5; padding: 14px 16px; transform: rotate(-1deg); display: grid; gap: 6px; }
+.away-note p { margin: 0; font-size: 14px; line-height: 1.45; }
+.away-note .mono { font-size: 11px; color: var(--seal); }
+/* Pausa activa: nota de papel clavada a la izquierda de la mascota */
+.coach { position: absolute; z-index: 15; left: 50%; bottom: calc(9% + 40px); transform: translateX(calc(-100% - 176px)) rotate(-1.5deg); width: 290px;
+  background-color: #fffcf5; padding: 14px 16px; display: grid; gap: 8px; box-shadow: 0 12px 26px -16px rgba(58, 46, 37, 0.45); animation: coach-in 420ms var(--ease-out) both; }
+.coach::before { content: ""; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--seal); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
+@keyframes coach-in { from { opacity: 0; transform: translateX(calc(-100% - 176px)) translateY(-14px) rotate(-4deg); } }
+.coach-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--seal); letter-spacing: 0.06em; }
+.coach-name { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+.coach-how { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.coach-bar { height: 4px; background: var(--panel-2); overflow: hidden; }
+.coach-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--v, 0)); transition: transform 250ms linear; }
+.room-app[data-open="1"] .coach { display: none; }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) { .coach { left: 12px; right: 12px; width: auto; bottom: auto; top: 96px; transform: rotate(-0.8deg); } @keyframes coach-in { from { opacity: 0; } } }
+@media (prefers-reduced-motion: reduce) { .coach { animation: none; } }

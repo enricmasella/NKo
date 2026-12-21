@@ -5,6 +5,7 @@ import { content, coatOf } from "./content";
 import { Pet } from "./components/Pet";
 import { Spring, prefersReducedMotion } from "./hooks/spring";
 import { bridge } from "./bridge";
+import { usefulLine } from "./coach";
 
 /**
  * Mascota de escritorio: ventana transparente a pantalla completa, click-through salvo sobre la mascota.
@@ -99,7 +100,9 @@ export function Overlay() {
       const s = useStore.getState();
       const gap = [0, 240_000, 100_000, 45_000][s.settings.talkative] ?? 100_000;
       if (gap && s.pet && s.focus.phase !== "focus") {
-        setBubble(pickPhrase(content, s.pet.care, { hour: new Date().getHours(), ternura: ternura(s.pet.build, s.pet.level, content), rng, name: s.pet.name }));
+        // Primero lo útil (agenda, tareas, racha, agua, descanso); si no hay nada, una frase suya.
+        const useful = rng.chance(0.6) ? usefulLine(s, Date.now()) : null;
+        setBubble(useful ?? pickPhrase(content, s.pet.care, { hour: new Date().getHours(), ternura: ternura(s.pet.build, s.pet.level, content), rng, name: s.pet.name }));
         setTimeout(() => setBubble(null), 5500);
       }
       t = setTimeout(loop, (gap || 60_000) * (0.6 + Math.random() * 0.8));
@@ -116,7 +119,7 @@ export function Overlay() {
     });
   }, []);
 
-  if (!pet || pet.care.away) return null;
+  if (!pet || pet.care.away || pet.location === "mobile") return null;
   const coat = coatOf(pet.species, pet.coat);
   const cyber: Partial<Record<SlotId, boolean>> = {};
   for (const [slot, ids] of Object.entries(pet.build.implants)) if (ids?.length) cyber[slot as SlotId] = true;

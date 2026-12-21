@@ -4,6 +4,7 @@ import { useStore, type Module } from "./store";
 import { content, speciesById } from "./content";
 import { Room, MODULE_NAMES, MODULE_ORDER } from "./components/Room";
 import { Glyph } from "./components/Glyph";
+import { BreakCoach } from "./components/BreakCoach";
 import { PetStage } from "./components/PetStage";
 import { Onboarding } from "./modules/Onboarding";
 import { Care } from "./modules/Care";
@@ -139,6 +140,7 @@ function Device() {
         </div>
         <main className="module" key={s.module}><View /></main>
       </section>
+      <BreakCoach />
       {!s.panel && <p className="room-hint mono">toca un objeto de la habitación · 1-8</p>}
       <Toasts />
     </div>

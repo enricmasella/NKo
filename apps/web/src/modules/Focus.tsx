@@ -83,7 +83,7 @@ export function Focus() {
 
       {breakDue && (
         <section className="card" style={{ borderColor: "var(--warn)" }}>
-          <div className="card-head"><span className="card-title">Llevas {Math.round((now - s.wellbeing.lastBreak) / 60_000)} min sin parar</span><button className="btn sm" onClick={s.tookBreak}>he descansado</button></div>
+          <div className="card-head"><span className="card-title">Llevas {Math.round((now - s.wellbeing.lastBreak) / 60_000)} min sin parar</span><div className="row" style={{ gap: 6 }}><button className="btn sm primary" onClick={() => s.offerCoach()}>pausa activa</button><button className="btn sm ghost" onClick={s.tookBreak}>ya he descansado</button></div></div>
           <p className="muted small" style={{ margin: "6px 0 0" }}>Levántate, mira lejos 20 segundos, estira la espalda.</p>
         </section>
       )}

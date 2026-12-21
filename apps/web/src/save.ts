@@ -35,3 +35,46 @@ export const PetSave = z.looseObject({
 });
 
 export const isValidPet = (p: unknown) => PetSave.safeParse(p).success;
+
+/* Elementos de listas guardadas: los que no cuadran se descartan uno a uno (no se pierde todo). */
+const str = (max: number) => z.string().max(max);
+export const ITEM_SCHEMAS = {
+  tasks: z.looseObject({ id: str(40), title: str(140), done: z.boolean(), priority: z.union([z.literal(0), z.literal(1), z.literal(2)]), due: str(10).nullable(), pomos: num.int().min(0) }),
+  notes: z.looseObject({ id: str(40), title: str(80), body: str(20000), label: str(40), updatedAt: num }),
+  reminders: z.looseObject({ id: str(40), text: str(120), at: num, notified: z.boolean() }),
+  habits: z.looseObject({ id: str(40), name: str(40), icon: str(4), log: z.array(str(10)).max(4000) }),
+  sessions: z.looseObject({ id: str(40), label: str(40), start: num, minutes: num.min(0).max(600) }),
+} as const;
+export function cleanList<K extends keyof typeof ITEM_SCHEMAS>(k: K, v: unknown): unknown[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((x) => ITEM_SCHEMAS[k].safeParse(x).success);
+}
+
+/* ---------- "Llévatela": paquete compacto para pasar la mascota a otro dispositivo ---------- */
+export const HANDOFF_PREFIX = "NKOGO1.";
+const MAX_CODE = 200_000;
+
+const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
+  const out = new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream));
+  return new Uint8Array(await out.arrayBuffer());
+}
+
+export async function encodeHandoff(state: Record<string, unknown>): Promise<string> {
+  const json = new TextEncoder().encode(JSON.stringify(state));
+  return HANDOFF_PREFIX + b64url(await pipe(json, new CompressionStream("deflate-raw")));
+}
+
+/** Devuelve el estado o null si el código no es válido. Nunca confía en el contenido: lo valida. */
+export async function decodeHandoff(code: string): Promise<Record<string, unknown> | null> {
+  const c = code.trim();
+  if (!c.startsWith(HANDOFF_PREFIX) || c.length > MAX_CODE) return null;
+  try {
+    const raw = await pipe(unb64url(c.slice(HANDOFF_PREFIX.length)), new DecompressionStream("deflate-raw"));
+    if (raw.length > 4_000_000) return null;
+    const st = JSON.parse(new TextDecoder().decode(raw)) as Record<string, unknown>;
+    return st && typeof st === "object" && isValidPet(st.pet) ? st : null;
+  } catch { return null; }
+}

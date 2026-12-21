@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import {
-  advancePet, applyEvent, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
+  advancePet, applyEvent, needsBreak, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
   pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
   type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
   type GhostCard, type Habit, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
@@ -9,7 +9,8 @@ import {
 import { content } from "./content";
 import { DEFAULT_LOOK, FIELDS, type Look } from "./look";
 import { uid } from "./ids";
-import { isValidPet } from "./save";
+import { cleanList, isValidPet } from "./save";
+import { EXERCISES } from "./coach";
 import { cancelLocal, scheduleLocal } from "./native";
 
 export interface Note { id: string; title: string; body: string; label: string; updatedAt: number }
@@ -47,6 +48,9 @@ interface UI {
   toasts: Toast[];
   bubble: { text: string; until: number } | null;
   battle: BattleSession | null;
+  /** Pausa activa en curso (no se guarda). */
+  coach: { id: string; startedAt: number | null } | null;
+  lastCoachOffer: number;
 }
 
 interface Actions {
@@ -55,6 +59,9 @@ interface Actions {
   tick(now: number): void;
   setModule(m: Module): void;
   closePanel(): void;
+  offerCoach(id?: string): void;
+  beginCoach(): void;
+  endCoach(done: boolean): void;
   toast(text: string, tone?: Toast["tone"]): void;
   dismissToast(id: string): void;
   say(text: string, ms?: number): void;
@@ -124,6 +131,8 @@ export const useStore = create<Store>()(
       toasts: [],
       bubble: null,
       battle: null,
+      coach: null,
+      lastCoachOffer: Date.now(),
 
       adopt(name, species, coat) {
         const now = Date.now();
@@ -162,6 +171,7 @@ export const useStore = create<Store>()(
             get().dispatch({ type: "care", action: { type: "pet" } });
             emitReact("jump");
             get().say(`¡${done.minutes} min de foco! +${rw.credits} créditos. Toca descanso.`, 7000);
+            if (!get().coach) get().offerCoach();
             notify("NKo", `Pomodoro completado. Descansa ${r.state.phase === "longBreak" ? s.focusSettings.longMin : s.focusSettings.shortMin} min.`);
           } else {
             get().say("Descanso terminado. ¿Otro bloque?", 5000);
@@ -173,6 +183,7 @@ export const useStore = create<Store>()(
           set((st) => ({ reminders: st.reminders.map((x) => (due.some((d) => d.id === x.id) ? { ...x, notified: true } : x)) }));
           for (const d of due) { get().say(`Te recuerdo: ${d.text}`, 9000); get().toast(`recordatorio: ${d.text}`, "info"); notify("NKo", d.text); }
         }
+        if (!s.coach && s.pet && s.focus.phase === "idle" && now - s.lastCoachOffer > 25 * 60_000 && needsBreak(s.wellbeing, now)) get().offerCoach();
         if (s.bubble && s.bubble.until < now) set({ bubble: null });
       },
 
@@ -197,6 +208,21 @@ export const useStore = create<Store>()(
 
       setModule: (module) => set({ module, panel: true }),
       closePanel: () => set({ panel: false }),
+      offerCoach(id) {
+        const pickId = id ?? EXERCISES[Math.floor(Math.random() * EXERCISES.length)]!.id;
+        set({ coach: { id: pickId, startedAt: null }, lastCoachOffer: Date.now() });
+      },
+      beginCoach: () => set((s) => (s.coach ? { coach: { ...s.coach, startedAt: Date.now() } } : {})),
+      endCoach(done) {
+        const c = get().coach;
+        set({ coach: null });
+        if (!done || !c) return;
+        get().tookBreak();
+        if (c.id === "agua") get().drinkWater(1);
+        get().dispatch({ type: "reward", xp: 3 });
+        emitReact("jump");
+        get().say(pick(["¡Así me gusta! Cuerpo y cabeza a la par.", "Hecho. Ya puedo volver a vigilar el reloj.", "Qué bien sienta. Gracias por hacerlo conmigo."]), 4000);
+      },
       toast(text, tone = "info") {
         const t = { id: uid("t_"), text, tone };
         set((s) => ({ toasts: [...s.toasts.slice(-3), t] }));
@@ -300,8 +326,8 @@ export const useStore = create<Store>()(
       // La ventana overlay solo lee: nunca escribe, para no pisar el estado de la ventana principal.
       storage: createJSONStorage(() => (IS_OVERLAY ? readOnly : localStorage)),
       partialize: (s) => {
-        const { module, panel, toasts, bubble, battle, ...rest } = s;
-        void module; void panel; void toasts; void bubble; void battle;
+        const { module, panel, toasts, bubble, battle, coach, lastCoachOffer, ...rest } = s;
+        void module; void panel; void coach; void lastCoachOffer; void toasts; void bubble; void battle;
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function")) as unknown as Data;
       },
       merge: (persisted, current) => {
@@ -314,7 +340,8 @@ export const useStore = create<Store>()(
         else if (p.pet) try { localStorage.setItem("nko:v1:backup", JSON.stringify(persisted)); } catch { /* sin espacio */ }
         if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look, room: { ...DEFAULT_LOOK.room, ...(p.look.room ?? {}) } };
         if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
-        for (const k of ["events", "sessions", "tasks", "habits", "rivals", "notes", "reminders"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];
+        for (const k of ["events", "rivals"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];
+        for (const k of ["sessions", "tasks", "habits", "notes", "reminders"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;
         return { ...current, ...safe };
