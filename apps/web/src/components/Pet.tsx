@@ -260,10 +260,7 @@ export function Pet(p: PetProps) {
           <g ref={root}>
             <g transform={bodyT}>
             {!whole && layers(`url(#${uid}-cb)`)}
-            {showCw && cyber.legs && ([-1, 1] as const).map((sd) => <circle key={sd} cx={100 + sd * bodyW * 0.45} cy="180" r="2.2" fill={led} />)}
-            {showCw && cyber.arms && <g><rect x={100 + bodyW * 0.95} y={neckY + 26} width="9" height="5" rx="2" fill={metal} stroke={sline} strokeWidth="1.5" /><circle cx={100 + bodyW * 0.95 + 4.5} cy={neckY + 28.5} r="1.6" fill={led} /></g>}
-            {showCw && cyber.integumentary && <path d={`M${100 - bodyW * 0.6} ${neckY + 40} l7 -3 M${100 + bodyW * 0.6} ${neckY + 40} l-7 -3`} stroke={sline} strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />}
-            {showCw && cyber.tail && <g><path d={`M${100 + bodyW} ${neckY + 50} L${100 + bodyW + 22} ${neckY + 22}`} stroke={metal} strokeWidth="3" strokeLinecap="round" /><circle cx={100 + bodyW + 24} cy={neckY + 19} r="6" fill={`url(#${uid}-led)`} className="led-pulse" /></g>}
+            {showCw && !whole && <SpriteCyber cyber={cyber} bodyW={bodyW} neckY={neckY} led={led} metal={metal} line={sline} uid={uid} />}
             {look.body === "chaqueta-reflectante" && (
               <g transform={`translate(100 ${neckY + 4}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -120)`}>
                 <path d="M62 128 Q100 112 138 128 L142 170 Q100 184 58 170 Z" fill="#2c3236" stroke="#15181a" strokeWidth="2.5" strokeLinejoin="round" />
@@ -276,6 +273,15 @@ export function Pet(p: PetProps) {
                 <path d="M60 126 Q100 112 140 126 L144 172 Q100 186 56 172 Z" fill="#5b6f8a" stroke="#2f3b4c" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M84 118 L100 150 L116 118" fill="none" stroke="#2b2521" strokeWidth="7" strokeLinejoin="round" />
                 <path d="M66 140 l6 4 M70 158 l6 4 M128 140 l-6 4 M124 158 l-6 4" stroke="#c9d3df" strokeWidth="2" strokeLinecap="round" />
+              </g>
+            )}
+            {look.neck === "cable-reparado" && (
+              <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
+                <path d="M62 118 Q100 140 138 118" stroke="#2b2521" strokeWidth="6" fill="none" strokeLinecap="round" />
+                <path d="M62 118 Q100 140 138 118" stroke="#4a4440" strokeWidth="3" fill="none" strokeLinecap="round" />
+                <rect x="80" y="124" width="12" height="9" fill="#d9c27a" transform="rotate(14 86 128)" />
+                <rect x="96" y="128" width="10" height="14" rx="2" fill="#c9c2b6" stroke="#2b2521" strokeWidth="2" />
+                <circle cx="101" cy="136" r="2" fill={led} />
               </g>
             )}
             {look.neck === "furoshiki" && (
@@ -296,6 +302,7 @@ export function Pet(p: PetProps) {
             <g ref={head}>
               <g transform={headT}>
               {layers(whole ? undefined : `url(#${uid}-ch)`)}
+              {showCw && whole && <SpriteCyber cyber={cyber} bodyW={bodyW} neckY={neckY} led={led} metal={metal} line={sline} uid={uid} />}
               <g ref={cheeks}>
                 {look.blush && ex.map((e, i) => <ellipse key={i} cx={e.x + (i ? 6 : -6)} cy={e.y + e.ry * 2.1} rx="6.5" ry="3.6" fill="#f08c8c" opacity="0.42" />)}
               </g>
@@ -598,6 +605,13 @@ function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, fo
                 {[64, 82, 100, 118, 136].map((x) => <circle key={x} cx={x} cy="62" r="2" fill={led} className="led-pulse" />)}
               </g>
             )}
+            {look.eyes === "gafas-soldador" && (
+              <g>
+                <path d={`M${100 - hw * 0.95} 66 Q100 54 ${100 + hw * 0.95} 66`} stroke="#3a3330" strokeWidth="4" fill="none" />
+                {[-1, 1].map((sd) => <g key={sd}><circle cx={100 + sd * 14} cy="62" r="11" fill="#5d4a3a" stroke="#2b2521" strokeWidth="3" /><circle cx={100 + sd * 14} cy="62" r="6.5" fill="#3d6b62" /><path d={`M${100 + sd * 14 - 3} 58 l4 -2`} stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" /></g>)}
+                <rect x="96" y="58" width="8" height="6" fill="#3a3330" />
+              </g>
+            )}
             {look.eyes === "gafas-visor" && (
               <g>
                 <rect x={100 - eyeX - 12} y="80" width={eyeX * 2 + 24} height="16" rx="7" fill={led} opacity="0.35" stroke="#2c3236" strokeWidth="3" />
@@ -605,5 +619,48 @@ function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, fo
               </g>
             )}
           </g>
+  );
+}
+
+/**
+ * Cyberware sobre la mascota calcada: piezas grandes y legibles a tamaño pequeño,
+ * metal gastado con remaches y un LED del color de la build.
+ */
+function SpriteCyber({ cyber, bodyW, neckY, led, metal, line, uid }: { cyber: Partial<Record<SlotId, boolean>>; bodyW: number; neckY: number; led: string; metal: string; line: string; uid: string }) {
+  const R = 100 + bodyW * 0.86, L = 100 - bodyW * 0.86;
+  return (
+    <g className="cyber">
+      {cyber.integumentary && (
+        <g className="subdermal" stroke={led} strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.85">
+          <path d={`M${100 - bodyW * 0.5} ${neckY + 30} h8 l6 8 v12 M${100 + bodyW * 0.5} ${neckY + 34} h-9 l-5 7 v10`} />
+          <circle cx={100 - bodyW * 0.5 + 14} cy={neckY + 50} r="1.8" fill={led} /><circle cx={100 + bodyW * 0.5 - 14} cy={neckY + 51} r="1.8" fill={led} />
+        </g>
+      )}
+      {cyber.circulatory && <circle cx={100 - bodyW * 0.22} cy={neckY + 22} r="4.5" fill={`url(#${uid}-led)`} className="led-pulse heart" />}
+      {cyber.nervous && [0, 1, 2].map((i) => <circle key={i} cx={100 + bodyW * 0.1} cy={neckY + 6 + i * 6} r="1.7" fill={led} opacity={0.9 - i * 0.2} />)}
+      {cyber.skeleton && ([L - 2, R + 2] as const).map((x, i) => (
+        <g key={i}><circle cx={x} cy={neckY + 10} r="5" fill={metal} stroke={line} strokeWidth="1.6" /><path d={`M${x - 2.5} ${neckY + 10} h5`} stroke={line} strokeWidth="1.4" /></g>
+      ))}
+      {cyber.arms && (
+        <g>
+          <path d={`M${R - 4} ${neckY + 18} q14 2 15 16 l-2 18 q-8 4 -15 0 Z`} fill={metal} stroke={line} strokeWidth="2" strokeLinejoin="round" />
+          <path d={`M${R - 2} ${neckY + 34} h12`} stroke={line} strokeWidth="1.4" opacity="0.7" />
+          <circle cx={R + 3} cy={neckY + 24} r="1.3" fill={line} /><circle cx={R + 8} cy={neckY + 44} r="2.2" fill={led} />
+        </g>
+      )}
+      {cyber.hands && <rect x={L - 9} y={neckY + 46} width="14" height="8" rx="3" fill={metal} stroke={line} strokeWidth="1.6" />}
+      {cyber.legs && ([-1, 1] as const).map((sd) => (
+        <g key={sd}>
+          <path d={`M${100 + sd * bodyW * 0.48 - 9} 168 q9 -7 18 0 l-2 10 q-7 3 -14 0 Z`} fill={metal} stroke={line} strokeWidth="1.8" strokeLinejoin="round" />
+          <circle cx={100 + sd * bodyW * 0.48} cy="173" r="2" fill={led} />
+        </g>
+      ))}
+      {cyber.tail && (
+        <g>
+          {[0, 1, 2, 3].map((i) => <rect key={i} x={R + 6 + i * 6} y={neckY + 52 - i * 9} width="9" height="7" rx="2" fill={metal} stroke={line} strokeWidth="1.5" transform={`rotate(${-30 - i * 8} ${R + 10 + i * 6} ${neckY + 55 - i * 9})`} />)}
+          <circle cx={R + 32} cy={neckY + 18} r="6" fill={`url(#${uid}-led)`} className="led-pulse" />
+        </g>
+      )}
+    </g>
   );
 }

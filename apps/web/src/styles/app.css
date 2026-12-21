@@ -552,3 +552,7 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 .room-app[data-open="1"] .coach { display: none; }
 @media (max-width: 760px), (max-aspect-ratio: 10/11) { .coach { left: 12px; right: 12px; width: auto; bottom: auto; top: 96px; transform: rotate(-0.8deg); } @keyframes coach-in { from { opacity: 0; } } }
 @media (prefers-reduced-motion: reduce) { .coach { animation: none; } }
+.maneki-paw { transform-box: fill-box; transform-origin: 30% 100%; animation: maneki 2.6s ease-in-out infinite; }
+@keyframes maneki { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-16deg); } 80% { transform: rotate(4deg); } 90% { transform: rotate(-12deg); } }
+.heat { animation: g-steam 3s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .maneki-paw, .heat { animation: none; } }

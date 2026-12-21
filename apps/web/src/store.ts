@@ -7,7 +7,7 @@ import {
   type GhostCard, type Habit, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
 } from "@nko/core";
 import { content } from "./content";
-import { DEFAULT_LOOK, FIELDS, type Look } from "./look";
+import { DEFAULT_LOOK, FIELDS, type Look , DEFAULT_ROOM, ROOM_PROPS } from "./look";
 import { uid } from "./ids";
 import { cleanList, isValidPet } from "./save";
 import { EXERCISES } from "./coach";
@@ -339,6 +339,7 @@ export const useStore = create<Store>()(
         // Partida que no pasa la validación: se guarda aparte para poder recuperarla, nunca se borra sin más.
         else if (p.pet) try { localStorage.setItem("nko:v1:backup", JSON.stringify(persisted)); } catch { /* sin espacio */ }
         if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look, room: { ...DEFAULT_LOOK.room, ...(p.look.room ?? {}) } };
+        if (safe.look) { const pr = (safe.look.room as { props?: unknown }).props; safe.look.room.props = Array.isArray(pr) ? ROOM_PROPS.filter((x) => pr.includes(x)) : DEFAULT_ROOM.props; }
         if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
         for (const k of ["events", "rivals"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = p[k];
         for (const k of ["sessions", "tasks", "habits", "notes", "reminders"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);

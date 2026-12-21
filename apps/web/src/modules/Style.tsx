@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import { useStore } from "../store";
 import { content, speciesById } from "../content";
-import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook } from "../look";
+import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook , ROOM_PROPS } from "../look";
 import { Pet } from "../components/Pet";
 
 const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
@@ -10,6 +10,8 @@ const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
   ["scroll", "pergamino", [["enso", "ensō"], ["monte", "monte"], ["ola", "ola"]]],
   ["floor", "suelo", [["tatami", "tatami"], ["madera", "madera"]]],
 ];
+
+const PROP_NAME: Record<string, string> = { furin: "furin", bonsai: "bonsái", libros: "libros", maneki: "maneki-neko", radiador: "radiador" };
 
 const SLOT_LABEL: Record<string, string> = { hat: "cabeza", neck: "cuello", eyes: "ojos", body: "cuerpo", ears: "orejas" };
 
@@ -108,6 +110,8 @@ export function Style() {
               <div className="row">{opts.map(([v, n]) => <button key={v} className={`btn sm ${look.room[key] === v ? "primary" : "ghost"}`} aria-pressed={look.room[key] === v} onClick={() => setLook({ room: { ...look.room, [key]: v } })}>{n}</button>)}</div>
             </Fragment>
           ))}
+          <span className="small muted">objetos</span>
+          <div className="row">{ROOM_PROPS.map((v) => { const on = look.room.props.includes(v); return <button key={v} className={`btn sm ${on ? "primary" : "ghost"}`} aria-pressed={on} onClick={() => setLook({ room: { ...look.room, props: on ? look.room.props.filter((x) => x !== v) : [...look.room.props, v] } })}>{PROP_NAME[v]}</button>; })}</div>
         </div>
       </section>
 

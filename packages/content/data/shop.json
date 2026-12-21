@@ -16,5 +16,7 @@
   { "id": "kanzashi", "name": "Kanzashi de flor", "kind": "cosmetic", "price": 70, "effect": {}, "description": "Una flor de tela prendida en la oreja." },
   { "id": "mascara-kitsune", "name": "Máscara de kitsune", "kind": "cosmetic", "price": 140, "effect": {}, "description": "De la feria de verano. Se lleva de lado." },
   { "id": "furoshiki", "name": "Pañuelo furoshiki", "kind": "cosmetic", "price": 60, "effect": {}, "description": "Anudado al cuello, con estampado de olas." },
-  { "id": "hanten", "name": "Chaqueta hanten", "kind": "cosmetic", "price": 160, "effect": {}, "description": "Acolchada, para estudiar en invierno." }
+  { "id": "hanten", "name": "Chaqueta hanten", "kind": "cosmetic", "price": 160, "effect": {}, "description": "Acolchada, para estudiar en invierno." },
+  { "id": "cable-reparado", "name": "Collar de cable reparado", "kind": "cosmetic", "price": 45, "effect": {}, "description": "Un cable viejo con cinta y un LED que aún parpadea." },
+  { "id": "gafas-soldador", "name": "Gafas de soldador", "kind": "cosmetic", "price": 110, "effect": {}, "description": "Subidas en la frente, por si toca soldar algo." }
 ]

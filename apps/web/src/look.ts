@@ -17,8 +17,10 @@ export interface Look {
   room: RoomLook;
 }
 
-export interface RoomLook { view: "ciudad" | "bambu" | "luna"; lantern: "papel" | "bermellon" | "anil"; floor: "tatami" | "madera"; scroll: "enso" | "monte" | "ola" }
-export const DEFAULT_ROOM: RoomLook = { view: "ciudad", lantern: "papel", floor: "tatami", scroll: "enso" };
+export const ROOM_PROPS = ["furin", "bonsai", "libros", "maneki", "radiador"] as const;
+export type RoomProp = (typeof ROOM_PROPS)[number];
+export interface RoomLook { view: "ciudad" | "bambu" | "luna"; lantern: "papel" | "bermellon" | "anil"; floor: "tatami" | "madera"; scroll: "enso" | "monte" | "ola"; props: RoomProp[] }
+export const DEFAULT_ROOM: RoomLook = { view: "ciudad", lantern: "papel", floor: "tatami", scroll: "enso", props: ["furin"] };
 
 export const DEFAULT_LOOK: Look = {
   hat: null, neck: null, eyes: null, body: null, ears: null,
@@ -35,6 +37,8 @@ export const COSMETIC_SLOT: Record<string, keyof Pick<Look, "hat" | "neck" | "ey
   kanzashi: "ears",
   "mascara-kitsune": "hat",
   furoshiki: "neck",
+  "cable-reparado": "neck",
+  "gafas-soldador": "eyes",
   hanten: "body",
 };
 
