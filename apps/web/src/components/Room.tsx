@@ -60,7 +60,7 @@ const TALL: Layout = {
   vb: [900, 1500], floor: 1130,
   shoji: { x: 430, y: 220, w: 220, h: 300 },
   scroll: { x: 160, y: 560 },
-  lantern: { x: 300, y: 0, len: 250 },
+  lantern: { x: 335, y: 0, len: 250 },
   bag: { x: 735, y: 0, len: 600 },
   desk: { x: 230, y: 1130 },
   phone: { x: 655, y: 1010 },
@@ -71,13 +71,13 @@ const TALL: Layout = {
   books: { x: 70, y: 1130 },
   labels: {
     care: { a: { x: 640, y: 1294 }, t: { x: 690, y: 1390 }, side: "l" },
-    focus: { a: { x: 300, y: 290 }, t: { x: 380, y: 600 } },
-    deck: { a: { x: 230, y: 990 }, t: { x: 150, y: 880 } },
+    focus: { a: { x: 335, y: 290 }, t: { x: 207, y: 444 } },
+    deck: { a: { x: 230, y: 990 }, t: { x: 119, y: 835 } },
     battle: { a: { x: 735, y: 660 }, t: { x: 620, y: 730 }, side: "l" },
-    story: { a: { x: 560, y: 300 }, t: { x: 470, y: 170 } },
+    story: { a: { x: 540, y: 500 }, t: { x: 421, y: 565 } },
     shop: { a: { x: 730, y: 1060 }, t: { x: 690, y: 1200 }, side: "l" },
-    style: { a: { x: 170, y: 1290 }, t: { x: 110, y: 1220 } },
-    net: { a: { x: 655, y: 960 }, t: { x: 560, y: 900 }, side: "l" },
+    style: { a: { x: 170, y: 1350 }, t: { x: 216, y: 1422 } },
+    net: { a: { x: 655, y: 960 }, t: { x: 700, y: 835 }, side: "l" },
   },
 };
 

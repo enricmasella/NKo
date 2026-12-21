@@ -58,6 +58,7 @@ export function Focus() {
         <div>
           <span className="tag">{PHASE[f.phase]}{f.paused ? " · pausa" : ""} · ciclo {f.cycle % s.focusSettings.longEvery}/{s.focusSettings.longEvery}</span>
           <div className="timer num" aria-live="polite">{String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}</div>
+          <div className="ring-bar" aria-hidden><span style={{ transform: `scaleX(${progress})` }} /></div>
           <div className="row" style={{ marginTop: 14 }}>
             {f.phase === "idle" && <button className="btn primary" onClick={() => { askNotif(); s.focusStart(label, f.taskId); }}>empezar foco</button>}
             {f.phase !== "idle" && !f.paused && <button className="btn" onClick={s.focusPause}>pausa</button>}

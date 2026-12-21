@@ -22,10 +22,10 @@ export function Battle() {
           <h1 className="h1">Arena de entrenamiento.</h1>
           <p className="lede">Por turnos, dos acciones por ronda. Elige tú o deja que decida tu mascota. Ganar da créditos, chatarra y experiencia; cansa y da hambre.</p>
         </header>
-        <div className="grid2">
+        <div className="grid2 arena-list">
           {arena.map((e) => (
             <button key={e.id} className="card hover" style={{ textAlign: "left" }} onClick={() => start(e.id)} disabled={pet.care.sleeping || pet.care.away}>
-              <div className="card-head"><span className="card-title">{e.name}</span><span className="chip">nv {e.level}</span></div>
+              <div className="card-head"><span className="card-title">{e.name}</span><span className="chip nowrap">nv {e.level}</span></div>
               <div className="muted small">{e.hacks.length ? `netrunner · ${e.hacks.length} hacks` : `cuerpo a cuerpo · ${e.implants.length} implantes`}</div>
             </button>
           ))}

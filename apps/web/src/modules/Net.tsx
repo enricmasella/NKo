@@ -72,7 +72,7 @@ export function Net() {
 
       <section className="card">
         <div className="card-head"><span className="card-title">Tu código de fantasma</span><button className="btn sm" onClick={() => navigator.clipboard?.writeText(mine).then(() => toast("copiado", "ok"))}>copiar</button></div>
-        <code className="mono" style={{ display: "block", marginTop: 10, wordBreak: "break-all", color: "var(--ink-2)", maxHeight: 72, overflow: "hidden" }}>{mine}</code>
+        <div className="ghost-ticket"><span className="mono">{mine.slice(0, 18)}…{mine.slice(-6)}</span><span className="small">{Math.round(mine.length / 100) / 10} kB · se copia entero</span></div>
       </section>
 
       <section>

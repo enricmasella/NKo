@@ -155,7 +155,8 @@ button { cursor: pointer; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .grid2 > *, .grid3 > * { min-width: 0; }
 .side { container-type: inline-size; }
-@container (max-width: 560px) { .grid2.fighters { grid-template-columns: 1fr; } .focus-card { grid-template-columns: 1fr !important; justify-items: center; text-align: center; } .focus-card .row { justify-content: center; } }
+@container (max-width: 560px) { .grid2.fighters { grid-template-columns: 1fr; } }
+@container (max-width: 440px) { .focus-card { grid-template-columns: 1fr !important; justify-items: center; text-align: center; } .focus-card .row { justify-content: center; } }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .spacer { flex: 1; }
 .muted { color: var(--ink-2); }
@@ -752,3 +753,17 @@ button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
 .parche-led { animation: led 3.2s steps(1) infinite; }
 @keyframes led { 0%, 88% { opacity: 1; } 90%, 94% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .parche-led { animation: none; } }
+/* Ronda 9: el panel es papel washi de verdad (grano fino y fibras largas), estático: se pinta una vez */
+.fusuma { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0.06 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.09' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.42  0 0 0 0 0.3  0 0 0 -1.6 0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29' opacity='0.1'/%3E%3C/svg%3E"), linear-gradient(90deg, rgba(185, 143, 102, 0.07), transparent 18px); background-size: 240px 240px, auto; }
+.chip.nowrap { white-space: nowrap; }
+.ghost-ticket { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; padding: 10px 0; border-top: 1px dashed var(--line-2); border-bottom: 1px dashed var(--line-2); }
+.ghost-ticket .mono { font-size: 13px; color: var(--ink); letter-spacing: 0.02em; }
+/* En pantallas estrechas el bocadillo tapa etiquetas: mientras habla, se apartan */
+@media (max-width: 400px) { .room-app:has(.bubble) .callout:not([data-on]) { opacity: 0; } }
+@container (max-width: 480px) { .grid2.arena-list { grid-template-columns: 1fr; } }
+.fusuma .module { container-type: inline-size; }
+/* Móvil/estrecho: la esfera de 210 px empujaba el reloj fuera de la pantalla. Se cambia por una regla fina bajo los dígitos. */
+.ring-bar { display: none; height: 3px; background: #efe9df; margin-top: 10px; width: min(260px, 100%); }
+.ring-bar span { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transition: transform 900ms linear; }
+@container (max-width: 440px) { .focus-card .ring { display: none; } .ring-bar { display: block; margin-inline: auto; } }
+@media (prefers-reduced-motion: reduce) { .ring-bar span { transition: none; } }
