@@ -4,13 +4,17 @@ import { useStore } from "../store";
 import { content, coatOf } from "../content";
 import { Pet } from "../components/Pet";
 import { DEFAULT_LOOK } from "../look";
+import { prefersReducedMotion } from "../hooks/spring";
+import type { LogEntry, SlotId } from "@nko/core";
+
+const slotsOf = (ids: string[]) => { const c: Partial<Record<SlotId, boolean>> = {}; for (const id of ids) { const im = content.implants.find((x) => x.id === id); if (im) c[im.slot as SlotId] = true; } return c; };
 
 export function Battle() {
   const battle = useStore((s) => s.battle);
   const pet = useStore((s) => s.pet)!;
   const start = useStore((s) => s.startBattle);
   if (!battle) {
-    const arena = content.enemies.filter((e) => !["jefe-chatarra", "jefa-torre"].includes(e.id));
+    const arena = content.enemies.filter((e) => !["jefe-chatarra", "jefa-torre", "ia-rescate"].includes(e.id));
     return (
       <div className="module-enter">
         <header>
@@ -44,15 +48,8 @@ function Fight() {
   const slots = b.state.round === 0 ? Math.min(me.firstTurnActions, me.stats.actions) : me.stats.actions - (me.statuses.slow ? 1 : 0);
   const [plan, setPlan] = useState<Action[]>([]);
   const logRef = useRef<HTMLDivElement>(null);
-  const [shake, setShake] = useState<0 | 1 | null>(null);
-  const prevHp = useRef([me.hp, foe.hp]);
-
-  useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
-    const hit = me.hp < prevHp.current[0]! ? 0 : foe.hp < prevHp.current[1]! ? 1 : null;
-    prevHp.current = [me.hp, foe.hp];
-    if (hit !== null) { setShake(hit); setTimeout(() => setShake(null), 380); }
-  }, [b.state.log.length]);
+  const beat = useBeats(b.state.log);
+  useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" }); }, [b.state.log.length]);
 
   const ramUsed = plan.reduce((a, x) => a + (x.type === "hack" ? content.hacks.find((h) => h.id === x.hackId)?.ram ?? 0 : 0), 0);
   const ramAvail = Math.min(me.stats.ram, me.ram + me.stats.ramRegen);
@@ -70,10 +67,9 @@ function Fight() {
         <span className="spacer" />
         {!b.state.done && <button className="btn sm ghost" onClick={auto}>resolver automático</button>}
       </header>
-      <div className="grid2 fighters">
-        <FighterCard f={me} side="me" shaking={shake === 0} pet={<Pet ambient="#efe9df" species={me.species} fur={myCoat.fur} belly={myCoat.belly} accent={myCoat.accent} coatId={myCoat.id} mood="happy" look={useStore.getState().look} cyber={{}} size={86} still />} />
-        <FighterCard f={foe} side="them" shaking={shake === 1} pet={<Pet ambient="#efe9df" species={foe.species} fur={foeCoat.fur} belly={foeCoat.belly} accent={foeCoat.accent} coatId={foeCoat.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={{ os: !!enemy?.implants.length, arms: true }} size={86} still />} />
-      </div>
+      <Arena me={me} foe={foe} beat={beat} done={b.state.done} winner={b.state.winner}
+        mine={<Pet ambient="#efe9df" species={me.species} fur={myCoat.fur} belly={myCoat.belly} accent={myCoat.accent} coatId={myCoat.id} mood={b.state.done && b.state.winner !== 0 ? "sad" : "happy"} look={useStore.getState().look} cyber={slotsOf(Object.values(pet.build.implants).flat() as string[])} size={120} still />}
+        theirs={<Pet ambient="#efe9df" species={foe.species} fur={foeCoat.fur} belly={foeCoat.belly} accent={foeCoat.accent} coatId={foeCoat.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={slotsOf(enemy?.implants ?? [])} size={120} still />} />
 
       {!b.state.done ? (
         <section className="card">
@@ -114,19 +110,82 @@ function Fight() {
   );
 }
 
-function FighterCard({ f, side, pet, shaking }: { f: Fighter; side: "me" | "them"; pet: React.ReactNode; shaking: boolean }) {
-  const pct = Math.max(0, f.hp / f.stats.hp) * 100;
+type Beat = { e: LogEntry; dmg: number | null; n: number } | null;
+
+/** Reproduce las líneas nuevas del registro de una en una (650 ms) para que se vea qué pasa. */
+function useBeats(log: LogEntry[]): Beat {
+  const [beat, setBeat] = useState<Beat>(null);
+  const seen = useRef(log.length);
+  const queue = useRef<LogEntry[]>([]);
+  const timer = useRef<number | null>(null);
+  const n = useRef(0);
+  useEffect(() => {
+    if (log.length < seen.current) seen.current = 0;
+    queue.current.push(...log.slice(seen.current).filter((e) => e.kind !== "info" && e.kind !== "end"));
+    seen.current = log.length;
+    const step = () => {
+      const e = queue.current.shift();
+      if (!e) { timer.current = null; setBeat(null); return; }
+      const m = /−(\d+)/.exec(e.text);
+      setBeat({ e, dmg: m ? Number(m[1]) : null, n: ++n.current });
+      timer.current = window.setTimeout(step, prefersReducedMotion() ? 250 : 650);
+    };
+    if (timer.current === null) step();
+  }, [log.length]);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  return beat;
+}
+
+/** El dojo: tatami, dos mascotas frente a frente y sus etiquetas de vida colgadas. */
+function Arena({ me, foe, beat, mine, theirs, done, winner }: { me: Fighter; foe: Fighter; beat: Beat; mine: React.ReactNode; theirs: React.ReactNode; done: boolean; winner: number | null }) {
+  const a = beat?.e.actor ?? null, kind = beat?.e.kind;
+  const target = a === null ? null : a === 0 ? 1 : 0;
+  const refs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)] as const;
+  // Cada golpe se anima con WAAPI sobre el contenedor (la mascota no se vuelve a montar).
+  useEffect(() => {
+    if (!beat || prefersReducedMotion()) return;
+    const dir = (side: 0 | 1) => (side === 0 ? 1 : -1);
+    const ease = "cubic-bezier(.2,.8,.2,1)";
+    if (kind === "attack" && a !== null && target !== null) {
+      refs[a].current?.animate([{ transform: "none" }, { transform: `translateX(${dir(a) * 42}px) rotate(${dir(a) * 6}deg)` }, { transform: "none" }], { duration: 420, easing: ease });
+      if (beat.dmg) refs[target].current?.animate([{ transform: "none" }, { transform: `translateX(${dir(target) * -14}px) rotate(${dir(target) * -5}deg)`, offset: 0.45 }, { transform: "none" }], { duration: 420, delay: 140, easing: ease });
+    }
+    if ((kind === "hack" && target !== null) || (kind === "glitch" && a !== null)) {
+      const who = kind === "hack" ? target! : a!;
+      refs[who].current?.animate([{ filter: "none", transform: "none" }, { filter: "hue-rotate(150deg) saturate(2)", transform: "translateX(3px) skewX(6deg)" }, { filter: "none", transform: "translateX(-3px)" }, { filter: "hue-rotate(90deg)", transform: "skewX(-4deg)" }, { filter: "none", transform: "none" }], { duration: 480, delay: kind === "hack" ? 220 : 0, easing: "steps(5)" });
+    }
+    if (kind === "ability" && a !== null) refs[a].current?.animate([{ transform: "none" }, { transform: "translateY(-14px) scale(1.06)" }, { transform: "none" }], { duration: 520, easing: ease });
+  }, [beat?.n]);
+  const cls = (side: 0 | 1) => [
+    "arena-fighter",
+    a === side && kind === "defend" ? "guard" : "",
+    a === side && kind === "ability" ? "overclock" : "",
+    done && winner !== null && winner !== side ? "down" : "",
+    done && winner === side ? "won" : "",
+  ].filter(Boolean).join(" ");
   return (
-    <div className={`card ${shaking ? "shake" : ""}`} style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 12, alignItems: "center" }}>
-      <div style={{ transform: side === "them" ? "scaleX(-1)" : undefined }}>{pet}</div>
-      <div style={{ minWidth: 0 }}>
-        <div className="card-head"><span className="card-title">{f.name}</span><span className="mono num">{Math.max(0, f.hp)}/{f.stats.hp}</span></div>
-        <div className="hp" style={{ marginTop: 6 }}><i style={{ ["--v" as string]: Math.max(0, Math.min(1, (pct) / 100)), background: pct < 30 ? "var(--bad)" : pct < 60 ? "var(--warn)" : "var(--ok)" }} /></div>
-        <div className="mono muted" style={{ marginTop: 6 }}>ram {f.ram}/{f.stats.ram}</div>
-        <div className="row" style={{ gap: 4, marginTop: 6, minHeight: 20 }}>
-          {(Object.keys(f.statuses) as StatusId[]).map((s) => <span key={s} className="chip">{STATUS_LABEL[s]} {f.statuses[s]}</span>)}
-        </div>
-      </div>
+    <section className="arena" aria-label="combate">
+      <Tag f={me} side="me" />
+      <Tag f={foe} side="them" />
+      <svg className="arena-wire" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden>
+        {kind === "hack" && <path key={beat!.n} className={`wire ${a === 1 ? "rev" : ""}`} d="M70 40 C150 -10 250 -10 330 40" />}
+      </svg>
+      <div ref={refs[0]} className={cls(0)} data-side="me">{mine}<span className="shield" aria-hidden /></div>
+      <div ref={refs[1]} className={cls(1)} data-side="them"><div className="flip">{theirs}</div><span className="shield" aria-hidden /></div>
+      {beat?.dmg != null && <span key={`d${beat.n}`} className="dmg num" data-side={beat.e.text.includes("contraataca") || beat.e.text.includes("devuelve") || beat.e.text.includes("ICE") ? (a === 0 ? "them" : "me") : (target === 0 ? "me" : "them")}>−{beat.dmg}</span>}
+      <p className="arena-caption mono" aria-live="polite">{beat ? beat.e.text : done ? (winner === 0 ? "victoria" : "derrota") : "elige tus acciones"}</p>
+    </section>
+  );
+}
+
+function Tag({ f, side }: { f: Fighter; side: "me" | "them" }) {
+  const v = Math.max(0, Math.min(1, f.hp / f.stats.hp));
+  return (
+    <div className="arena-tag" data-side={side}>
+      <div className="row" style={{ justifyContent: "space-between", gap: 8 }}><strong>{f.name}</strong><span className="mono num">{Math.max(0, f.hp)}/{f.stats.hp}</span></div>
+      <div className="hp" role="meter" aria-label={`vida de ${f.name}`} aria-valuemin={0} aria-valuemax={f.stats.hp} aria-valuenow={Math.max(0, f.hp)}><i style={{ ["--v" as string]: v, background: v < 0.3 ? "var(--bad)" : v < 0.6 ? "var(--warn)" : "var(--ok)" }} /></div>
+      <div className="mono small muted">ram {f.ram}/{f.stats.ram}</div>
+      <div className="row" style={{ gap: 4, minHeight: 18 }}>{(Object.keys(f.statuses) as StatusId[]).map((s) => <span key={s} className="chip">{STATUS_LABEL[s]} {f.statuses[s]}</span>)}</div>
     </div>
   );
 }

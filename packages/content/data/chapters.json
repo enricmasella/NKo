@@ -1,33 +1,340 @@
 [
   {
-    "id": "cap1", "title": "Chatarra y neón", "district": "Mercado de chatarra", "start": "intro",
+    "id": "cap1",
+    "title": "Chatarra y neón",
+    "district": "Mercado de chatarra",
+    "start": "intro",
     "nodes": [
-      { "id": "intro", "type": "dialogue", "speaker": "Vieja Rin", "text": "Así que tú eres la cosita que salió del contenedor 7. En Nekópolis nadie es pequeño mucho tiempo. Toma, unos créditos para empezar.", "next": "regalo" },
-      { "id": "regalo", "type": "reward", "text": "Rin te da 100 créditos y un Cyberdeck Mk.I usado.", "reward": { "credits": 100, "implant": "deck-mk1", "xp": 20 }, "next": "rata" },
-      { "id": "rata", "type": "dialogue", "speaker": "Vieja Rin", "text": "Una rata chatarrera está robando mis tornillos. ¿La espantas?", "choices": [ { "label": "¡A por ella!", "next": "pelea-rata" }, { "label": "Mejor hablamos con ella", "next": "hablar-rata", "flag": "pacifista" } ] },
-      { "id": "hablar-rata", "type": "dialogue", "speaker": "Rata Chatarrera", "text": "¿Hablar? ¡Los tornillos son míos! …Bueno, vale, pero solo si me ganas.", "next": "pelea-rata" },
-      { "id": "pelea-rata", "type": "battle", "text": "La Rata Chatarrera saca sus brazos hidráulicos.", "enemy": "rata-chatarra", "next": "tras-rata" },
-      { "id": "tras-rata", "type": "reward", "text": "Recuperas los tornillos de Rin.", "reward": { "credits": 60, "scrap": 3, "xp": 40 }, "next": "dron" },
-      { "id": "dron", "type": "dialogue", "speaker": "Vieja Rin", "text": "Un dron vigilante te ha fichado. Esos bichos hackean. Usa tu deck: un Ping primero y luego Exploit.", "next": "pelea-dron" },
-      { "id": "pelea-dron", "type": "battle", "text": "El dron zumba y escanea tus puertos.", "enemy": "dron-vigilante", "next": "tienda" },
-      { "id": "tienda", "type": "shop", "text": "Rin abre su puesto. Es buen momento para mejorar tu cyberware.", "next": "osa" },
-      { "id": "osa", "type": "battle", "text": "La Osa del Mercado quiere su parte. No negocia.", "enemy": "matona-mercado", "next": "jefe-intro" },
-      { "id": "jefe-intro", "type": "dialogue", "speaker": "Gran Chatarrero", "text": "Así que tú eres la novedad. Este mercado es MÍO. Enséñame qué llevas dentro.", "next": "jefe" },
-      { "id": "jefe", "type": "battle", "text": "El Gran Chatarrero activa su Overdrive pesado.", "enemy": "jefe-chatarra", "next": "fin" },
-      { "id": "fin", "type": "end", "text": "El mercado vuelve a ser de todos. Rin te guiña un ojo: «En las torres te esperan cosas más gordas».", "reward": { "credits": 200, "blueprints": 1, "xp": 120, "implant": "proto-corazon-neon" } }
+      {
+        "id": "intro",
+        "type": "dialogue",
+        "speaker": "Vieja Rin",
+        "text": "Así que tú eres la cosita que salió del contenedor 7. En Nekópolis nadie es pequeño mucho tiempo. Toma, unos créditos para empezar.",
+        "next": "regalo"
+      },
+      {
+        "id": "regalo",
+        "type": "reward",
+        "text": "Rin te da 100 créditos y un Cyberdeck Mk.I usado.",
+        "reward": {
+          "credits": 100,
+          "implant": "deck-mk1",
+          "xp": 20
+        },
+        "next": "rata"
+      },
+      {
+        "id": "rata",
+        "type": "dialogue",
+        "speaker": "Vieja Rin",
+        "text": "Una rata chatarrera está robando mis tornillos. ¿La espantas?",
+        "choices": [
+          {
+            "label": "¡A por ella!",
+            "next": "pelea-rata"
+          },
+          {
+            "label": "Mejor hablamos con ella",
+            "next": "hablar-rata",
+            "flag": "pacifista"
+          }
+        ]
+      },
+      {
+        "id": "hablar-rata",
+        "type": "dialogue",
+        "speaker": "Rata Chatarrera",
+        "text": "¿Hablar? ¡Los tornillos son míos! …Bueno, vale, pero solo si me ganas.",
+        "next": "pelea-rata"
+      },
+      {
+        "id": "pelea-rata",
+        "type": "battle",
+        "text": "La Rata Chatarrera saca sus brazos hidráulicos.",
+        "enemy": "rata-chatarra",
+        "next": "tras-rata"
+      },
+      {
+        "id": "tras-rata",
+        "type": "reward",
+        "text": "Recuperas los tornillos de Rin.",
+        "reward": {
+          "credits": 60,
+          "scrap": 3,
+          "xp": 40
+        },
+        "next": "dron"
+      },
+      {
+        "id": "dron",
+        "type": "dialogue",
+        "speaker": "Vieja Rin",
+        "text": "Un dron vigilante te ha fichado. Esos bichos hackean. Usa tu deck: un Ping primero y luego Exploit.",
+        "next": "pelea-dron"
+      },
+      {
+        "id": "pelea-dron",
+        "type": "battle",
+        "text": "El dron zumba y escanea tus puertos.",
+        "enemy": "dron-vigilante",
+        "next": "tienda"
+      },
+      {
+        "id": "tienda",
+        "type": "shop",
+        "text": "Rin abre su puesto. Es buen momento para mejorar tu cyberware.",
+        "next": "osa"
+      },
+      {
+        "id": "osa",
+        "type": "battle",
+        "text": "La Osa del Mercado quiere su parte. No negocia.",
+        "enemy": "matona-mercado",
+        "next": "jefe-intro"
+      },
+      {
+        "id": "jefe-intro",
+        "type": "dialogue",
+        "speaker": "Gran Chatarrero",
+        "text": "Así que tú eres la novedad. Este mercado es MÍO. Enséñame qué llevas dentro.",
+        "next": "jefe"
+      },
+      {
+        "id": "jefe",
+        "type": "battle",
+        "text": "El Gran Chatarrero activa su Overdrive pesado.",
+        "enemy": "jefe-chatarra",
+        "next": "fin"
+      },
+      {
+        "id": "fin",
+        "type": "end",
+        "text": "El mercado vuelve a ser de todos. Rin te guiña un ojo: «En las torres te esperan cosas más gordas».",
+        "reward": {
+          "credits": 200,
+          "blueprints": 1,
+          "xp": 120,
+          "implant": "proto-corazon-neon"
+        }
+      }
     ]
   },
   {
-    "id": "cap2", "title": "Torres de cristal", "district": "Distrito corporativo", "start": "intro",
+    "id": "cap2",
+    "title": "Torres de cristal",
+    "district": "Distrito corporativo",
+    "start": "intro",
     "nodes": [
-      { "id": "intro", "type": "dialogue", "speaker": "Vieja Rin", "text": "Byte Corp está comprando mascotas callejeras para «actualizarlas». Hay que entrar en su torre.", "choices": [ { "label": "Entrar por la Red", "next": "kiddie", "flag": "ruta-red" }, { "label": "Entrar por la puerta", "next": "guardia", "flag": "ruta-puerta" } ] },
-      { "id": "kiddie", "type": "battle", "text": "Un Script Kiddie vigila el servidor de entrada.", "enemy": "script-kiddie", "next": "dentro" },
-      { "id": "guardia", "type": "battle", "text": "Un Guardia Corporativo te corta el paso.", "enemy": "guardia-corpo", "next": "dentro" },
-      { "id": "dentro", "type": "reward", "text": "Encuentras una caja de planos en el almacén.", "reward": { "blueprints": 2, "scrap": 6, "xp": 80 }, "next": "tienda" },
-      { "id": "tienda", "type": "shop", "text": "Un vendedor clandestino en la escalera de servicio.", "next": "jefa-intro" },
-      { "id": "jefa-intro", "type": "dialogue", "speaker": "Directora Byte", "text": "Qué adorable. Te instalaré un deck corporativo y serás perfecta. Ternura cero, productividad cien.", "choices": [ { "label": "«Prefiero ser yo»", "next": "jefa", "flag": "ternura" }, { "label": "«Inténtalo»", "next": "jefa" } ] },
-      { "id": "jefa", "type": "battle", "text": "La Directora Byte despliega su ICE.", "enemy": "jefa-torre", "next": "fin" },
-      { "id": "fin", "type": "end", "text": "Las mascotas de la torre quedan libres. Alguien en el subsuelo de servidores te ha visto… Continuará.", "reward": { "credits": 400, "blueprints": 2, "xp": 250, "implant": "proto-ojo-eco" } }
+      {
+        "id": "intro",
+        "type": "dialogue",
+        "speaker": "Vieja Rin",
+        "text": "Byte Corp está comprando mascotas callejeras para «actualizarlas». Hay que entrar en su torre.",
+        "choices": [
+          {
+            "label": "Entrar por la Red",
+            "next": "kiddie",
+            "flag": "ruta-red"
+          },
+          {
+            "label": "Entrar por la puerta",
+            "next": "guardia",
+            "flag": "ruta-puerta"
+          }
+        ]
+      },
+      {
+        "id": "kiddie",
+        "type": "battle",
+        "text": "Un Script Kiddie vigila el servidor de entrada.",
+        "enemy": "script-kiddie",
+        "next": "dentro"
+      },
+      {
+        "id": "guardia",
+        "type": "battle",
+        "text": "Un Guardia Corporativo te corta el paso.",
+        "enemy": "guardia-corpo",
+        "next": "dentro"
+      },
+      {
+        "id": "dentro",
+        "type": "reward",
+        "text": "Encuentras una caja de planos en el almacén.",
+        "reward": {
+          "blueprints": 2,
+          "scrap": 6,
+          "xp": 80
+        },
+        "next": "tienda"
+      },
+      {
+        "id": "tienda",
+        "type": "shop",
+        "text": "Un vendedor clandestino en la escalera de servicio.",
+        "next": "jefa-intro"
+      },
+      {
+        "id": "jefa-intro",
+        "type": "dialogue",
+        "speaker": "Directora Byte",
+        "text": "Qué adorable. Te instalaré un deck corporativo y serás perfecta. Ternura cero, productividad cien.",
+        "choices": [
+          {
+            "label": "«Prefiero ser yo»",
+            "next": "jefa",
+            "flag": "ternura"
+          },
+          {
+            "label": "«Inténtalo»",
+            "next": "jefa"
+          }
+        ]
+      },
+      {
+        "id": "jefa",
+        "type": "battle",
+        "text": "La Directora Byte despliega su ICE.",
+        "enemy": "jefa-torre",
+        "next": "fin"
+      },
+      {
+        "id": "fin",
+        "type": "end",
+        "text": "Las mascotas de la torre quedan libres. Alguien en el subsuelo de servidores te ha visto.",
+        "reward": {
+          "credits": 400,
+          "blueprints": 2,
+          "xp": 250,
+          "implant": "proto-ojo-eco"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cap3",
+    "title": "El subsuelo de servidores",
+    "district": "Bajo la torre",
+    "start": "intro",
+    "nodes": [
+      {
+        "id": "intro",
+        "type": "dialogue",
+        "speaker": "Vieja Rin",
+        "text": "Bajo la torre hay kilómetros de racks viejos. Las mascotas que nadie recoge acaban ahí, conectadas para enfriar servidores con su ronroneo.",
+        "next": "cable"
+      },
+      {
+        "id": "cable",
+        "type": "dialogue",
+        "speaker": "Pip",
+        "text": "¡Eh! Soy Pip. Llevo tres inviernos aquí abajo. Te enseño el camino si me ayudas a reparar el ascensor. Le falta un cable.",
+        "choices": [
+          {
+            "label": "Te ayudo",
+            "next": "reparar",
+            "flag": "pip-amiga"
+          },
+          {
+            "label": "Voy sola",
+            "next": "tecnica"
+          }
+        ]
+      },
+      {
+        "id": "reparar",
+        "type": "reward",
+        "text": "Empalmas el cable con cinta. Pip te regala sus gafas de soldador viejas.",
+        "reward": {
+          "scrap": 6,
+          "xp": 90
+        },
+        "next": "tecnica"
+      },
+      {
+        "id": "tecnica",
+        "type": "battle",
+        "text": "La Técnica de Cables cree que vienes a robarle repuestos.",
+        "enemy": "tecnica-cables",
+        "next": "pasillo"
+      },
+      {
+        "id": "pasillo",
+        "type": "dialogue",
+        "speaker": "Pip",
+        "text": "Más adelante algo se mueve sin hacer ruido. Si lo oyes, ya es tarde.",
+        "choices": [
+          {
+            "label": "Encender la linterna",
+            "next": "fantasma",
+            "flag": "linterna"
+          },
+          {
+            "label": "Avanzar a oscuras",
+            "next": "fantasma",
+            "flag": "sigilo"
+          }
+        ]
+      },
+      {
+        "id": "fantasma",
+        "type": "battle",
+        "text": "El Fantasma del Subsuelo aparece detrás de ti.",
+        "enemy": "fantasma-subsuelo",
+        "next": "botin"
+      },
+      {
+        "id": "botin",
+        "type": "reward",
+        "text": "En su madriguera hay planos de implantes antiguos.",
+        "reward": {
+          "blueprints": 3,
+          "credits": 150,
+          "xp": 120
+        },
+        "next": "vendedor"
+      },
+      {
+        "id": "vendedor",
+        "type": "shop",
+        "text": "Un puesto de té con fideos y piezas de segunda mano, iluminado con un farolillo.",
+        "next": "memoria-intro"
+      },
+      {
+        "id": "memoria-intro",
+        "type": "dialogue",
+        "speaker": "Señora Memoria",
+        "text": "Yo cuido de todas. Aquí nadie pasa frío ni hambre. Solo tienen que quedarse conectadas para siempre.",
+        "choices": [
+          {
+            "label": "«Eso no es cuidar»",
+            "next": "memoria",
+            "flag": "ternura"
+          },
+          {
+            "label": "«Desconéctalas»",
+            "next": "memoria"
+          }
+        ]
+      },
+      {
+        "id": "memoria",
+        "type": "battle",
+        "text": "La Señora Memoria cifra el aire a tu alrededor.",
+        "enemy": "ia-rescate",
+        "next": "fin"
+      },
+      {
+        "id": "fin",
+        "type": "end",
+        "text": "Los racks se apagan uno a uno y las mascotas suben en el ascensor de Pip. Arriba amanece.",
+        "reward": {
+          "credits": 600,
+          "blueprints": 3,
+          "xp": 400,
+          "implant": "proto-corazon-neon"
+        }
+      }
     ]
   }
 ]

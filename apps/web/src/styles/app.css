@@ -354,7 +354,7 @@ input[type="checkbox"] { width: 16px; height: 16px; }
   .room-app { --panel-w: 100vw; }
   .room-app[data-open="1"] .room-world { transform: translateY(-60%); }
   .room-app[data-open="1"] .gauges, .room-app[data-open="1"] .callouts { opacity: 0; pointer-events: none; }
-  .room-app[data-open="1"] .bubble, .room-app[data-open="1"] .hud { opacity: 0; pointer-events: none; }
+  .room-app[data-open="1"] .bubble, .room-app[data-open="1"] .hud { opacity: 0; visibility: hidden; pointer-events: none; }
   .fusuma .focus-card { grid-template-columns: 1fr !important; justify-items: center; }
   .fusuma .timer { font-size: 60px; }
   .room-app[data-open="1"] .hud-right { transform: none; }
@@ -560,3 +560,53 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 .qr-scan video { width: 100%; max-width: 320px; aspect-ratio: 1; object-fit: cover; background: #2b2521; }
 .handoff-warn { margin-top: 12px; padding: 10px 12px; background-color: #f6e7df; display: grid; gap: 6px; }
 .handoff-warn p { margin: 0; color: var(--ink); }
+
+/* ---------- Combate: dojo con tatami ---------- */
+.arena { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 170px auto; column-gap: 12px; margin: 4px 0 16px;
+  background-color: #efe6d4; background-image: linear-gradient(transparent 74%, rgba(138, 102, 73, 0.18) 74%, rgba(138, 102, 73, 0.18) 76%, transparent 76%); padding: 12px 12px 8px; }
+.arena-tag { grid-row: 1; display: grid; gap: 4px; padding: 8px 10px; background-color: #fffcf5; font-size: 14px; position: relative; }
+.arena-tag::before { content: ""; position: absolute; top: -12px; left: 50%; width: 1.5px; height: 12px; background: var(--ink-3); }
+.arena-tag[data-side="them"] { grid-column: 2; transform: rotate(0.6deg); }
+.arena-tag[data-side="me"] { grid-column: 1; transform: rotate(-0.6deg); }
+.arena-fighter { grid-row: 2; position: relative; display: grid; place-items: end center; transition: opacity 400ms, transform 500ms var(--ease-out); }
+.arena-fighter[data-side="me"] { grid-column: 1; }
+.arena-fighter[data-side="them"] { grid-column: 2; }
+.arena-fighter .flip { transform: scaleX(-1); }
+.arena-fighter .shield { position: absolute; bottom: 8px; width: 120px; height: 130px; border-radius: 50% 50% 46% 46%; opacity: 0; transition: opacity 200ms; pointer-events: none;
+  background: radial-gradient(closest-side, transparent 70%, rgba(127, 224, 200, 0.45) 92%, transparent); }
+.arena-fighter.guard .shield { opacity: 1; }
+.arena-fighter.overclock::after { content: ""; position: absolute; bottom: 10px; width: 90px; height: 10px; border-radius: 50%; background: var(--led, #7fe0c8); opacity: 0.6; filter: blur(4px); }
+.arena-fighter.down { opacity: 0.55; transform: translateY(6px) rotate(-4deg); }
+.arena-fighter.won { animation: won 900ms var(--ease-out) 2; }
+@keyframes won { 40% { transform: translateY(-16px); } }
+.arena-wire { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 60px; align-self: start; margin-top: 30px; overflow: visible; pointer-events: none; }
+.wire { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 6; animation: wire 600ms linear both; }
+.wire.rev { animation-direction: reverse; }
+@keyframes wire { from { stroke-dashoffset: 120; opacity: 0; } 20% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 0.2; } }
+.dmg { position: absolute; top: 52%; font: 700 26px/1 var(--font); color: var(--seal); pointer-events: none; animation: dmg 700ms var(--ease-out) both; }
+.dmg[data-side="me"] { left: 22%; }
+.dmg[data-side="them"] { right: 22%; }
+@keyframes dmg { from { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-30px); } }
+.arena-caption { grid-column: 1 / -1; grid-row: 3; margin: 6px 0 0; font-size: 12px; color: var(--ink-2); text-align: center; min-height: 1.4em; }
+@media (prefers-reduced-motion: reduce) { .wire, .dmg, .arena-fighter.won { animation: none; } .arena-fighter { transition: none; } }
+
+/* ---------- Historia: el distrito por el shoji y el texto en papel ---------- */
+.district { display: block; width: 100%; height: auto; margin-bottom: -6px; }
+.district[data-kind="battle"] { animation: district-tense 1.6s ease-in-out infinite; }
+@keyframes district-tense { 50% { filter: saturate(1.2) sepia(0.15); } }
+.rack-led { animation: g-blink 1.3s steps(2) infinite; }
+.story-paper { position: relative; background-color: #fffcf5; padding: 18px 20px 16px; margin: 0 10px 20px; transform: rotate(-0.4deg); box-shadow: 0 14px 30px -20px rgba(58, 46, 37, 0.28); animation: paper-in 360ms var(--ease-out) both; }
+@keyframes paper-in { from { opacity: 0; transform: translateY(8px) rotate(-0.4deg); } }
+.story-speaker { font-size: 12px; color: var(--seal); letter-spacing: 0.04em; margin-bottom: 6px; }
+.story-text { font-size: 18px; line-height: 1.5; margin: 0; max-width: 52ch; text-wrap: pretty; }
+.beads { display: flex; gap: 6px; margin-top: 14px; }
+.beads i { width: 8px; height: 8px; border-radius: 50%; background: var(--panel-2); }
+.beads i[data-s="done"] { background: var(--wood, #b98f66); }
+.beads i[data-s="now"] { background: var(--seal); }
+.chapters { display: grid; }
+.chapter-row { display: flex; align-items: baseline; gap: 12px; padding: 10px 2px; background: transparent; border: 0; border-bottom: 1px solid var(--line); font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.chapter-row:disabled { cursor: default; }
+.chapter-row:disabled:not([aria-current]) { color: var(--ink-3); }
+.chapter-title { font-weight: 600; }
+.chapter-leader { flex: 1; border-bottom: 1.5px dotted var(--line); transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .district[data-kind="battle"], .rack-led, .story-paper { animation: none; } }

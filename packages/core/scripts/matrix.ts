@@ -36,7 +36,7 @@ export const builds = [
   arche("Samurai", { reflexes: 3 + pts }, ["speedware-1", "cuchillas-antebrazo", "reflejos-cableados", "tendones-reforzados"], [], ["sa-doble-paso", "sa-esquiva", "sa-filo", "sa-tempo"], "aggressive"),
   arche("Techie", { tech: 3 + pts }, ["overdrive-1", "huesos-titanio", "placas-dermicas", "smartlink", "biomonitor", "cola-escudo"], [], ["te-capacidad", "te-calibrado", "te-dron", "te-autorreparacion"], "balanced"),
   arche("Ghost", { cool: 3 + pts }, ["speedware-1", "cyberopticos", "smartlink", "piel-malla"], [], ["gh-primer-golpe", "gh-sangre-fria", "gh-marcado", "gh-sombra"], "balanced"),
-  arche("Net+Ghost", { int: 3 + pts / 2, cool: 3 + pts / 2 }, ["deck-mk2", "ram-plus", "cyberopticos", "smartlink", "cortafuegos-neural"], ["worm", "blue-screen", "exploit", "ice"], ["nr-cola", "nr-recolector", "gh-primer-golpe", "gh-sangre-fria"], "hacker"),
+  arche("Net+Ghost", { int: 3 + pts / 2, cool: 3 + pts / 2 }, ["deck-mk2", "ram-plus", "cyberopticos", "speedware-1", "cortafuegos-neural"], ["worm", "blue-screen", "exploit", "ice"], ["nr-cola", "nr-recolector", "gh-primer-golpe", "gh-sangre-fria"], "hacker"),
   arche("Solo+Sam", { body: 3 + pts / 2, reflexes: 3 + pts / 2 }, ["overdrive-2", "blindaje-subdermico", "speedware-1", "cuchillas-antebrazo"], [], ["so-aguante", "so-blindaje", "sa-esquiva", "sa-filo"], "aggressive"),
   arche("Tech+Solo", { tech: 3 + pts / 2, body: 3 + pts / 2 }, ["overdrive-1", "huesos-titanio", "placas-dermicas", "biomonitor"], [], ["te-capacidad", "te-calibrado", "so-aguante", "so-blindaje"], "balanced"),
 ];
