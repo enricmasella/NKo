@@ -180,7 +180,9 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
         let p: THREE.Object3D | null = me.parent; while (p && p.name !== "room") { if (/^(mod-|prop-|tokonoma)/.test(p.name)) return; p = p.parent; }
         if (["zabuton", "view", "scroll-art", "shoji-paper"].includes(me.name)) return;
         const geo = me.geometry.clone().applyMatrix4(me.matrixWorld);
-        for (const k of Object.keys(geo.attributes)) if (!["position", "normal"].includes(k)) geo.deleteAttribute(k);
+        for (const k of Object.keys(geo.attributes)) if (!["position", "normal", "uv"].includes(k)) geo.deleteAttribute(k);
+        // Las piezas con textura (madera de cedro, tatami) traen UV; al resto se le da una vacía para poder unirlas.
+        if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
         const mat = me.material as THREE.Material; (groups.get(mat) ?? groups.set(mat, []).get(mat)!).push(geo); drop.push(me);
       });
       for (const me of drop) me.removeFromParent();

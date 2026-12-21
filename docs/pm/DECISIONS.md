@@ -116,3 +116,11 @@
 - Decisión: Leitner (1-2-4-9-30 días), más fácil de entender y de dibujar como caja de fichas; sonido generado con
   Web Audio (sin descargas, sin licencias, 0 KB). Fichas y diario validados con Zod como el resto de listas; tope de 2000 fichas.
 - Impacto: viajan en el paquete Llévatela; la sync por eventos tendrá que incluirlos.
+
+## 2026-12-21 · Habitación en 3D
+- Problema: NK ve la interfaz «muy 2D» y los objetos pobres.
+- Opciones: 1) habitación 3D con mascotas 2D · 2) todo en 3D (mascotas incluidas).
+- Decisión: NK eligió la 1. Habitación modelada por script en Blender (`apps/web/scripts/room3d/build_room.py`), mejorada a mano en Blender
+  con modelos y texturas CC0 de Poly Haven (planta, suculenta, tatami, cedro), exportada a `public/room/room.glb` (≈1,6 MB) y montada con three.js.
+  Sin tarjeta gráfica o si va lenta, vuelve la habitación SVG. CSP: `connect-src` admite `blob:` (texturas internas del GLB).
+- Impacto: three.js va en un trozo aparte que solo se carga con WebGL; las pruebas de la habitación SVG se lanzan sin WebGL.
