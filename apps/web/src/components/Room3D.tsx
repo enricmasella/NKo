@@ -142,7 +142,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
 
     const canvasTex = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
-    new GLTFLoader().load(`${import.meta.env.BASE_URL}room/room.glb`, (gltf) => {
+    new GLTFLoader().load(`${import.meta.env.BASE_URL}${import.meta.env.VITE_ROOM_FILE || "room/room.glb"}`, (gltf) => {
       if (!alive) return;
       const root = gltf.scene;
       root.traverse((o) => {
@@ -182,7 +182,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
         const geo = me.geometry.clone().applyMatrix4(me.matrixWorld);
         for (const k of Object.keys(geo.attributes)) if (!["position", "normal", "uv"].includes(k)) geo.deleteAttribute(k);
         // Las piezas con textura (madera de cedro, tatami) traen UV; al resto se le da una vacía para poder unirlas.
-        if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+        if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(geo.attributes.position!.count * 2), 2));
         const mat = me.material as THREE.Material; (groups.get(mat) ?? groups.set(mat, []).get(mat)!).push(geo); drop.push(me);
       });
       for (const me of drop) me.removeFromParent();
