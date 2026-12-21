@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { tabKeys } from "../components/tabs";
 import { Cards } from "./Cards";
 import { Journal } from "./Journal";
@@ -29,7 +29,9 @@ export function Focus() {
   const water = s.wellbeing.water[today] ?? 0;
   const breakDue = needsBreak(s.wellbeing, now) && f.phase !== "focus";
   const R = 92, C = 2 * Math.PI * R;
-  const [tab, setTab] = useState<"clock" | "tasks" | "cards" | "journal" | "agenda" | "notes" | "stats">("clock");
+  const [tab, setTab] = useState<FocusTab>(takeTabHint);
+  // La cabecera (cuenta atrás) puede pedir una pestaña aunque el panel ya esté abierto.
+  useEffect(() => { sessionStorage.removeItem("nko:focus-tab"); const on = (e: Event) => setTab((e as CustomEvent<FocusTab>).detail); window.addEventListener("nko:focus-tab", on); return () => window.removeEventListener("nko:focus-tab", on); }, []);
   const askNotif = () => { if (typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission(); };
 
   return (
@@ -157,4 +159,11 @@ export function Focus() {
       {tab === "stats" && <Stats now={now} />}
     </div>
   );
+}
+
+type FocusTab = "clock" | "tasks" | "cards" | "journal" | "agenda" | "notes" | "stats";
+const TABS: FocusTab[] = ["clock", "tasks", "cards", "journal", "agenda", "notes", "stats"];
+function takeTabHint(): FocusTab {
+  const h = sessionStorage.getItem("nko:focus-tab") as FocusTab | null;
+  return h && TABS.includes(h) ? h : "clock";
 }

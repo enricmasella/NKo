@@ -144,7 +144,7 @@ function Device() {
         </div>
         <div className="hud-right mono">
           {focusing && <button className="hud-timer" onClick={() => s.setModule("focus")}>{s.focus.phase === "focus" ? "foco" : "descanso"} {String(Math.floor(rem / 60000)).padStart(2, "0")}:{String(Math.floor((rem % 60000) / 1000)).padStart(2, "0")}</button>}
-          {next && next.days <= 14 && <button className="hud-count" onClick={() => { s.setModule("focus"); }} title={`${next.title}: ${next.day}`}>{next.title.slice(0, 18)} · {next.days === 0 ? "hoy" : `${next.days} d`}</button>}
+          {next && next.days <= 14 && <button className="hud-count" onClick={() => { sessionStorage.setItem("nko:focus-tab", "agenda"); window.dispatchEvent(new CustomEvent("nko:focus-tab", { detail: "agenda" })); s.setModule("focus"); }} title={`${next.title}: ${next.day}`}>{next.title.slice(0, 18)} · {next.days === 0 ? "hoy" : `${next.days} d`}</button>}
           <span>{pet.wallet.credits}c</span>
           <span className="muted">{clock}</span>
         </div>
