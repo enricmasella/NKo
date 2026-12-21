@@ -25,7 +25,8 @@
     "appId": "dev.nko.desktop",
     "productName": "NKo",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "assets"
     },
     "files": [
       "dist/**",

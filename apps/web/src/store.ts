@@ -7,7 +7,7 @@ import {
   type GhostCard, type Habit, type Card, type JournalEntry, type Countdown, type DayBlock, type SleepEntry, type NightRoutine, DEFAULT_NIGHT, cleanNight, upsertSleep, type BlockKind, BLOCK_KINDS, copyPlan, editCard as editCardCore, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
 } from "@nko/core";
 import { content } from "./content";
-import { DEFAULT_LOOK, cleanLook, type Look } from "./look";
+import { DEFAULT_LOOK, MAX_OUTFITS, cleanLook, cleanOutfits, type Look, type Outfit } from "./look";
 import { uid } from "./ids";
 import { cleanList, isValidPet } from "./save";
 import { EXERCISES } from "./coach";
@@ -46,6 +46,7 @@ interface Data {
   night: NightRoutine;
   sleepLog: SleepEntry[];
   goals: Goal[];
+  outfits: Outfit[];
 }
 
 interface UI {
@@ -80,6 +81,9 @@ interface Actions {
   focusResume(): void;
   focusStop(): void;
   setFocusSettings(patch: Partial<FocusSettings>): void;
+  saveOutfit(name: string): void;
+  wearOutfit(id: string): void;
+  removeOutfit(id: string): void;
   putGoal(label: string, minutes: number): void;
   removeGoal(label: string): void;
   addTask(title: string, extra?: Partial<Task>): void;
@@ -143,6 +147,7 @@ const initialData = (): Data => ({
   night: DEFAULT_NIGHT,
   sleepLog: [],
   goals: [],
+  outfits: [],
 });
 
 const MAX_EVENTS = 1000;
@@ -274,6 +279,14 @@ export const useStore = create<Store>()(
       focusResume: () => set((s) => ({ focus: resumeFocus(s.focus, Date.now()) })),
       focusStop: () => { void cancelLocal(1); set((s) => ({ focus: stopFocus(s.focus) })); },
       setFocusSettings: (patch) => set((s) => ({ focusSettings: sanitizeFocus({ ...s.focusSettings, ...patch }) })),
+      saveOutfit: (name) => set((s) => { const { hat, neck, eyes, body, ears, dye } = s.look; return { outfits: [...s.outfits, { id: uid("of_"), name: name.trim().slice(0, 24) || `conjunto ${s.outfits.length + 1}`, hat, neck, eyes, body, ears, dye }].slice(-MAX_OUTFITS) }; }),
+      // Solo se pone lo que tienes: un conjunto recibido en un paquete no regala ropa.
+      wearOutfit: (id) => set((s) => {
+        const o = s.outfits.find((x) => x.id === id); if (!o || !s.pet) return s;
+        const own = (i: string | null) => (i && (s.pet!.inventory[i] ?? 0) > 0 ? i : null);
+        return { look: { ...s.look, hat: own(o.hat), neck: own(o.neck), eyes: own(o.eyes), body: own(o.body), ears: own(o.ears), dye: o.dye } };
+      }),
+      removeOutfit: (id) => set((s) => ({ outfits: s.outfits.filter((o) => o.id !== id) })),
       putGoal: (label, minutes) => set((s) => ({ goals: setGoal(s.goals, label, minutes) })),
       removeGoal: (label) => set((s) => ({ goals: s.goals.filter((g) => g.label !== label) })),
       addTask(title, extra) {
@@ -434,6 +447,7 @@ export const useStore = create<Store>()(
         // Partida que no pasa la validación: se guarda aparte para poder recuperarla, nunca se borra sin más.
         else if (p.pet) try { localStorage.setItem("nko:v1:backup", JSON.stringify(persisted)); } catch { /* sin espacio */ }
         if (p.look && typeof p.look === "object") safe.look = cleanLook(p.look);
+        if ("outfits" in p) safe.outfits = cleanOutfits(p.outfits);
         if ("night" in p) safe.night = cleanNight(p.night);
         if (Array.isArray(p.events)) safe.events = p.events;
         // Rivales: cada tarjeta pasa las mismas reglas que al importarla (ids reales, puntos posibles…).
@@ -469,7 +483,7 @@ const emitReact = (r: "eat" | "pet" | "hit" | "jump") => { if (typeof window !==
 function notify(title: string, body: string) {
   const st = useStore.getState().settings;
   if (!st.notifications || typeof Notification === "undefined") return;
-  if (Notification.permission === "granted" && document.hidden) new Notification(title, { body, icon: "./icon.svg", silent: !st.sound });
+  if (Notification.permission === "granted" && document.hidden) new Notification(title, { body, icon: "./icon-192.png", silent: !st.sound });
 }
 
 const REASONS: Record<string, string> = {

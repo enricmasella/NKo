@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { dayKey, weekReview, focusStats, upcomingCountdowns, goalProgress } from "@nko/core";
 import { useStore } from "../store";
 import { downloadText, fileStamp, notesToMarkdown } from "../exportText";
@@ -106,7 +106,9 @@ export function Agenda({ now }: { now: number }) {
 /* ---------------- Apuntes ---------------- */
 export function Notes() {
   const s = useStore();
-  const [openId, setOpenId] = useState<string | null>(s.notes[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(() => { const h = sessionStorage.getItem("nko:note"); return s.notes.some((n) => n.id === h) ? h : s.notes[0]?.id ?? null; });
+  // Desde la búsqueda se puede pedir un apunte aunque la pestaña ya esté abierta.
+  useEffect(() => { sessionStorage.removeItem("nko:note"); const on = (e: Event) => setOpenId((e as CustomEvent<string>).detail); window.addEventListener("nko:note", on); return () => window.removeEventListener("nko:note", on); }, []);
   const [q, setQ] = useState("");
   const list = s.notes.filter((n) => !q || (n.title + n.body + n.label).toLowerCase().includes(q.toLowerCase()));
   const note = s.notes.find((n) => n.id === openId) ?? null;

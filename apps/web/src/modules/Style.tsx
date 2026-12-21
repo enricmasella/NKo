@@ -1,8 +1,8 @@
 import { Fragment, useState, useEffect } from "react";
 import { Empty } from "../components/Empty";
 import { useStore } from "../store";
-import { content, speciesById } from "../content";
-import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook, ROOM_PROPS, TEMPERS, type Temper } from "../look";
+import { content, speciesById, coatOf } from "../content";
+import { COSMETIC_SLOT, FIELDS, FIELD_NAMES, LED_COLORS, type Look, type RoomLook, ROOM_PROPS, TEMPERS, type Temper, DYES, IRIS, MARKS, MAX_OUTFITS, SLOTS, type Dye, type Iris, type Mark } from "../look";
 import { Pet, Stagger } from "../components/Pet";
 
 const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
@@ -15,6 +15,37 @@ const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
   ["light", "luz", [["real", "la de tu hora"], ["manana", "mañana"], ["tarde", "tarde"], ["noche", "noche"]]],
   ["screen", "monitor", [["verde", "verde"], ["ambar", "ámbar"], ["azul", "azul"]]],
 ];
+
+/** Conjuntos: guarda lo que lleva puesto y cámbialo de un toque. */
+function Outfits() {
+  const s = useStore(), pet = s.pet!, [name, setName] = useState("");
+  const coat = coatOf(pet.species, pet.coat), dressed = SLOTS.some((k) => s.look[k]);
+  return (
+    <div className="outfits">
+      <h3 className="outfits-h">Conjuntos</h3>
+      {s.outfits.length > 0 && (
+        <div className="outfit-list">
+          {s.outfits.map((o, i) => {
+            const on = SLOTS.every((k) => s.look[k] === o[k]) && JSON.stringify(s.look.dye) === JSON.stringify(o.dye);
+            return (
+              <div key={o.id} className="outfit" data-on={on || undefined}>
+                <button className="outfit-go" onClick={() => s.wearOutfit(o.id)} aria-pressed={on}>
+                  <span className="outfit-pic" aria-hidden><Stagger i={i}><Pet ambient="#efe9df" species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood="happy" look={{ ...s.look, hat: o.hat, neck: o.neck, eyes: o.eyes, body: o.body, ears: o.ears, dye: o.dye }} cyber={{}} size={92} still frozen /></Stagger></span>
+                  <span className="small">{o.name}</span>
+                </button>
+                <button className="outfit-x" onClick={() => s.removeOutfit(o.id)} aria-label={`borrar conjunto ${o.name}`}>×</button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <form className="row" onSubmit={(e) => { e.preventDefault(); s.saveOutfit(name); setName(""); }}>
+        <input className="input" style={{ flex: "1 1 140px", minWidth: 0 }} placeholder="nombre del conjunto" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} aria-label="nombre del conjunto" />
+        <button className="btn" type="submit" disabled={!dressed || s.outfits.length >= MAX_OUTFITS}>guardar lo puesto</button>
+      </form>
+    </div>
+  );
+}
 
 /** Mientras decoras, la cámara se aparta para ver toda la habitación. */
 const wide = (on: boolean) => { window.dispatchEvent(new CustomEvent("nko:wide", { detail: on })); };
@@ -71,11 +102,20 @@ export function Style() {
             ))}
           </div>
           <label className="row small" style={{ marginTop: 12 }}><input type="checkbox" checked={look.blush} onChange={(e) => setLook({ blush: e.target.checked })} /> rubor en las mejillas</label>
+          <div className="row iris" role="radiogroup" aria-label="color de ojos" style={{ marginTop: 14 }}>
+            <button className="swatch" role="radio" aria-checked={!look.iris} aria-pressed={!look.iris} aria-label="ojos negros" title="negros" style={{ background: "#231c1a" }} onClick={() => setLook({ iris: null })} />
+            {(Object.keys(IRIS) as Iris[]).map((k) => <button key={k} className="swatch" role="radio" aria-checked={look.iris === k} aria-pressed={look.iris === k} aria-label={`ojos ${k}`} title={k} style={{ background: IRIS[k] }} onClick={() => setLook({ iris: k })} />)}
+          </div>
         </div>
         <div>
           <h2 className="h2">Tamaño</h2>
           <input type="range" min={0.8} max={1.25} step={0.05} value={look.size} onChange={(e) => setLook({ size: Number(e.target.value) })} style={{ width: "100%" }} aria-label="tamaño" />
           <div className="mono muted num">{Math.round(look.size * 100)} %</div>
+          <h2 className="h2" style={{ marginTop: 18 }}>Marca</h2>
+          <div className="row">
+            <button className={`btn sm ${!look.mark ? "primary" : "ghost"}`} aria-pressed={!look.mark} onClick={() => setLook({ mark: null })}>ninguna</button>
+            {(Object.keys(MARKS) as Mark[]).map((k) => <button key={k} className={`btn sm ${look.mark === k ? "primary" : "ghost"}`} aria-pressed={look.mark === k} onClick={() => setLook({ mark: k })}>{MARKS[k]}</button>)}
+          </div>
         </div>
       </section>
 
@@ -95,19 +135,26 @@ export function Style() {
       <section>
         <h2 className="h2">Ropa y accesorios</h2>
         {owned.length === 0 && <Empty art="hanger" action={<button className="btn sm" onClick={() => useStore.getState().setModule("shop")}>ver ropa</button>}>Aún no tienes ropa. Hay gorros, bufandas, gafas y visores en la tienda.</Empty>}
-        <div className="grid2">
+        <ul className="wardrobe">
           {owned.map((i) => {
             const slot = COSMETIC_SLOT[i.id];
             if (!slot) return null;
-            const on = look[slot] === i.id;
+            const on = look[slot] === i.id, dye = look.dye[slot];
+            const paint = (d: Dye | null) => { const { [slot]: _, ...rest } = look.dye; void _; setLook({ dye: d ? { ...rest, [slot]: d } : rest }); };
             return (
-              <button key={i.id} className={`card hover ${on ? "sel" : ""}`} style={{ textAlign: "left" }} onClick={() => setLook({ [slot]: on ? null : i.id })} aria-pressed={on}>
-                <div className="card-head"><span className="card-title">{i.name}</span><span className="tag">{SLOT_LABEL[slot]}</span></div>
-                <div className="muted small">{on ? "puesto · toca para quitar" : "toca para ponértelo"}</div>
-              </button>
+              <li key={i.id} data-on={on || undefined}>
+                <button className="wear" onClick={() => { const { [slot]: _, ...dye } = look.dye; void _; setLook({ [slot]: on ? null : i.id, dye }); }} aria-pressed={on}><span className="card-title">{i.name}</span><span className="small muted">{on ? "puesto, toca para quitar" : SLOT_LABEL[slot]}</span></button>
+                {on && (
+                  <div className="dyes" role="radiogroup" aria-label={`color de ${i.name}`}>
+                    <button className="dye" role="radio" aria-checked={!dye} aria-label="color original" title="original" onClick={() => paint(null)}><i /></button>
+                    {(Object.keys(DYES) as Dye[]).map((d) => <button key={d} className="dye" role="radio" aria-checked={dye === d} aria-label={DYES[d].name} title={DYES[d].name} onClick={() => paint(d)}><i style={{ background: DYES[d].show }} /></button>)}
+                  </div>
+                )}
+              </li>
             );
           })}
-        </div>
+        </ul>
+        {owned.length > 0 && <Outfits />}
       </section>
 
       <section>

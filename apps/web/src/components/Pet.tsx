@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type ReactElement } from "react";
 import type { Mood, SlotId, SpeciesId } from "@nko/core";
 import { Spring, prefersReducedMotion, nextFrame } from "../hooks/spring";
-import type { Look } from "../look";
-import { luminance, mix, shade } from "./color";
+import { DYES, IRIS, type Dye, type Mark, type Look } from "../look";
+import { luminance, mix, shade, dyeColor } from "./color";
 
 export interface PetProps {
   species: SpeciesId;
@@ -300,20 +300,25 @@ export function Pet(p: PetProps) {
             {!whole && layers(p.frozen ? undefined : `url(#${uid}-cb)`)}
             {showCw && !whole && <SpriteCyber cyber={cyber} bodyW={bodyW} neckY={neckY} led={led} metal={metal} line={sline} uid={uid} />}
             {look.body === "chaqueta-reflectante" && (
+              <Worn dye={look.dye?.body} led={led}>
               <g transform={`translate(100 ${neckY + 4}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -120)`}>
                 <path d="M62 128 Q100 112 138 128 L142 170 Q100 184 58 170 Z" fill="#2c3236" stroke="#15181a" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M100 116 L100 180" stroke="#15181a" strokeWidth="2" />
                 <path d="M61 152 Q100 166 139 152" stroke="#d9e0e3" strokeWidth="4" fill="none" opacity="0.9" />
               </g>
+              </Worn>
             )}
             {look.body === "hanten" && (
+              <Worn dye={look.dye?.body} led={led}>
               <g transform={`translate(100 ${neckY + 4}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -120)`}>
                 <path d="M60 126 Q100 112 140 126 L144 172 Q100 186 56 172 Z" fill="#5b6f8a" stroke="#2f3b4c" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M84 118 L100 150 L116 118" fill="none" stroke="#2b2521" strokeWidth="7" strokeLinejoin="round" />
                 <path d="M66 140 l6 4 M70 158 l6 4 M128 140 l-6 4 M124 158 l-6 4" stroke="#c9d3df" strokeWidth="2" strokeLinecap="round" />
               </g>
+              </Worn>
             )}
             {look.neck === "cable-reparado" && (
+              <Worn dye={look.dye?.neck} led={led}>
               <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
                 <path d="M62 118 Q100 140 138 118" stroke="#2b2521" strokeWidth="6" fill="none" strokeLinecap="round" />
                 <path d="M62 118 Q100 140 138 118" stroke="#4a4440" strokeWidth="3" fill="none" strokeLinecap="round" />
@@ -321,26 +326,33 @@ export function Pet(p: PetProps) {
                 <rect x="96" y="128" width="10" height="14" rx="2" fill="#c9c2b6" stroke="#2b2521" strokeWidth="2" />
                 <circle cx="101" cy="136" r="2" fill={led} />
               </g>
+              </Worn>
             )}
             {look.neck === "suzu" && (
+              <Worn dye={look.dye?.neck} led={led}>
               <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
                 <path d="M64 118 Q100 134 136 118" stroke="#c8553d" strokeWidth="4" fill="none" strokeLinecap="round" />
                 <g className="suzu-bell"><circle cx="100" cy="136" r="8" fill="#e2c46a" stroke="#6b5420" strokeWidth="2" /><path d="M93 135 H107 M100 138 V143" stroke="#6b5420" strokeWidth="1.8" strokeLinecap="round" /><path d="M96 131 q2 -2 4 -1" stroke="#fff6d5" strokeWidth="1.6" fill="none" strokeLinecap="round" /></g>
               </g>
+              </Worn>
             )}
             {look.neck === "furoshiki" && (
+              <Worn dye={look.dye?.neck} led={led}>
               <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
                 <path d="M64 120 Q100 134 136 120 L100 150 Z" fill="#3f6b7a" stroke="#22414b" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M78 126 q6 -5 12 0 t12 0 t12 0" stroke="#e9f0ee" strokeWidth="2" fill="none" strokeLinecap="round" />
                 <circle cx="100" cy="124" r="5" fill="#3f6b7a" stroke="#22414b" strokeWidth="2" />
               </g>
+              </Worn>
             )}
             {look.neck === "bufanda-neon" && (
+              <Worn dye={look.dye?.neck} led={led}>
               <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
                 <path d="M62 120 Q100 136 138 120 L136 132 Q100 148 64 132 Z" fill="#c25b5b" stroke="#7c3434" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M118 132 L124 160 L134 156 L128 128" fill="#c25b5b" stroke="#7c3434" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M68 128 Q100 142 132 128" stroke={led} strokeWidth="1.5" fill="none" opacity="0.9" />
               </g>
+              </Worn>
             )}
             </g>
             <g ref={head}>
@@ -350,7 +362,15 @@ export function Pet(p: PetProps) {
               <g ref={cheeks}>
                 {look.blush && ex.map((e, i) => <ellipse key={i} cx={e.x + (i ? 6 : -6)} cy={e.y + e.ry * 2.1} rx="6.5" ry="3.6" fill="#f08c8c" opacity="0.42" />)}
               </g>
+              {look.mark && ex[0] && <CheekMark id={look.mark} l={{ x: ex[0].x - 5, y: ex[0].y + ex[0].ry * 2.1 }} r={{ x: ex[ex.length - 1]!.x + 5, y: ex[ex.length - 1]!.y + ex[ex.length - 1]!.ry * 2.1 }} dark={darkFur} />}
               {/* Brillo de los ojos en vector: el calcado de una hoja pequeña lo dejaba en un par de píxeles grises. */}
+              {look.iris && ex.map((e, i) => (
+                <g key={i} className="pet-iris">
+                  <ellipse cx={e.x} cy={e.y} rx={e.rx * 0.86} ry={e.ry * 0.86} fill={shade(IRIS[look.iris!], -0.35)} />
+                  <ellipse cx={e.x} cy={e.y + e.ry * 0.12} rx={e.rx * 0.74} ry={e.ry * 0.7} fill={IRIS[look.iris!]} />
+                  <ellipse cx={e.x} cy={e.y} rx={e.rx * 0.46} ry={e.ry * 0.52} fill="#17131a" />
+                </g>
+              ))}
               <g className="pet-glints" fill="#fffaf2">
                 {ex.map((e, i) => <g key={i}><circle cx={e.x - e.rx * 0.28} cy={e.y - e.ry * 0.34} r={Math.max(1.2, e.rx * 0.3)} /><circle cx={e.x + e.rx * 0.3} cy={e.y + e.ry * 0.3} r={Math.max(0.6, e.rx * 0.13)} opacity="0.8" /></g>)}
               </g>
@@ -454,11 +474,13 @@ export function Pet(p: PetProps) {
         </Cel>
         {cyber.integumentary && showCw && <path d={`M${100 - bw + 10} ${by + 40} l7 -3 M${100 + bw - 10} ${by + 40} l-7 -3 M96 ${by + 74} h8`} stroke={line} strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />}
         {look.body === "chaqueta-reflectante" && (
+          <Worn dye={look.dye?.body} led={led}>
           <g transform={`translate(0 ${by - 128})`}>
             <path d="M62 138 Q100 120 138 138 L142 176 Q100 190 58 176 Z" fill="#2c3236" stroke="#15181a" strokeWidth="2.5" strokeLinejoin="round" />
             <path d="M100 126 L100 186" stroke="#15181a" strokeWidth="2" />
             <path d="M61 160 Q100 174 139 160" stroke="#d9e0e3" strokeWidth="4" fill="none" opacity="0.9" />
           </g>
+          </Worn>
         )}
 
         {/* Brazos */}
@@ -478,11 +500,13 @@ export function Pet(p: PetProps) {
         )}
 
         {look.neck === "bufanda-neon" && (
+          <Worn dye={look.dye?.neck} led={led}>
           <g transform={`translate(0 ${by - 122})`}>
             <path d="M62 120 Q100 136 138 120 L136 132 Q100 148 64 132 Z" fill="#c25b5b" stroke="#7c3434" strokeWidth="2.5" strokeLinejoin="round" />
             <path d="M118 132 L124 160 L134 156 L128 128" fill="#c25b5b" stroke="#7c3434" strokeWidth="2.5" strokeLinejoin="round" />
             <path d="M68 128 Q100 142 132 128" stroke={led} strokeWidth="1.5" fill="none" opacity="0.9" />
           </g>
+          </Worn>
         )}
 
         {/* Cabeza */}
@@ -599,6 +623,7 @@ function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, fo
   return (
 <g transform={`translate(0 ${dy})`}>
             {((focusing && !look.hat) || look.hat === "hachimaki") && (
+              <Worn dye={look.dye?.hat} led={led}>
               <g className="hachimaki">
                 <path d={`M${100 - hw * 0.98} 70 Q100 58 ${100 + hw * 0.98} 70 L${100 + hw * 0.96} 80 Q100 68 ${100 - hw * 0.96} 80 Z`} fill="#fbf7ee" stroke={line} strokeWidth="2" strokeLinejoin="round" />
                 <rect x="93" y="64" width="14" height="10" rx="1.5" fill="#c8553d" />
@@ -607,6 +632,7 @@ function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, fo
                   <path d={`M${100 + hw * 0.97 + 3} 74 q12 -2 20 6 l-4 5 q-8 -6 -16 -6 Z M${100 + hw * 0.97 + 3} 77 q10 4 14 14 l-6 2 q-3 -9 -9 -12 Z`} fill="#fbf7ee" stroke={line} strokeWidth="1.8" strokeLinejoin="round" />
                 </g>
               </g>
+              </Worn>
             )}
             {showCw && cyber.os && (
               <g>
@@ -623,13 +649,16 @@ function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, fo
             )}
             {showCw && cyber.cortex && <path d="M88 48 L88 56 M100 46 L100 55 M112 48 L112 56" stroke={line} strokeWidth="2" strokeLinecap="round" />}
             {look.ears === "auriculares-gato" && (
+              <Worn dye={look.dye?.ears} led={led}>
               <g>
                 <path d="M52 80 Q100 22 148 80" fill="none" stroke="#2c3236" strokeWidth="6" strokeLinecap="round" />
                 {[52, 148].map((x) => <rect key={x} x={x - 9} y="74" width="18" height="24" rx="7" fill="#2c3236" stroke="#15181a" strokeWidth="2" />)}
                 {[52, 148].map((x) => <circle key={x} cx={x} cy="86" r="3" fill={led} />)}
               </g>
+              </Worn>
             )}
             {look.hat === "mascara-kitsune" && (
+              <Worn dye={look.dye?.hat} led={led}>
               <g transform={`translate(${100 + hw * 0.62} 58) rotate(18)`}>
                 <path d="M-22 -4 L-16 -28 L-6 -12 L6 -12 L16 -28 L22 -4 Q22 22 0 30 Q-22 22 -22 -4 Z" fill="#fbf7ee" stroke={line} strokeWidth="2.2" strokeLinejoin="round" />
                 <path d="M-15 -22 L-11 -10 M15 -22 L11 -10" stroke="#c8553d" strokeWidth="3" strokeLinecap="round" />
@@ -637,56 +666,71 @@ function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, fo
                 <path d="M-4 14 Q0 17 4 14" stroke="#c8553d" strokeWidth="2" fill="none" strokeLinecap="round" />
                 <path d="M-12 9 l-6 2 M12 9 l6 2" stroke="#c8553d" strokeWidth="2" strokeLinecap="round" />
               </g>
+              </Worn>
             )}
             {look.ears === "kanzashi" && (
+              <Worn dye={look.dye?.ears} led={led}>
               <g transform={`translate(${100 - hw * 0.72} 56)`}>
                 <path d="M4 4 L18 22" stroke="#8a6649" strokeWidth="2.5" strokeLinecap="round" />
                 {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-7" rx="5" ry="7.5" fill="#f2b6c0" stroke="#b3646f" strokeWidth="1.6" transform={`rotate(${a})`} />)}
                 <circle r="3.2" fill="#f1d27a" stroke="#b3646f" strokeWidth="1.2" />
                 <path d="M14 18 l-2 10 M18 22 l2 10" stroke="#c8553d" strokeWidth="1.6" strokeLinecap="round" />
               </g>
+              </Worn>
             )}
             {look.hat === "gorro-led" && (
+              <Worn dye={look.dye?.hat} led={led}>
               <g>
                 <path d="M54 62 Q100 0 146 62 Z" fill="#3a4a55" stroke="#1f2a31" strokeWidth="2.5" strokeLinejoin="round" />
                 <rect x="50" y="56" width="100" height="12" rx="5" fill="#2b3840" stroke="#1f2a31" strokeWidth="2.5" />
                 {[64, 82, 100, 118, 136].map((x) => <circle key={x} cx={x} cy="62" r="2" fill={led} className="led-pulse" />)}
               </g>
+              </Worn>
             )}
             {look.eyes === "gafas-redondas" && (
+              <Worn dye={look.dye?.eyes} led={led}>
               <g fill="none" stroke="#6a4a35" strokeWidth="2.6" transform="translate(0 26)">
                 <circle cx={100 - eyeX} cy="62" r="12" /><circle cx={100 + eyeX} cy="62" r="12" />
                 <path d={`M${100 - eyeX + 12} 60 Q100 55 ${100 + eyeX - 12} 60 M${100 - eyeX - 12} 60 L${100 - hw * 0.92} 56 M${100 + eyeX + 12} 60 L${100 + hw * 0.92} 56`} strokeLinecap="round" />
                 <path d={`M${100 - eyeX - 6} 56 l5 -3 M${100 + eyeX - 6} 56 l5 -3`} stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
               </g>
+              </Worn>
             )}
             {look.eyes === "parche-optico" && (
+              <Worn dye={look.dye?.eyes} led={led}>
               <g>
                 <path d={`M${100 - hw * 0.8} 74 L${100 + eyeX - 12} 82 M${100 + eyeX + 12} 86 L${100 + hw * 0.82} 89`} stroke="#2f2a27" strokeWidth="3" strokeLinecap="round" />
                 <rect x={100 + eyeX - 13} y="77" width="26" height="22" rx="7" fill="#3a3330" stroke="#1f1b19" strokeWidth="2" />
                 <path d={`M${100 + eyeX - 8} 88 H${100 + eyeX + 8}`} stroke="#5a514b" strokeWidth="1.5" />
                 <circle className="parche-led" cx={100 + eyeX + 7} cy="82" r="2.2" fill="#e07a5f" />
               </g>
+              </Worn>
             )}
             {look.hat === "boina" && (
+              <Worn dye={look.dye?.hat} led={led}>
               <g>
                 <path d="M50 40 Q60 6 110 8 Q152 12 150 38 Q126 50 50 40 Z" fill="#6d3b33" stroke="#3d201b" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M104 8 q2 -8 8 -9" stroke="#3d201b" strokeWidth="3" fill="none" strokeLinecap="round" />
                 <path d="M64 34 Q100 40 140 33" stroke="#8a4d43" strokeWidth="2" fill="none" opacity="0.8" />
               </g>
+              </Worn>
             )}
             {look.eyes === "gafas-soldador" && (
+              <Worn dye={look.dye?.eyes} led={led}>
               <g>
                 <path d={`M${100 - hw * 0.95} 66 Q100 54 ${100 + hw * 0.95} 66`} stroke="#3a3330" strokeWidth="4" fill="none" />
                 {[-1, 1].map((sd) => <g key={sd}><circle cx={100 + sd * 14} cy="62" r="11" fill="#5d4a3a" stroke="#2b2521" strokeWidth="3" /><circle cx={100 + sd * 14} cy="62" r="6.5" fill="#3d6b62" /><path d={`M${100 + sd * 14 - 3} 58 l4 -2`} stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" /></g>)}
                 <rect x="96" y="58" width="8" height="6" fill="#3a3330" />
               </g>
+              </Worn>
             )}
             {look.eyes === "gafas-visor" && (
+              <Worn dye={look.dye?.eyes} led={led}>
               <g>
                 <rect x={100 - eyeX - 12} y="80" width={eyeX * 2 + 24} height="16" rx="7" fill={led} opacity="0.35" stroke="#2c3236" strokeWidth="3" />
                 <path d={`M${100 - eyeX - 6} 84 L${100 - eyeX + 6} 84`} stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
               </g>
+              </Worn>
             )}
           </g>
   );
@@ -733,4 +777,27 @@ function SpriteCyber({ cyber, bodyW, neckY, led, metal, line, uid }: { cyber: Pa
       )}
     </g>
   );
+}
+
+/** Prenda puesta: entra con un gesto corto y, si está teñida, cambia sus colores (no los LED ni los contornos oscuros). */
+function Worn({ dye, led, children }: { dye?: Dye; led: string; children: ReactElement }) {
+  return <g className="worn" key={dye ?? "o"}>{dye ? tinted(children, DYES[dye], led) : children}</g>;
+}
+function tinted(node: ReactNode, d: { hue: number; sat: number; lum: number }, led: string): ReactNode {
+  return Children.map(node, (c) => {
+    if (!isValidElement<{ fill?: unknown; stroke?: unknown; children?: ReactNode }>(c)) return c;
+    const p = c.props, next: Record<string, unknown> = {};
+    for (const k of ["fill", "stroke"] as const) { const v = p[k]; if (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) && v !== led) next[k] = dyeColor(v, d); }
+    return cloneElement(c, next, p.children === undefined ? undefined : tinted(p.children, d, led));
+  });
+}
+
+/** Marca en las mejillas, pintada como el resto: plano y con contorno suave. */
+function CheekMark({ id, l, r, dark }: { id: Mark; l: { x: number; y: number }; r: { x: number; y: number }; dark: boolean }) {
+  const ink = dark ? "#e9d6bd" : "#6a4433";
+  if (id === "pecas") return <g className="worn" fill={ink} opacity="0.6">{[l, r].map((p, i) => <g key={i}><circle cx={p.x - 5} cy={p.y - 1} r="1.3" /><circle cx={p.x} cy={p.y + 2} r="1.3" /><circle cx={p.x + 5} cy={p.y - 1.5} r="1.3" /></g>)}</g>;
+  if (id === "rayas") return <g className="worn" stroke="#c8553d" strokeWidth="2.4" strokeLinecap="round">{[l, r].map((p, i) => <path key={i} d={`M${p.x - 6} ${p.y - 2.5}h12M${p.x - 5} ${p.y + 2.5}h10`} />)}</g>;
+  if (id === "corazon") return <path className="worn" transform={`translate(${r.x} ${r.y}) rotate(8)`} d="M0 6C-9 0 -7 -6.500 -3 -6C-1 -5.800 0 -4 0 -3C0 -4 1 -5.800 3 -6C7 -6.500 9 0 0 6Z" fill="#c8553d" stroke="#8f3a27" strokeWidth="1.2" strokeLinejoin="round" />;
+  if (id === "estrella") return <path className="worn" transform={`translate(${r.x} ${r.y}) rotate(-8)`} d="M0 -7L2 -2.300L7 -2.100L3 1.100L4.400 6L0 3.200L-4.400 6L-3 1.100L-7 -2.100L-2 -2.300Z" fill="#e2b34a" stroke="#8a6217" strokeWidth="1.2" strokeLinejoin="round" />;
+  return <g className="worn" transform={`translate(${l.x} ${l.y}) rotate(-22)`}><rect x="-9" y="-3.600" width="18" height="7.200" rx="3.600" fill="#ecc9a4" stroke="#a87b56" strokeWidth="1.2" /><rect x="-3" y="-3.600" width="6" height="7.200" fill="#f8e6cf" /><path d="M-1 -1h.1M1 1h.1M-1 1h.1M1 -1h.1" stroke="#a87b56" strokeWidth="1.100" strokeLinecap="round" /></g>;
 }

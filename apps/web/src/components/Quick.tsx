@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { searchAll, type Hit } from "../search";
 import { dayKey, hhmm } from "@nko/core";
 import { parseQuick, QUICK_MAX, type QuickAction } from "../quick";
 import { useStore } from "../store";
@@ -33,12 +34,27 @@ function run(a: QuickAction) {
   }
 }
 
-/** Apuntar rápido: Ctrl/⌘+K o «/» (y el botón de la barra) abre una línea donde escribir. */
+/** Apuntar rápido y buscar: Ctrl/⌘+K o «/» (y el botón de la barra) abre una línea donde escribir. */
 export function Quick() {
   const ref = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const action = parseQuick(text);
+  const st = useStore();
+  const hits = useMemo(() => searchAll(st, text), [text, st.tasks, st.notes, st.reminders, st.countdowns, st.journal, st.cards]);
+  const list = useRef<HTMLUListElement>(null);
+  // Flechas: de la línea a los resultados y vuelta.
+  const arrows = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const all = [...(list.current?.querySelectorAll("button") ?? [])]; if (!all.length) return;
+    e.preventDefault(); const i = all.indexOf(document.activeElement as HTMLButtonElement) + (e.key === "ArrowDown" ? 1 : -1);
+    if (i < 0) input.current?.focus(); else all[Math.min(i, all.length - 1)]?.focus();
+  };
+  const openHit = (h: Hit) => {
+    sessionStorage.setItem("nko:focus-tab", h.tab); if (h.kind === "note") sessionStorage.setItem("nko:note", h.id);
+    window.dispatchEvent(new CustomEvent("nko:focus-tab", { detail: h.tab })); if (h.kind === "note") window.dispatchEvent(new CustomEvent("nko:note", { detail: h.id }));
+    st.setModule("focus"); ref.current?.close();
+  };
 
   useEffect(() => {
     const open = () => { const d = ref.current; if (d && !d.open) { setText(""); d.showModal(); requestAnimationFrame(() => input.current?.focus()); } };
@@ -57,13 +73,18 @@ export function Quick() {
 
   return (
     <dialog ref={ref} className="quick" aria-label="apuntar rápido" onClick={(e) => { if (e.target === ref.current) close(); }}>
-      <form onSubmit={submit} className="quick-form">
+      <form onSubmit={submit} className="quick-form" onKeyDown={arrows}>
         <label className="quick-line">
           <span className="sr-only">qué quieres apuntar</span>
           <input ref={input} className="quick-input" value={text} maxLength={QUICK_MAX} autoComplete="off" spellCheck={false}
-            placeholder="apunta algo…" onChange={(e) => setText(e.target.value)} />
+            placeholder="apunta o busca…" onChange={(e) => setText(e.target.value)} />
         </label>
         <div className="quick-what mono" aria-live="polite"><span data-k={action?.kind ?? "none"}>{describe(action)}</span><kbd>intro</kbd></div>
+        {hits.length > 0 && (
+          <ul ref={list} className="quick-hits" aria-label="encontrado en tus cosas">
+            {hits.map((h, i) => <li key={h.kind + h.id} style={{ animationDelay: `${i * 28}ms` }}><button type="button" onClick={() => openHit(h)}><span>{h.title}</span><span className="small muted">{h.hint}</span></button></li>)}
+          </ul>
+        )}
         {!text && (
           <ul className="quick-eg" aria-label="ejemplos">
             {EXAMPLES.map((x) => <li key={x}><button type="button" onClick={() => { setText(x); input.current?.focus(); }}>{x}</button></li>)}

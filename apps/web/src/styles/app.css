@@ -1180,3 +1180,37 @@ body:has(.room-app) { overflow: clip; }
 /* Casillas con texto largo: el texto va al lado, no debajo */
 label.row:has(> input[type="checkbox"]) { flex-wrap: nowrap; align-items: flex-start; }
 label.row > input[type="checkbox"] { flex: none; margin-top: 2px; }
+/* Resultados al escribir en «apuntar» */
+.quick-hits { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.quick-hits li { border-bottom: 1px solid var(--line); animation: rise 260ms var(--ease-out) both; }
+.quick-hits button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; width: 100%; text-align: left; border: 0; background: transparent; font: inherit; color: var(--ink); padding: 9px 0; cursor: pointer; }
+.quick-hits button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-hits button:hover, .quick-hits button:focus-visible { background: rgba(185, 143, 102, 0.12); }
+/* Armario: una línea por prenda; la puesta enseña sus tintes */
+.wardrobe { list-style: none; margin: 0; padding: 0; }
+.wardrobe li { border-top: 1px solid var(--line); }
+.wear { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; min-height: 44px; padding: 10px 0; border: 0; background: transparent; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.wear:hover { background: rgba(185, 143, 102, 0.08); }
+.wardrobe li[data-on] .card-title { color: var(--seal-ink); }
+.dyes { display: flex; flex-wrap: wrap; gap: 2px; margin: -4px 0 8px -6px; animation: rise 300ms var(--ease-out) both; }
+.dye { width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.dye i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line-2); background: var(--sheet); transition: transform 180ms var(--ease-out); }
+.dye:hover i { transform: scale(1.12); }
+.dye[aria-checked="true"] i { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
+.outfits { margin-top: 18px; }
+.outfits-h { margin: 0 0 8px; font-size: 16px; font-weight: 660; letter-spacing: -0.01em; }
+.outfit-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.outfit { position: relative; }
+.outfit-go { display: grid; justify-items: center; gap: 2px; width: 100%; padding: 6px 4px 8px; border: 0; border-bottom: 2px solid var(--line-2); background: transparent; font: inherit; color: var(--ink); cursor: pointer; transition: border-color 180ms; }
+.outfit-go:hover { border-color: var(--ink-3); } .outfit[data-on] .outfit-go { border-color: var(--seal); }
+.outfit-go .small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.outfit-pic { height: 92px; transition: transform 320ms var(--ease-out); } .outfit-go:hover .outfit-pic { transform: translateY(-3px); }
+.outfit-x { position: absolute; top: 0; right: 0; width: 30px; height: 30px; border: 0; background: transparent; color: var(--ink-3); font-size: 17px; cursor: pointer; } .outfit-x:hover { color: var(--ink); }
+/* Una prenda o una marca nueva se posa, no aparece de golpe */
+.worn { transform-box: fill-box; transform-origin: 50% 60%; animation: worn 420ms var(--ease-out) both; }
+path.worn[transform], g.worn[transform] { animation-name: worn-fade; }
+@keyframes worn { from { opacity: 0; transform: translateY(-14px) scale(1.12); } }
+@keyframes worn-fade { from { opacity: 0; } }
+.pet-iris { animation: worn-fade 300ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .worn, .pet-iris, .quick-hits li, .dyes { animation: none; } }
+.pet-stage > svg:not(.zabuton), .overlay-pet svg { overflow: visible; } /* las boinas y gorros altos se cortaban por arriba */

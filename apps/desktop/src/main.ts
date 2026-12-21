@@ -64,7 +64,7 @@ function harden(win: BrowserWindow) {
 function createMain() {
   main = new BrowserWindow({
     width: 1280, height: 820, minWidth: 380, minHeight: 600,
-    title: "NKo", backgroundColor: "#121416", show: false, autoHideMenuBar: true,
+    title: "NKo", icon: path.join(WEB_ROOT, "icon-192.png"), backgroundColor: "#14100d", show: false, autoHideMenuBar: true,
     webPreferences: webPrefs(),
   });
   harden(main);
@@ -126,7 +126,7 @@ function toggleOverlay() {
 }
 
 function buildTray() {
-  const icon = nativeImage.createFromPath(path.join(WEB_ROOT, "icon.png"));
+  const icon = nativeImage.createFromPath(path.join(WEB_ROOT, "icon-192.png"));
   if (!tray) {
     tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon.resize({ width: 16, height: 16 }));
     tray.setToolTip("NKo");
@@ -215,7 +215,7 @@ app.whenReady().then(() => {
   buildTray();
 
   // Prueba de humo: NKO_SMOKE=1 carga las dos ventanas, informa y sale.
-  if (process.env.NKO_SMOKE) {
+  if (process.env.NKO_SMOKE && !app.isPackaged) {
     for (const [name, w] of [["main", main], ["overlay", overlay]] as const) {
       w?.webContents.on("console-message", (ev) => { if (ev.level === "error") console.log(`[${name}] error: ${ev.message}`); });
       w?.webContents.on("did-fail-load", (_e, code, desc) => console.log(`[${name}] fail ${code} ${desc}`));

@@ -30,6 +30,9 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
     setPoke((v) => v + 1);
     setTimeout(() => setReaction((r) => (r === "notice" ? null : r)), 400);
   };
+  // Al cambiarse de ropa da un saltito (no al cargar).
+  const outfit = [look.hat, look.neck, look.eyes, look.body, look.ears].join(), worn = useRef(outfit);
+  useEffect(() => { if (worn.current === outfit) return; worn.current = outfit; setReaction("jump"); setPoke((v) => v + 1); const t = setTimeout(() => setReaction(null), 420); return () => clearTimeout(t); }, [outfit]);
   const stage = useRef<HTMLDivElement>(null);
   const x = useRef(new Spring(0, 90, 11));
   const drag = useRef<{ startX: number; base: number; moved: boolean; lastX: number; lastT: number; v: number } | null>(null);
