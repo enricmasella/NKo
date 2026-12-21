@@ -19,8 +19,9 @@
 | Mejora ronda 7 | `feat/mejora-ronda-7` | Escritorio: se asoma por los bordes; exportar apuntes (.md) y diario (.csv seguro); descargas de Electron restringidas; fluidez medida: p95 16,7 ms. Ver `features/mejora-ronda-7.md` |
 | Mejora ronda 8 | `feat/mejora-ronda-8` | Escritorio: mira el cursor en toda la pantalla; hachimaki y parche óptico; gafas de leer recolocadas. Ver `features/mejora-ronda-8.md` |
 | Mejora ronda 9 | `feat/mejora-ronda-9` | Auditoría: móvil sin choques de etiquetas, panel washi, reloj en móvil, combate a una columna, código de fantasma legible, @container arreglado. Ver `features/mejora-ronda-9.md` |
+| Mejora ronda 10 | `feat/mejora-ronda-10` | Plan del día por bloques con avisos de la mascota; carácter de la mascota. Ver `features/mejora-ronda-10.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-9` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-10` contiene todo.
 
 ## Validación
 - core 44/44, server (RLS con PGlite) 15/15, web 8/8. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
