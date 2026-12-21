@@ -49,7 +49,10 @@ export function Net() {
     try {
       const parsed = JSON.parse(await file.text());
       if (!isValidPet(parsed?.state?.pet)) throw new Error("sin mascota válida");
-      localStorage.setItem("nko:v1", JSON.stringify(parsed));
+      // Copia de la partida actual antes de sustituirla; el resto se valida al cargar (store.merge).
+      const prev = localStorage.getItem("nko:v1");
+      if (prev) localStorage.setItem("nko:v1:backup", prev);
+      localStorage.setItem("nko:v1", JSON.stringify({ state: parsed.state, version: parsed.version }));
       await useStore.persist.rehydrate();
       toast("partida importada", "ok");
     } catch {
