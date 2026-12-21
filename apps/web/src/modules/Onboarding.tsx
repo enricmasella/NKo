@@ -4,6 +4,7 @@ import { useStore } from "../store";
 import { content } from "../content";
 import { Pet } from "../components/Pet";
 import { RoomStage } from "../components/Room";
+import { isNight } from "../look";
 
 /**
  * Bienvenida: la habitación vacía espera a su inquilina. La adopción es un albarán de entrega
@@ -33,7 +34,7 @@ export function Onboarding() {
   return (
     <div className="onb2" data-stamped={stamped ? "1" : undefined}>
       <div className="room-world">
-        <RoomStage active={null} onOpen={() => {}} night={hour >= 20 || hour < 7} focusing={false} alert={{}} deco={look.room} field={look.field} arrival={stamped ? "open" : "wait"}>
+        <RoomStage active={null} onOpen={() => {}} night={isNight("real", hour)} focusing={false} alert={{}} deco={look.room} field={look.field} arrival={stamped ? "open" : "wait"}>
           <div className="onb-pet" aria-hidden>
             <div className="onb-crate"><span className="mono">取扱注意 · frágil</span></div>
             <div className="onb-pet-inner" key={species + coat}>

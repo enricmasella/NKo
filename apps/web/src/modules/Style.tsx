@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { Empty } from "../components/Empty";
 import { useStore } from "../store";
 import { content, speciesById } from "../content";
@@ -11,13 +11,20 @@ const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
   ["scroll", "pergamino", [["enso", "ensō"], ["monte", "monte"], ["ola", "ola"], ["luna", "luna y hierba"]]],
   ["cushion", "cojín", [["anil", "añil"], ["bermellon", "bermellón"], ["matcha", "matcha"], ["ninguno", "sin cojín"]]],
   ["floor", "suelo", [["tatami", "tatami"], ["madera", "madera"]]],
+  ["wood", "madera", [["cedro", "cedro"], ["fresno", "fresno"], ["nogal", "nogal"], ["ebano", "ébano"]]],
+  ["light", "luz", [["real", "la de tu hora"], ["manana", "mañana"], ["tarde", "tarde"], ["noche", "noche"]]],
+  ["screen", "monitor", [["verde", "verde"], ["ambar", "ámbar"], ["azul", "azul"]]],
 ];
+
+/** Mientras decoras, la cámara se aparta para ver toda la habitación. */
+const wide = (on: boolean) => { window.dispatchEvent(new CustomEvent("nko:wide", { detail: on })); };
 
 const PROP_NAME: Record<string, string> = { furin: "furin", bonsai: "bonsái", libros: "libros", maneki: "maneki-neko", radiador: "radiador", tetera: "tetera", potos: "potos colgante", cintas: "cintas de casete" };
 
 const SLOT_LABEL: Record<string, string> = { hat: "cabeza", neck: "cuello", eyes: "ojos", body: "cuerpo", ears: "orejas" };
 
 export function Style() {
+  useEffect(() => () => wide(false), []);
   const pet = useStore((s) => s.pet)!;
   const look = useStore((s) => s.look);
   const setLook = useStore((s) => s.setLook);
@@ -113,7 +120,7 @@ export function Style() {
         </div>
       </section>
 
-      <section>
+      <section onPointerEnter={() => wide(true)} onPointerLeave={() => wide(false)} onFocus={() => wide(true)} onBlur={() => wide(false)}>
         <div className="card-head"><h2 className="h2">Habitación</h2><span className="tag">es la interfaz: cambia en directo</span></div>
         <div className="deco">
           <span className="small muted">pared</span>

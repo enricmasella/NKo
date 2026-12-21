@@ -194,6 +194,34 @@ export function focusStats(sessions: FocusSession[], now: Date) {
   return { todayMin, week, byLabel, total: sessions.reduce((a, s) => a + s.minutes, 0) };
 }
 
+// ---------- Metas semanales ----------
+/** Minutos de foco a la semana para una etiqueta (asignatura o proyecto). */
+export interface Goal { label: string; minutes: number }
+export interface GoalProgress extends Goal { done: number; left: number; /** lo que tocaría llevar a estas alturas de la semana */ pace: number }
+
+const sameLabel = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+/** Lunes de la semana de `d`, a las 0:00. */
+export function weekStart(d: Date): Date { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; }
+
+export function goalProgress(goals: Goal[], sessions: FocusSession[], now: Date): GoalProgress[] {
+  const from = weekStart(now).getTime(), day = (now.getDay() + 6) % 7 + 1;
+  return goals.map((g) => {
+    const done = sessions.filter((s) => s.start >= from && s.start <= now.getTime() && sameLabel(s.label, g.label)).reduce((a, s) => a + s.minutes, 0);
+    return { ...g, done, left: Math.max(0, g.minutes - done), pace: Math.round((g.minutes * day) / 7) };
+  });
+}
+/** Crea o cambia una meta (una por etiqueta, como mucho 12, de 15 min a 80 h). */
+export function setGoal(goals: Goal[], label: string, minutes: number): Goal[] {
+  const l = label.trim().slice(0, 40), m = Math.max(15, Math.min(4800, Math.round(minutes))); if (!l || !Number.isFinite(m)) return goals;
+  return goals.some((g) => sameLabel(g.label, l)) ? goals.map((g) => (sameLabel(g.label, l) ? { ...g, minutes: m } : g)) : [...goals, { label: l, minutes: m }].slice(0, 12);
+}
+/** Meta que se cumple justo con esta sesión (para celebrarla una sola vez). */
+export function goalReached(goals: Goal[], before: FocusSession[], added: FocusSession, now: Date): Goal | null {
+  const g = goals.find((x) => sameLabel(x.label, added.label)); if (!g) return null;
+  const [a] = goalProgress([g], before, now), [b] = goalProgress([g], [...before, added], now);
+  return a!.left > 0 && b!.left === 0 ? g : null;
+}
+
 // ---------- Recordatorios de bienestar ----------
 export interface Wellbeing { waterGoal: number; water: Record<string, number>; breakEveryMin: number; lastBreak: number }
 

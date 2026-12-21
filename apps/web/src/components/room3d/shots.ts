@@ -9,6 +9,8 @@ export const HOME: Shot = { t: [-0.02, 1.13, -0.3], yaw: 0.27, pitch: 0.12, h: 1
 export const HOME_TALL: Shot = { t: [-0.05, 0.86, -0.1], yaw: 0.16, pitch: 0.17, h: 1.7, w: 1.18 };
 /** Caja recién llegada: plano cerrado, con la habitación en penumbra detrás. */
 export const ARRIVAL: Shot = { t: [0, 0.62, -0.1], yaw: 0.2, pitch: 0.1, h: 0.8, w: 0.95 };
+/** Mientras decoras: cabe la habitación entera en el hueco que deja el panel. */
+export const ROOM_WIDE: Shot = { t: [-0.1, 1.15, -0.6], yaw: 0.2, pitch: 0.1, h: 1.35, w: 1.95 };
 export const SHOTS: Record<Module, Shot> = {
   care: { t: [0.22, 0.42, 0], yaw: 0.34, pitch: 0.17, h: 0.64, w: 0.82 },
   focus: { t: [-0.5, 1.28, -0.25], yaw: 0.2, pitch: -0.02, h: 1.18, w: 0.95 },

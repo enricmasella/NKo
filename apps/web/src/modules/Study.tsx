@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { dayKey, weekReview, focusStats, upcomingCountdowns } from "@nko/core";
+import { dayKey, weekReview, focusStats, upcomingCountdowns, goalProgress } from "@nko/core";
 import { useStore } from "../store";
 import { downloadText, fileStamp, notesToMarkdown } from "../exportText";
 
@@ -177,6 +177,7 @@ export function Stats({ now }: { now: number }) {
 
   return (
     <>
+      <Goals now={now} />
       <WeekReviewCard now={now} />
       <section className="stat-row">
         <div><span className="stat-n num">{streak}</span><span className="small muted">días seguidos</span></div>
@@ -281,6 +282,40 @@ function WeekReviewCard({ now }: { now: number }) {
         {rows.map(([k, v]) => <div key={k}><dt className="small muted">{k}</dt><dd className="num">{v}</dd></div>)}
       </dl>
       <p className="review-tip"><b>{name}:</b> {r.tip}</p>
+    </section>
+  );
+}
+
+const hm2 = (m: number) => (m < 60 ? `${m} min` : `${Math.round(m / 6) / 10} h`.replace(".", ","));
+/** Metas de la semana por asignatura o proyecto: barra con lo hecho y una marca de por dónde deberías ir hoy. */
+function Goals({ now }: { now: number }) {
+  const s = useStore();
+  const [label, setLabel] = useState(""), [hours, setHours] = useState("3");
+  const list = goalProgress(s.goals, s.sessions, new Date(now));
+  const known = [...new Set(s.sessions.map((x) => x.label).filter(Boolean))].slice(-20);
+  const h = Number(hours.replace(",", "."));
+  return (
+    <section>
+      <h2 className="h2">Metas de la semana</h2>
+      {list.length > 0 && (
+        <ul className="goals">
+          {list.map((g) => (
+            <li key={g.label} data-done={g.left === 0 || undefined}>
+              <div className="goal-top"><span className="goal-n">{g.label}</span><span className="small muted num">{g.left === 0 ? `cumplida, ${hm2(g.done)}` : g.done >= g.pace ? `${hm2(g.done)} de ${hm2(g.minutes)}, vas bien` : `${hm2(g.done)} de ${hm2(g.minutes)}`}</span>
+                <button className="btn sm ghost" onClick={() => s.focusStart(g.label)} disabled={s.focus.phase !== "idle"} aria-label={`empezar foco de ${g.label}`}>foco</button>
+                <button className="btn sm ghost" onClick={() => s.removeGoal(g.label)} aria-label={`borrar meta de ${g.label}`}>×</button></div>
+              <div className="goal-bar" role="meter" aria-label={g.label} aria-valuemin={0} aria-valuemax={g.minutes} aria-valuenow={Math.min(g.done, g.minutes)}><i style={{ transform: `scaleX(${Math.min(1, g.done / g.minutes)})` }} /><b style={{ left: `${Math.min(100, (g.pace / g.minutes) * 100)}%` }} title="por dónde deberías ir hoy" /></div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form className="row goal-form" onSubmit={(e) => { e.preventDefault(); s.putGoal(label, h * 60); setLabel(""); }}>
+        <input className="input" list="goal-labels" placeholder="asignatura o proyecto" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} aria-label="asignatura o proyecto" />
+        <datalist id="goal-labels">{known.map((k) => <option key={k} value={k} />)}</datalist>
+        <input className="input num" inputMode="decimal" value={hours} maxLength={4} onChange={(e) => setHours(e.target.value)} aria-label="horas por semana" /><span className="small muted">h por semana</span>
+        <button className="btn" type="submit" disabled={!label.trim() || !(h > 0)}>poner meta</button>
+      </form>
+      {list.length === 0 && <p className="small muted" style={{ margin: "10px 0 0" }}>Cuenta el foco que hagas con esa misma etiqueta, de lunes a domingo.</p>}
     </section>
   );
 }

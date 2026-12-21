@@ -11,6 +11,8 @@ import { PetStage } from "./components/PetStage";
 import { Onboarding } from "./modules/Onboarding";
 import { useNow } from "./hooks/useNow";
 import { bridge } from "./bridge";
+import { isNight } from "./look";
+import { power } from "./hooks/spring";
 import { watchBlocks, watchNight } from "./coach";
 import { react as petReact } from "./components/PetStage";
 
@@ -77,6 +79,8 @@ export function App() {
     if (a.type === "focus") { if (s.focus.phase === "idle") s.focusStart(); else s.focusStop(); }
     if (a.type === "sleep" && s.pet && !s.pet.care.sleeping && s.focus.phase !== "focus") s.dispatch({ type: "care", action: { type: "sleep" } });
   }), []);
+  // En Electron la ventana se esconde en la bandeja sin que el navegador lo sepa: se para el dibujo (el pomodoro sigue).
+  useEffect(() => bridge()?.onVisible?.((on) => { power.fps = on ? 60 : 1; window.dispatchEvent(new CustomEvent("nko:visible", { detail: on })); }), []);
   if (!pet) return <><Onboarding /><Toasts /></>;
   return <Device />;
 }
@@ -115,7 +119,7 @@ function Device() {
   const mood = currentMood(pet.care);
   const sp = speciesById(pet.species);
   const hour = new Date(now).getHours();
-  const night = hour >= 20 || hour < 7;
+  const night = isNight(s.look.room.light, hour);
   const tall = useTall();
 
   useEffect(() => {

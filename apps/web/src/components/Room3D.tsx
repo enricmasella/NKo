@@ -16,11 +16,21 @@ import type { Module } from "../store";
 import { FIELDS, type Look, type RoomLook } from "../look";
 import { MODULE_NAMES, MODULE_ORDER } from "./Room";
 import { lightAt, type Light } from "./room3d/light";
-import { ARRIVAL, HOME, HOME_TALL, SHOTS, type Shot } from "./room3d/shots";
+import { ARRIVAL, HOME, HOME_TALL, ROOM_WIDE, SHOTS, type Shot } from "./room3d/shots";
 import { Post } from "./room3d/post";
+import { buildWeather, WEATHER_LIGHT } from "./room3d/weather";
+import { useWeather } from "../weather";
+import type { WeatherKind } from "./Room";
 import { block, buildDust, buildSet, WINDOW } from "./room3d/set";
 
+/** Tinte de la madera sobre la textura de cedro, y color de luz del monitor. */
+const WOOD = { cedro: [1, 1, 1], fresno: [1.32, 1.42, 1.6], nogal: [0.5, 0.4, 0.34], ebano: [0.2, 0.18, 0.19] } as const;
+const SCREEN = { verde: "#9fd9b9", ambar: "#f2b45c", azul: "#8fbdf0" } as const;
+const FIXED = { manana: 9, tarde: 17.4, noche: 22 } as const;
+
 type Props = { active: Module | null; onOpen: (m: Module) => void; night: boolean; focusing: boolean; alert: Partial<Record<Module, boolean>>; deco: RoomLook; field: Look["field"]; children?: ReactNode; still?: boolean; /** bienvenida: caja en penumbra; al sellar se enciende la luz */ arrival?: "wait" | "open"; onFail: () => void };
+
+type State = Omit<Props, "children" | "onFail" | "onOpen"> & { weather: WeatherKind };
 
 const LANTERN = { papel: "#fbf5e8", bermellon: "#e48a6f", anil: "#9fb0c8" } as const;
 const CUSHION = { anil: "#7f8fa8", bermellon: "#c8836e", matcha: "#9aa77a" } as const;
@@ -89,10 +99,11 @@ function buildCrate(wood: THREE.MeshStandardMaterial | null) {
 }
 
 export function Room3D({ active, onOpen, night, focusing, alert, deco, field, children, still = false, arrival, onFail }: Props) {
+  const weather = useWeather();
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
-  const api = useRef<{ update: (p: Omit<Props, "children" | "onFail" | "onOpen">) => void } | null>(null);
+  const api = useRef<{ update: (p: State) => void } | null>(null);
   const openRef = useRef(onOpen); openRef.current = onOpen;
   const failRef = useRef(onFail); failRef.current = onFail;
 
@@ -138,8 +149,9 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     // La mascota es 2D, pero su sombra no: un cuerpo invisible la proyecta en la habitación.
     const ghost = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.3, 6, 14), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); ghost.castShadow = true; scene.add(ghost);
     const pmrem = new THREE.PMREMGenerator(renderer); let env: THREE.WebGLRenderTarget | null = null, relight = false;
+    const woods: THREE.MeshStandardMaterial[] = [], screens: THREE.MeshStandardMaterial[] = []; let outside: THREE.Mesh | null = null;
     let light = lightAt(12), lit = 1, crate: THREE.Object3D | null = null;
-    let state: Omit<Props, "children" | "onFail" | "onOpen"> = { active, night, focusing, alert, deco, field, still, arrival };
+    let state: State = { active, night, focusing, alert, deco, field, still, arrival, weather };
     let hovered: Module | null = null, dirty = true, alive = true, raf = 0, last = 0, drawn = 0, shadows = true;
     // cámara: paralaje del puntero (muelle) y plano actual, que persigue al de la sección abierta
     const cam = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
@@ -170,29 +182,50 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     };
 
     const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
-    const apply = () => {
-      const s = state, waiting = s.arrival === "wait";
-      light = lightAt(s.arrival ? 20.1 : hourNow()); const l = light, study = s.focusing && !l.dark ? 0.62 : 1;
-      const wall = new THREE.Color(FIELDS[s.field] ?? FIELDS.kinari).lerp(new THREE.Color("#f4ecdd"), 0.45);
-      if (wallMat) wallMat.color.copy(wall);
+    // Hora y foco que se están viendo: persiguen a los de verdad, así cambiar de luz es un paso del día a cámara rápida y no un corte.
+    const seen = { h: -1, from: 0, span: 0, t: 1, f: 0 }; let sig = "", viewN = 0;
+    /** Luz, tiempo de fuera y sombras para la hora que se ve. */
+    const paint = (full: boolean) => {
+      const s = state, waiting = s.arrival === "wait", fk = seen.f;
+      light = lightAt(seen.h); const l = light;
+      // El tiempo de fuera: con lluvia o niebla el sol casi no entra y todo se enfría un poco.
+      const wk = s.arrival ? "despejado" : s.weather, wl = WEATHER_LIGHT[wk], grey = new THREE.Color(l.dark ? "#39415a" : "#b9c2c6");
+      l.sunI *= wl.sun; l.shaft *= wl.shaft; l.amb *= wl.amb; for (const c of [l.sun, l.top, l.low, l.sky, l.fill]) c.lerp(grey, wl.grey); l.ground.lerp(grey, wl.grey * 0.35);
+      if (outside) { const u = (outside.material as THREE.ShaderMaterial).uniforms; outside.visible = wk !== "despejado"; u.rain!.value = wk === "lluvia" ? 1 : 0; u.snow!.value = wk === "nieve" ? 1 : 0; u.fog!.value = wk === "niebla" ? 1 : 0; (u.tint!.value as THREE.Color).copy(l.low).lerp(new THREE.Color("#ffffff"), wk === "nieve" ? 0.85 : 0.45).multiplyScalar(l.view); }
+      const study = l.dark ? 1 : 1 - 0.38 * fk;
       hemi.color.copy(l.sky); hemi.groundColor.copy(l.ground); hemi.intensity = l.amb * study * (waiting ? 0.7 : 1);
       sun.color.copy(l.sun); sun.intensity = l.sunI * study; sun.position.set(0.3, 0.6, -0.6).addScaledVector(l.dir, 8); sun.target.position.set(0.3, 0.6, -0.6); sun.target.updateMatrixWorld();
       fill.color.copy(l.fill); fill.intensity = l.fillI * study;
       // Con foco en marcha la habitación baja y el farol se queda con la escena.
-      lamp.intensity = waiting ? 3.2 : s.focusing ? Math.max(6, l.lamp) : l.lamp; screen.intensity = l.dark || s.focusing ? 0.7 : 0.25;
+      lamp.intensity = waiting ? 3.2 : l.lamp + (Math.max(6, l.lamp) - l.lamp) * fk; screen.intensity = l.dark ? 0.7 : 0.25 + 0.45 * fk;
       if (lanternMat) { lanternMat.color.set(LANTERN[s.deco.lantern]); lanternMat.emissive.set(LANTERN[s.deco.lantern]).lerp(new THREE.Color("#ffb060"), 0.45); lanternMat.emissiveIntensity = 0.2 + lamp.intensity * 0.15; }
+      // En pleno cambio de hora, la vista se redibuja uno de cada tres fotogramas.
+      if (viewTex && (full || viewN++ % 3 === 0)) { drawView(viewTex.image.getContext("2d")!, s.deco.view, l); viewTex.needsUpdate = true; viewMat!.color.setScalar(l.view); }
+      dustU.sunDir!.value = l.dir; dustU.color!.value = l.sun; dustU.k!.value = 0.5 * l.shaft;
+      el.style.setProperty("--pet-light", s.focusing && !l.dark ? "brightness(.94) sepia(.08)" : l.pet); el.closest(".room-app")?.toggleAttribute("data-dark", l.dark);
+      dirty = shadows = true; if (full) relight = true;
+    };
+    const apply = () => {
+      const s = state;
+      for (const [m, o] of mods) { o.tag.toggleAttribute("data-on", s.active === m); o.tag.toggleAttribute("data-alert", !!s.alert[m]); }
+      dirty = true;
+      const to = s.arrival ? 20.1 : s.deco.light === "real" ? hourNow() : FIXED[s.deco.light];
+      // Abrir una sección no cambia la luz ni la decoración: no se rehace nada de eso.
+      const key = JSON.stringify([to.toFixed(2), s.focusing, s.deco, s.field, s.weather, s.arrival, mods.size]); if (key === sig) return; sig = key;
+      const tone = WOOD[s.deco.wood]; for (const m of woods) { const b = m.userData.base as number[]; m.color.setRGB(b[0]! * tone[0], b[1]! * tone[1], b[2]! * tone[2]); }
+      screen.color.set(SCREEN[s.deco.screen]); for (const m of screens) { m.color.set(SCREEN[s.deco.screen]); m.emissive.set(SCREEN[s.deco.screen]); }
+      const wall = new THREE.Color(FIELDS[s.field] ?? FIELDS.kinari).lerp(new THREE.Color("#f4ecdd"), 0.45);
+      if (wallMat) wallMat.color.copy(wall);
       for (const [id, o] of props) o.visible = (s.deco.props as string[]).includes(id);
       const wood = s.deco.floor === "madera";
       for (const m of floorMats) m.visible = !wood;
       if (cushion) { cushion.visible = s.deco.cushion !== "ninguno" && !s.arrival; if (s.deco.cushion !== "ninguno") ((cushion as THREE.Mesh).material as THREE.MeshStandardMaterial).color.set(CUSHION[s.deco.cushion]); }
-      if (viewTex) { drawView(viewTex.image.getContext("2d")!, s.deco.view, l); viewTex.needsUpdate = true; viewMat!.color.setScalar(l.view); }
       if (scrollTex) { drawScroll(scrollTex.image.getContext("2d")!, s.deco.scroll); scrollTex.needsUpdate = true; }
       if (crate) crate.visible = !!s.arrival;
-      dustU.sunDir!.value = l.dir; dustU.color!.value = l.sun; dustU.k!.value = 0.5 * l.shaft;
-      el.style.setProperty("--pet-light", s.focusing && !l.dark ? "brightness(.94) sepia(.08)" : l.pet); el.closest(".room-app")?.toggleAttribute("data-dark", l.dark);
-      for (const [m, o] of mods) { o.tag.toggleAttribute("data-on", s.active === m); o.tag.toggleAttribute("data-alert", !!s.alert[m]); }
-      measure();
-      dirty = shadows = relight = true;
+      const jump = (to - seen.h + 24) % 24;
+      if (reduce || seen.h < 0 || !el.dataset.ready || jump < 0.3) { seen.h = to; seen.t = 1; } else { seen.from = seen.h; seen.span = jump; seen.t = 0; }
+      if (reduce || !el.dataset.ready) seen.f = s.focusing ? 1 : 0;
+      measure(); paint(true);
     };
     api.current = { update: (p) => { state = p; apply(); } };
 
@@ -273,6 +306,10 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       root.traverse((o) => { if (o.name.startsWith("lantern-rib")) o.visible = false; if (o.name.startsWith("bag-band")) { const m = o as THREE.Mesh; m.geometry.dispose(); m.geometry = new THREE.CylinderGeometry(0.186, 0.186, 0.05, 56); } });
       crate = buildCrate(woodMat); scene.add(crate);
       (petSpot as THREE.Object3D | null)?.getWorldPosition(ghost.position); ghost.position.y += 0.34;
+      outside = buildWeather(WINDOW.x1 - WINDOW.x0, WINDOW.y1 - WINDOW.y0); outside.position.set((WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2, -1.784); scene.add(outside);
+      // Maderas y monitor: se guardan con su color de partida para poder teñirlos sin volver a cargar.
+      const found = new Set<THREE.Material>(); scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && !Array.isArray(m)) found.add(m); });
+      for (const m of found) { const x = m as THREE.MeshStandardMaterial; if (/^(wood|floor)/.test(x.name)) { x.userData.base = x.color.toArray(); woods.push(x); } else if (x.name === "screen") screens.push(x); }
       apply(); resize(); dirty = true; el.dataset.ready = "1";
     };
     const file = import.meta.env.VITE_ROOM_FILE || "room/room.glb", url = `${import.meta.env.BASE_URL}${file}`;
@@ -325,12 +362,17 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     cv.addEventListener("pointerdown", onDown); cv.addEventListener("pointerup", onUp);
     const onCancel = () => { down = null; }; cv.addEventListener("pointercancel", onCancel);
 
+    // Decorando, plano general; escondida en la bandeja (Electron), parada.
+    let wide = false, away = false;
+    const onWide = (e: Event) => { wide = (e as CustomEvent<boolean>).detail; dirty = true; }, onAway = (e: Event) => { away = !(e as CustomEvent<boolean>).detail; dirty = true; };
+    window.addEventListener("nko:wide", onWide); window.addEventListener("nko:visible", onAway);
+
     // ---- bucle: solo mientras algo se mueve ----
     const v = new THREE.Vector3();
     const placed: { o: { tag: HTMLButtonElement }; x: number; w: number; y: number; h: number }[] = [];
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
-      if (document.hidden) return;
+      if (document.hidden || away) return;
       const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
       // muelle crítico de la cámara
       const k = 26, c = 2 * Math.sqrt(k);
@@ -338,17 +380,24 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       cam.vy += (k * (cam.ty - cam.y) - c * cam.vy) * dt; cam.y += cam.vy * dt;
       let moving = Math.abs(cam.tx - cam.x) > 1e-3 || Math.abs(cam.vx) > 1e-3 || Math.abs(cam.ty - cam.y) > 1e-3 || Math.abs(cam.vy) > 1e-3;
       // plano: distancia justa para encuadrar h × w en el hueco libre
-      const open = state.active, shot: Shot = open ? SHOTS[open] : state.arrival ? ARRIVAL : tall ? HOME_TALL : HOME;
+      const open = state.active, far = wide && open === "style", shot: Shot = far ? ROOM_WIDE : open ? SHOTS[open] : state.arrival ? ARRIVAL : tall ? HOME_TALL : HOME;
       const ox = open ? shift.x : state.arrival && W0 > 760 ? W0 * 0.34 : 0, oy = open ? shift.y : 0;
       const th = Math.tan((camera.fov * Math.PI) / 360), tw = th * camera.aspect, home = !open && !state.arrival;
       // En casa llena la pantalla (la habitación se sale del cuadro); en los planos cortos el objeto cabe entero.
       const dockY = home && tall ? 60 : 0;
       const byH = shot.h / (th * Math.max(0.15, 1 - oy / H0)), byW = shot.w / (tw * Math.max(0.2, 1 - ox / W0));
       const dist = home ? (tall ? byW : Math.min(8.4, Math.max(byW, byH * 0.9))) : Math.max(byH, byW);
-      want.set([shot.t[0] + (home ? pan : 0), shot.t[1], shot.t[2], shot.yaw, shot.pitch, Math.log(dist * (state.arrival === "open" ? 0.9 : 1)), ox / 2, (oy + dockY) / 2, open || state.arrival ? 1 : 0]);
+      want.set([shot.t[0] + (home ? pan : 0), shot.t[1], shot.t[2], shot.yaw, shot.pitch, Math.log(dist * (state.arrival === "open" ? 0.9 : 1)), ox / 2, (oy + dockY) / 2, far ? 0.15 : open || state.arrival ? 1 : 0]);
       if (first) { first = false; goal.set(want); now.set(want); if (!reduce && !state.arrival) { now[5]! += 0.2; now[4]! += 0.05; now[3]! -= 0.1; } }
       if (reduce) { for (let i = 0; i < 9; i++) if (now[i] !== want[i]) { now.set(want); goal.set(want); vel.fill(0); dirty = true; break; } }
       else { const K2 = down ? 90 : 20, C2 = 2 * Math.sqrt(K2), f = 1 - Math.exp(-dt * (down ? 40 : 7)); for (let i = 0; i < 9; i++) { goal[i]! += (want[i]! - goal[i]!) * f; vel[i]! += (K2 * (goal[i]! - now[i]!) - C2 * vel[i]!) * dt; now[i]! += vel[i]! * dt; if (Math.abs(want[i]! - now[i]!) > (i > 5 && i < 8 ? 0.2 : 5e-4)) moving = true; } }
+      const fTo = state.focusing ? 1 : 0;
+      if (seen.t < 1 || Math.abs(fTo - seen.f) > 1e-3) {
+        const was = seen.t < 1; seen.t = Math.min(1, seen.t + dt / 1.7); const e = seen.t < 0.5 ? 4 * seen.t ** 3 : 1 - (-2 * seen.t + 2) ** 3 / 2;
+        if (was) seen.h = (seen.from + seen.span * e) % 24;
+        seen.f += (fTo - seen.f) * (1 - Math.exp(-dt * 4)); if (Math.abs(fTo - seen.f) <= 2e-3) seen.f = fTo;
+        paint(seen.t === 1 && seen.f === fTo); moving = true;
+      }
       const litTo = state.arrival === "wait" ? 0.82 : 1; if (Math.abs(litTo - lit) > 2e-3) { lit += (litTo - lit) * (reduce ? 1 : 1 - Math.exp(-dt * 3.2)); moving = true; }
       for (const [m, o] of mods) {
         const up = hovered === m || state.active === m ? 1 : 0;
@@ -361,7 +410,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       if (moving && t - drawn < 200) pace(t - drawn);
       drawn = t; dirty = false; if (!alive) return;
       if (furin?.visible && !reduce) furin.rotation.z = Math.sin(t / 900) * 0.04 + Math.sin(t / 370) * 0.015;
-      dustU.time!.value = t / 1000;
+      dustU.time!.value = t / 1000; if (outside?.visible) (outside.material as THREE.ShaderMaterial).uniforms.time!.value = reduce ? 3 : (t / 1000) % 600;
       const yaw = now[3]! - cam.x * 0.045, pitch = now[4]! + cam.y * 0.022, R = Math.exp(now[5]!);
       look.set(now[0]!, now[1]!, now[2]!); dirV.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       camera.position.copy(look).addScaledVector(dirV, R); camera.position.y = Math.min(2.62, Math.max(0.16, camera.position.y)); camera.lookAt(look);
@@ -374,7 +423,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
         scene.environment = env.texture; scene.environmentIntensity = 0.55; old?.dispose();
       }
       const near = now[8]!;
-      post.render(scene, camera, { sun: light.sun, dir: light.dir, shaft: 0.42 * light.shaft * (state.focusing ? 0.6 : 1), lampPos: lamp.position, lamp: lamp.color, glow: 0.0042 * lamp.intensity, shade: light.shade, expo: light.expo * lit, focus: R, range: 1.1 + R * (0.75 - near * 0.3), blur: 0.006 + near * 0.01, vig: 0.62 + (state.focusing || light.dark ? 0.16 : 0), fade: 1, center: [0.5 - now[6]! / W0, 0.5 + now[7]! / H0], time: t / 1000 });
+      post.render(scene, camera, { sun: light.sun, dir: light.dir, shaft: 0.42 * light.shaft * (1 - 0.4 * seen.f), lampPos: lamp.position, lamp: lamp.color, glow: 0.0042 * lamp.intensity, shade: light.shade, expo: light.expo * lit, focus: R, range: 1.1 + R * (0.75 - near * 0.3), blur: 0.006 + near * 0.01, vig: 0.62 + (light.dark ? 0.16 : 0.16 * seen.f), fade: 1, center: [0.5 - now[6]! / W0, 0.5 + now[7]! / H0], time: t / 1000 });
       // etiquetas y mascota siguen al 3D
       const W = W0, H = H0;
       if (tagsOn) for (const o of mods.values()) {
@@ -419,14 +468,14 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
 
     return () => {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); so.disconnect(); clearInterval(clockT); post.dispose(); env?.dispose(); pmrem.dispose(); delete el.dataset.ready;
-      window.removeEventListener("pointermove", onMove); document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pointermove", onMove); window.removeEventListener("nko:wide", onWide); window.removeEventListener("nko:visible", onAway); document.removeEventListener("visibilitychange", onVis);
       cv.removeEventListener("pointerdown", onDown); cv.removeEventListener("pointerup", onUp); cv.removeEventListener("pointercancel", onCancel); cv.removeEventListener("webglcontextlost", onLost);
       scene.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { me.geometry.dispose(); const mt = me.material as THREE.Material & { map?: THREE.Texture }; mt.map?.dispose(); mt.dispose(); } });
       renderer.dispose(); if (labels.current) labels.current.innerHTML = ""; api.current = null;
     };
   }, []);
 
-  useEffect(() => { api.current?.update({ active, night, focusing, alert, deco, field, still, arrival }); }, [active, night, focusing, alert.battle, alert.deck, deco, field, still, arrival]);
+  useEffect(() => { api.current?.update({ active, night, focusing, alert, deco, field, still, arrival, weather }); }, [weather, active, night, focusing, alert.battle, alert.deck, deco, field, still, arrival]);
 
   return (
     <div ref={host} className="room room3d" data-night={night ? "1" : "0"}>

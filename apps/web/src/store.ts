@@ -1,13 +1,13 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import {
-  advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, setTaskDone, newWellbeing,
+  advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, setTaskDone, setGoal, goalReached, type Goal, newWellbeing,
   pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
   type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
   type GhostCard, type Habit, type Card, type JournalEntry, type Countdown, type DayBlock, type SleepEntry, type NightRoutine, DEFAULT_NIGHT, cleanNight, upsertSleep, type BlockKind, BLOCK_KINDS, copyPlan, editCard as editCardCore, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
 } from "@nko/core";
 import { content } from "./content";
-import { DEFAULT_LOOK, FIELDS, TEMPERS, type Look, cleanRoom } from "./look";
+import { DEFAULT_LOOK, cleanLook, type Look } from "./look";
 import { uid } from "./ids";
 import { cleanList, isValidPet } from "./save";
 import { EXERCISES } from "./coach";
@@ -45,6 +45,7 @@ interface Data {
   blocks: DayBlock[];
   night: NightRoutine;
   sleepLog: SleepEntry[];
+  goals: Goal[];
 }
 
 interface UI {
@@ -79,6 +80,8 @@ interface Actions {
   focusResume(): void;
   focusStop(): void;
   setFocusSettings(patch: Partial<FocusSettings>): void;
+  putGoal(label: string, minutes: number): void;
+  removeGoal(label: string): void;
   addTask(title: string, extra?: Partial<Task>): void;
   updateTask(id: string, patch: Partial<Task>): void;
   removeTask(id: string): void;
@@ -139,6 +142,7 @@ const initialData = (): Data => ({
   blocks: [],
   night: DEFAULT_NIGHT,
   sleepLog: [],
+  goals: [],
 });
 
 const MAX_EVENTS = 1000;
@@ -189,6 +193,7 @@ export const useStore = create<Store>()(
           set({ focus: r.state });
           if (r.completed) {
             const done = r.completed;
+            const goal = goalReached(s.goals, s.sessions, done, new Date(now));
             set((st) => ({
               sessions: [...st.sessions, done].slice(-2000),
               tasks: st.tasks.map((t) => (t.id === done.taskId ? { ...t, pomos: t.pomos + 1 } : t)),
@@ -197,7 +202,7 @@ export const useStore = create<Store>()(
             get().dispatch({ type: "reward", credits: rw.credits, xp: rw.xp });
             get().dispatch({ type: "care", action: { type: "pet" } });
             emitReact("jump");
-            get().say(`¡${done.minutes} min de foco! +${rw.credits} créditos. Toca descanso.`, 7000);
+            get().say(goal ? `¡Meta de ${goal.label} cumplida! Esta semana, ${Math.round(goal.minutes / 6) / 10} h.` : `¡${done.minutes} min de foco! +${rw.credits} créditos. Toca descanso.`, goal ? 9000 : 7000);
             if (!get().coach) get().offerCoach();
             notify("NKo", `Pomodoro completado. Descansa ${r.state.phase === "longBreak" ? s.focusSettings.longMin : s.focusSettings.shortMin} min.`);
           } else {
@@ -269,6 +274,8 @@ export const useStore = create<Store>()(
       focusResume: () => set((s) => ({ focus: resumeFocus(s.focus, Date.now()) })),
       focusStop: () => { void cancelLocal(1); set((s) => ({ focus: stopFocus(s.focus) })); },
       setFocusSettings: (patch) => set((s) => ({ focusSettings: sanitizeFocus({ ...s.focusSettings, ...patch }) })),
+      putGoal: (label, minutes) => set((s) => ({ goals: setGoal(s.goals, label, minutes) })),
+      removeGoal: (label) => set((s) => ({ goals: s.goals.filter((g) => g.label !== label) })),
       addTask(title, extra) {
         if (!title.trim()) return;
         set((s) => ({ tasks: [...s.tasks, newTask(uid("tk_"), title, Date.now(), extra)].slice(-500) }));
@@ -426,14 +433,12 @@ export const useStore = create<Store>()(
         if (isValidPet(p.pet) && content.species.some((s) => s.id === p.pet!.species)) safe.pet = p.pet;
         // Partida que no pasa la validación: se guarda aparte para poder recuperarla, nunca se borra sin más.
         else if (p.pet) try { localStorage.setItem("nko:v1:backup", JSON.stringify(persisted)); } catch { /* sin espacio */ }
-        if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look, room: cleanRoom(p.look.room) };
+        if (p.look && typeof p.look === "object") safe.look = cleanLook(p.look);
         if ("night" in p) safe.night = cleanNight(p.night);
-        if (safe.look && !TEMPERS.some((t) => t.id === safe.look!.temper)) safe.look.temper = DEFAULT_LOOK.temper;
-        if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
         if (Array.isArray(p.events)) safe.events = p.events;
         // Rivales: cada tarjeta pasa las mismas reglas que al importarla (ids reales, puntos posibles…).
         if (Array.isArray(p.rivals)) safe.rivals = p.rivals.filter((r: unknown) => parseGhost(r, content).ok).slice(-30);
-        for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal", "countdowns", "blocks", "sleepLog"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
+        for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal", "countdowns", "blocks", "sleepLog", "goals"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;
         return { ...current, ...safe };
