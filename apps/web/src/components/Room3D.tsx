@@ -94,7 +94,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
     const floorMats: THREE.Mesh[] = [];
     let wallMat: THREE.MeshStandardMaterial | null = null;
     let state: Omit<Props, "children" | "onFail" | "onOpen"> = { active, night, focusing, alert, deco, field, still };
-    const perf = { n: 0, sum: 0 };
+    const perf = { n: 0, slow: 0 };
     let hovered: Module | null = null, dirty = true, alive = true, raf = 0, last = 0;
     // cámara: objetivo + paralaje con muelle
     const cam = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
@@ -142,7 +142,10 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
 
     const canvasTex = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
-    new GLTFLoader().load(`${import.meta.env.BASE_URL}${import.meta.env.VITE_ROOM_FILE || "room/room.glb"}`, (gltf) => {
+    // Imágenes con <img> (blob:), nunca fetch: así carga también donde la CSP solo deja imágenes blob: y data:.
+    const loader = new GLTFLoader();
+    loader.register((parser) => { (parser as unknown as { textureLoader: THREE.Loader }).textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: "nko_img" }; });
+    const onLoad = (gltf: { scene: THREE.Group }) => {
       if (!alive) return;
       const root = gltf.scene;
       root.traverse((o) => {
@@ -189,7 +192,15 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       for (const [mat, geos] of groups) { const g = mergeGeometries(geos); if (!g) continue; const mesh = new THREE.Mesh(g, mat); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); }
       scene.add(root);
       apply(); resize(); dirty = true; el.dataset.ready = "1";
-    }, undefined, () => failRef.current());
+    };
+    const file = import.meta.env.VITE_ROOM_FILE || "room/room.glb", url = `${import.meta.env.BASE_URL}${file}`;
+    if (file.endsWith(".json")) {
+      // Alojamientos que no sirven .glb: el mismo GLB en base64 dentro de un JSON de los propios archivos.
+      fetch(url).then((r) => r.json()).then((j: { glb: string }) => {
+        const bin = atob(j.glb), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        loader.parse(buf.buffer, "", onLoad, () => failRef.current());
+      }).catch(() => failRef.current());
+    } else loader.load(url, onLoad, undefined, () => failRef.current());
 
     // ---- tamaño y cámara (formato ancho o alto) ----
     const resize = () => {
@@ -247,7 +258,8 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       camera.position.set(Math.sin(yaw) * Math.cos(pitch) * R * -1 + 0.1, look.y + Math.sin(pitch) * R, Math.cos(yaw) * Math.cos(pitch) * R + look.z);
       camera.lookAt(look);
       const r0 = performance.now(); renderer.render(scene, camera);
-      if (perf.n < 40) { perf.n++; perf.sum += performance.now() - r0 + (dt * 1000 > 50 ? 25 : 0); if (perf.n === 40 && perf.sum / 40 > 22) { failRef.current(); return; } }
+      // Los primeros dibujos compilan sombreadores: no cuentan. Si luego más de la mitad de 30 van lentos, habitación de siempre.
+      if (perf.n < 40) { perf.n++; if (perf.n > 10 && performance.now() - r0 > 28) perf.slow++; if (perf.n === 40 && perf.slow > 15) { failRef.current(); return; } }
       // etiquetas y mascota siguen al 3D
       const W = el.clientWidth, H = el.clientHeight;
       for (const o of mods.values()) {
