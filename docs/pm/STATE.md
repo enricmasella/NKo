@@ -28,8 +28,9 @@
 | Mejora ronda 16 | `feat/mejora-ronda-16` | Combate y móvil fluidos, «Tu día» por la mañana, tareas que se repiten, tope al descomprimir paquetes. Ver `features/mejora-ronda-16.md` |
 | Mejora ronda 17 | `feat/mejora-ronda-17` | Clima en la ventana 3D, maderas, luz y monitor a elegir, metas semanales, la app no dibuja escondida. Ver `features/mejora-ronda-17.md` |
 | Mejora ronda 18 | `feat/mejora-ronda-18` | Mascota: ojos, marcas, tintes y conjuntos; buscar desde apuntar; icono propio e instalador de Windows probado. Ver `features/mejora-ronda-18.md` |
+| Mejora ronda 19 (PARTIAL) | `feat/mejora-ronda-19` | Auditoría de uso aplicada; base por piezas para accesorios y cyberware escrita pero sin conectar. Ver `features/mejora-ronda-19.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-18` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-19` contiene todo.
 
 ## Validación
 - core 44/44, server (RLS con PGlite) 15/15, web 8/8. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
