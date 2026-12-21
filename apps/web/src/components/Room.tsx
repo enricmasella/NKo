@@ -98,6 +98,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
   const bagG = useRef<SVGGElement>(null), bagRope = useRef<SVGPathElement>(null);
   const furinG = useRef<SVGGElement>(null), furinRope = useRef<SVGPathElement>(null), furinTongue = useRef<SVGGElement>(null);
   const back = useRef<SVGGElement>(null), front = useRef<SVGGElement>(null);
+  const potosG = useRef<SVGGElement>(null);
   const L = tall ? TALL : WIDE;
 
   useEffect(() => {
@@ -106,7 +107,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
     return () => window.removeEventListener("resize", on);
   }, []);
 
-  const pend = useRef({ lp: new Pendulum(9, 1.1), bp: new Pendulum(6, 0.9), fp: new Pendulum(14, 0.5), tp: new Pendulum(30, 0.7) });
+  const pend = useRef({ lp: new Pendulum(9, 1.1), bp: new Pendulum(6, 0.9), fp: new Pendulum(14, 0.5), tp: new Pendulum(30, 0.7), pp: new Pendulum(5, 0.8) });
   // Al abrir el saco o el farolillo, reciben un empujón.
   useEffect(() => {
     if (active === "battle") pend.current.bp.w += 1.6;
@@ -115,7 +116,8 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
 
   useEffect(() => {
     const reduce = prefersReducedMotion();
-    const { lp, bp, fp, tp } = pend.current;
+    const { lp, bp, fp, tp, pp } = pend.current;
+    const potos = { x: L.shoji.x + L.shoji.w - 34, y: L.shoji.y - 14 };
     let px = 0, py = 0, lastPx = 0, lastT = performance.now(), raf = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
     const toSvg = (cx: number, cy: number) => {
       const el = svg.current, m = el?.getScreenCTM();
@@ -133,6 +135,8 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
         if (Math.abs(px - ex) < 70 && py > ey - 80 && py < ey + 70) pend.w += Math.max(-1.2, Math.min(1.2, vx * 0.012));
       };
       push(lp, L.lantern.x, L.lantern.len); push(bp, L.bag.x, L.bag.len); push(fp, L.furin.x, L.furin.len);
+      // El potos: las hojas se apartan al rozarlas (es más pesado abajo, así que tarda en volver).
+      if (Math.abs(px - potos.x) < 50 && py > potos.y + 90 && py < potos.y + 220) pp.w += Math.max(-0.8, Math.min(0.8, vx * 0.008));
       tmx = e.clientX / window.innerWidth - 0.5; tmy = e.clientY / window.innerHeight - 0.5;
     };
     const rope = (ax: number, len: number, p: Pendulum) => {
@@ -147,7 +151,8 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
       lp.w += Math.sin(t / 2300) * 0.004; bp.w += Math.sin(t / 3100 + 1) * 0.003;
       // El furin es ligero: la brisa lo mueve más y su badajo va con retraso (otro péndulo acoplado).
       fp.w += Math.sin(t / 1700) * 0.008 + Math.sin(t / 530) * 0.003;
-      for (let i = 0; i < 4; i++) { lp.step(dt / 4); bp.step(dt / 4); fp.step(dt / 4); tp.w += (fp.a - tp.a) * 0.02 - fp.w * 0.01; tp.step(dt / 4); }
+      pp.w += Math.sin(t / 2900 + 2) * 0.002;
+      for (let i = 0; i < 4; i++) { pp.step(dt / 4); lp.step(dt / 4); bp.step(dt / 4); fp.step(dt / 4); tp.w += (fp.a - tp.a) * 0.02 - fp.w * 0.01; tp.step(dt / 4); }
       const r1 = rope(L.lantern.x, L.lantern.len, lp), r2 = rope(L.bag.x, L.bag.len, bp);
       lanternRope.current?.setAttribute("d", r1.d);
       lanternG.current?.setAttribute("transform", `translate(${r1.ex.toFixed(1)} ${r1.ey.toFixed(1)}) rotate(${(-lp.a * 57.3).toFixed(2)})`);
@@ -155,6 +160,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
       furinRope.current?.setAttribute("d", r3.d);
       furinG.current?.setAttribute("transform", `translate(${r3.ex.toFixed(1)} ${r3.ey.toFixed(1)}) rotate(${(-fp.a * 57.3).toFixed(2)})`);
       furinTongue.current?.setAttribute("transform", `rotate(${(-(tp.a - fp.a) * 57.3 * 2.2).toFixed(2)})`);
+      potosG.current?.setAttribute("transform", `rotate(${(-pp.a * 57.3).toFixed(2)})`);
       bagRope.current?.setAttribute("d", r2.d);
       bagG.current?.setAttribute("transform", `translate(${r2.ex.toFixed(1)} ${r2.ey.toFixed(1)}) rotate(${(-bp.a * 57.3).toFixed(2)})`);
       mx += (tmx - mx) * 0.06; my += (tmy - my) * 0.06;
@@ -263,7 +269,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
         <g ref={front}>
           {props.has("furin") && <Furin rope={furinRope} g={furinG} tongue={furinTongue} />}
           {props.has("libros") && <Books x={L.books.x} y={L.books.y} />}
-          {props.has("potos") && <Pothos x={L.shoji.x + L.shoji.w - 34} y={L.shoji.y - 14} />}
+          {props.has("potos") && <Pothos x={L.shoji.x + L.shoji.w - 34} y={L.shoji.y - 14} g={potosG} />}
           {props.has("cintas") && <Tapes x={L.phone.x - (tall ? 0 : 96)} y={tall ? L.phone.y - 62 : L.phone.y} />}
           {props.has("radiador") && !tall && <Heater x={1500} y={L.floor} />}
           {/* 03 · Mesa baja con terminal CRT (cyberdeck) */}
@@ -539,11 +545,11 @@ function Teapot({ x, y }: { x: number; y: number }) {
 }
 
 /** Potos colgando de una cuerda delante del shoji: se mece un poco. */
-function Pothos({ x, y }: { x: number; y: number }) {
+function Pothos({ x, y, g }: { x: number; y: number; g: React.RefObject<SVGGElement | null> }) {
   const leaf = (lx: number, ly: number, a: number) => <path key={`${lx}-${ly}`} d="M0 0 Q6 -6 0 -14 Q-6 -6 0 0 Z" transform={`translate(${lx} ${ly}) rotate(${a})`} fill="#7d8f5e" stroke={INK} strokeWidth="1.6" />;
   return (
     <g transform={`translate(${x} ${y})`} aria-hidden>
-      <g className="pothos-sway">
+      <g ref={g}>
         <path d="M0 0 V60 M0 60 L-16 92 M0 60 L16 92 M0 60 V92" stroke={INK} strokeWidth="1.4" fill="none" opacity="0.7" />
         <path d="M-20 92 H20 L16 118 Q0 124 -16 118 Z" fill="#c9a27a" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
         <path d="M-14 116 Q-26 150 -18 184 M8 118 Q20 160 10 210 M-2 120 Q-6 140 2 160" stroke="#5f7048" strokeWidth="2" fill="none" strokeLinecap="round" />

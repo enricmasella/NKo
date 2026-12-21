@@ -121,6 +121,17 @@ export function Pet(p: PetProps) {
       lastPointer = performance.now();
     };
     window.addEventListener("pointermove", onMove, { passive: true });
+    // Mirada dirigida: al abrir un objeto de la habitación, la mascota lo mira un momento.
+    let glance = { x: 0, y: 0, until: 0 };
+    const onLook = (e: Event) => {
+      const d = (e as CustomEvent<{ x: number; y: number }>).detail;
+      if (p.still || !svg.current || !d) return;
+      const r = svg.current.getBoundingClientRect();
+      const dx = d.x - (r.left + r.width / 2), dy = d.y - (r.top + r.height * 0.38), n = Math.hypot(dx, dy) || 1;
+      glance = { x: dx / n, y: (dy / n) * 0.7, until: performance.now() + 1400 };
+      s.tilt.kick(Math.sign(dx) * 40);
+    };
+    window.addEventListener("nko:look", onLook);
 
     const frame = (t: number) => {
       const dt = Math.min(0.033, (t - last) / 1000);
@@ -134,6 +145,7 @@ export function Pet(p: PetProps) {
         if (t > wander.until) wander = { x: (Math.random() * 2 - 1) * 0.8, y: (Math.random() * 2 - 1) * 0.4, until: t + 1200 + Math.random() * 2600 };
         tx = wander.x; ty = wander.y;
       }
+      if (t < glance.until) { tx = glance.x; ty = glance.y; }
       if (sleeping) { tx = 0; ty = 0.3; }
       s.gx.target = tx; s.gy.target = ty;
       s.tilt.target = sleeping ? 6 : tx * 7;
@@ -185,6 +197,8 @@ export function Pet(p: PetProps) {
         tail.current.setAttribute("transform", `rotate(${(wave * amp + s.tail.value).toFixed(2)} 140 170)`);
       }
 
+      // Campanilla del collar: péndulo que responde a saltos e inclinaciones de cabeza.
+      if (!reduce) { const bell = svg.current?.querySelector(".suzu-bell"); if (bell) bell.setAttribute("transform", `rotate(${(-s.tilt.value * 1.4 + s.hop.value * 0.12).toFixed(2)} 100 128)`); }
       // Parpadeo (a veces doble).
       if (!sleeping && t > nextBlink) { blinkStart = t; blinkUntil = t + 75; nextBlink = t + (Math.random() < 0.2 ? 260 : 2200 + Math.random() * 4200); }
       const closed = sleeping || state.current.reaction === "pet";
@@ -193,7 +207,7 @@ export function Pet(p: PetProps) {
       stop = nextFrame(frame);
     };
     stop = nextFrame(frame);
-    return () => { stop(); window.removeEventListener("pointermove", onMove); };
+    return () => { stop(); window.removeEventListener("pointermove", onMove); window.removeEventListener("nko:look", onLook); };
   }, [p.still]);
 
   const { species, look, mood, cyber } = p;

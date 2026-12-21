@@ -81,6 +81,13 @@ function Device() {
   const s = useStore();
   const next = upcomingCountdowns(s.countdowns, dayKey(new Date()))[0];
   useEffect(prefetchModules, []);
+  // Al abrir un módulo, la mascota mira el objeto que lo abre.
+  useEffect(() => {
+    if (!s.panel) return;
+    const el = document.querySelector(`.room-svg [data-mod="${s.module}"]`);
+    const r = el?.getBoundingClientRect();
+    if (r) window.dispatchEvent(new CustomEvent("nko:look", { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } }));
+  }, [s.panel, s.module]);
   // Foco: al abrir un módulo va a su cabecera; al cerrar vuelve al objeto de la habitación que lo abrió.
   const opener = useRef<Element | null>(null);
   useEffect(() => {
