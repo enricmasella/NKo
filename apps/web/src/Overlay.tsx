@@ -21,6 +21,10 @@ export function Overlay() {
   const box = useRef<HTMLDivElement>(null);
   const x = useRef(new Spring(300, 14, 9));
   const yDrag = useRef<number | null>(null);
+  // Altura sobre el suelo (negativa = arriba) y su velocidad: al soltarla cae con gravedad y rebota un poco.
+  const air = useRef({ y: 0, vy: 0, falling: false });
+  const dangle = useRef(new Spring(0, 90, 7));
+  const lastDragX = useRef<{ x: number; t: number } | null>(null);
   const drag = useRef<{ dx: number; moved: boolean } | null>(null);
   const interactive = useRef(false);
   const lastActive = useRef(performance.now());
@@ -39,6 +43,7 @@ export function Overlay() {
   useEffect(() => {
     const reduce = prefersReducedMotion();
     const MAX = 90, ACC = 160;
+    const onLand = () => { setReaction("jump"); setPoke((p) => p + 1); setTimeout(() => setReaction(null), 380); };
     let stop: () => void = () => {}, last = performance.now(), nextWander = last + 3000, v = 0, phase = 0, face = 1;
     const frame = (t: number) => {
       const dt = Math.min(0.033, (t - last) / 1000);
@@ -66,7 +71,19 @@ export function Overlay() {
         power.fps = sleeping ? 8 : idle ? 15 : 60;
         if (moving) lastActive.current = t;
         if (moving !== walkingRef.current) { walkingRef.current = moving; setWalking(moving); }
-      } else { v = 0; }
+      } else { v = 0; lastActive.current = t; }
+      // Caída: gravedad, un rebote corto y aplastarse al tocar el suelo.
+      const a = air.current;
+      if (!drag.current && a.falling) {
+        a.vy += 2600 * dt; a.y += a.vy * dt;
+        if (a.y >= 0) {
+          a.y = 0;
+          if (a.vy > 380 && !reduce) { a.vy = -a.vy * 0.28; onLand(); } else { a.vy = 0; a.falling = false; }
+        }
+        lastActive.current = t;
+      }
+      dangle.current.step(dt);
+      if (drag.current || a.falling || Math.abs(dangle.current.value) > 0.2) power.fps = 60;
       turn.current.target = face;
       turn.current.step(dt);
       const speed = Math.abs(v) / MAX;
@@ -74,8 +91,10 @@ export function Overlay() {
       if (box.current) {
         const bob = reduce ? 0 : -Math.abs(Math.sin(phase * Math.PI)) * 5 * speed;
         const lean = reduce ? 0 : (v / MAX) * 4;
-        const y = yDrag.current ?? 0;
-        box.current.style.transform = `translate3d(${(pos.value - size / 2).toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0) rotate(${lean.toFixed(2)}deg)`;
+        const y = yDrag.current ?? a.y;
+        const swing = reduce ? 0 : dangle.current.value;
+        box.current.style.transform = `translate3d(${(pos.value - size / 2).toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0) rotate(${(lean + swing).toFixed(2)}deg)`;
+        box.current.style.transformOrigin = drag.current ? "50% 12%" : "50% 100%";
         box.current.style.setProperty("--turn", turn.current.value.toFixed(3));
       }
       stop = nextFrame(frame);
@@ -135,22 +154,30 @@ export function Overlay() {
   const down = (e: React.PointerEvent) => {
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
     drag.current = { dx: e.clientX - x.current.value, moved: false };
+    air.current.falling = false; air.current.vy = 0;
+    lastDragX.current = { x: e.clientX, t: performance.now() };
   };
   const move = (e: React.PointerEvent) => {
     if (!drag.current) return;
     const nx = e.clientX - drag.current.dx;
     if (Math.abs(nx - x.current.value) > 3) drag.current.moved = true;
     x.current.value = x.current.target = nx;
+    // Cuelga de la nuca: se balancea en sentido contrario al movimiento, como un gato cogido en brazos.
+    const now = performance.now(), l = lastDragX.current;
+    if (l && now > l.t) { const vx = (e.clientX - l.x) / ((now - l.t) / 1000); dangle.current.target = Math.max(-22, Math.min(22, -vx * 0.02)); }
+    lastDragX.current = { x: e.clientX, t: now };
     yDrag.current = Math.min(0, e.clientY - (window.innerHeight - size / 2));
   };
   const up = () => {
     const d = drag.current;
     drag.current = null;
+    dangle.current.target = 0;
+    if (yDrag.current !== null && yDrag.current < -4) { air.current = { y: yDrag.current, vy: 0, falling: true }; }
     yDrag.current = null;
     if (d && !d.moved) {
       setReaction("pet"); setPoke((p) => p + 1); setTimeout(() => setReaction(null), 650);
       bridge()?.action({ type: "pet" });
-    } else { setReaction("jump"); setPoke((p) => p + 1); setTimeout(() => setReaction(null), 400); }
+    } else if (!air.current.falling) { setReaction("jump"); setPoke((p) => p + 1); setTimeout(() => setReaction(null), 400); }
   };
 
   return (
@@ -158,6 +185,7 @@ export function Overlay() {
       <div ref={box} style={{ position: "absolute", left: 0, bottom: 0, width: size, height: size, pointerEvents: "auto", cursor: "grab" }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onDoubleClick={() => bridge()?.openApp()} onContextMenu={(e) => { e.preventDefault(); bridge()?.showMenu(); }}>
         {bubble && <div className="bubble" style={{ bottom: size - 6, position: "absolute", whiteSpace: "normal", width: "max-content", maxWidth: 260 }}>{bubble}</div>}
+        {(pet.care.sleeping) && <div className="zzz" aria-hidden><span>z</span><span>z</span><span>z</span></div>}
         <div style={{ transform: "scaleX(var(--turn, 1))", transformOrigin: "50% 100%" }}>
           <Pet ambient="#7d8a86" species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={currentMood(pet.care)} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size} />
         </div>
