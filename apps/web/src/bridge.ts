@@ -6,6 +6,7 @@ export interface NkoBridge {
   action(a: { type: string; [k: string]: unknown }): void;
   onAction(cb: (a: { type: string; [k: string]: unknown }) => void): () => void;
   showMenu(): void;
+  onCursor?(cb: (c: { x: number; y: number }) => void): () => void;
   workArea(): Promise<{ width: number; height: number }>;
 }
 declare global { interface Window { nko?: NkoBridge } }

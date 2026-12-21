@@ -137,6 +137,9 @@ export function Overlay() {
     return () => window.removeEventListener("mousemove", onMove);
   }, [bubble]);
 
+  // Cursor desde Electron → evento que la mascota escucha igual que pointermove.
+  useEffect(() => bridge()?.onCursor?.((c) => window.dispatchEvent(new CustomEvent("nko:cursor", { detail: c }))), []);
+
   // Charla espontánea.
   useEffect(() => {
     const rng = createRng(Date.now() >>> 0);

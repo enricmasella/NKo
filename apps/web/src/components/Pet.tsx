@@ -121,6 +121,9 @@ export function Pet(p: PetProps) {
       lastPointer = performance.now();
     };
     window.addEventListener("pointermove", onMove, { passive: true });
+    // En el escritorio, Electron manda la posición del cursor aunque la ventana no reciba el ratón.
+    const onCursor = (e: Event) => { const c = (e as CustomEvent<{ x: number; y: number }>).detail; onMove({ clientX: c.x, clientY: c.y } as PointerEvent); };
+    window.addEventListener("nko:cursor", onCursor);
     // Mirada dirigida: al abrir un objeto de la habitación, la mascota lo mira un momento.
     let glance = { x: 0, y: 0, until: 0 };
     const onLook = (e: Event) => {
@@ -207,7 +210,7 @@ export function Pet(p: PetProps) {
       stop = nextFrame(frame);
     };
     stop = nextFrame(frame);
-    return () => { stop(); window.removeEventListener("pointermove", onMove); window.removeEventListener("nko:look", onLook); };
+    return () => { stop(); window.removeEventListener("pointermove", onMove); window.removeEventListener("nko:look", onLook); window.removeEventListener("nko:cursor", onCursor); };
   }, [p.still]);
 
   const { species, look, mood, cyber } = p;
@@ -570,7 +573,7 @@ function Mouth({ mood, species, color, eating, y }: { mood: Mood; species: Speci
 function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, focusing }: { dy: number; hw: number; eyeX: number; look: Look; cyber: Partial<Record<SlotId, boolean>>; showCw: boolean; uid: string; led: string; metal: string; line: string; focusing?: boolean }) {
   return (
 <g transform={`translate(0 ${dy})`}>
-            {focusing && !look.hat && (
+            {((focusing && !look.hat) || look.hat === "hachimaki") && (
               <g className="hachimaki">
                 <path d={`M${100 - hw * 0.98} 70 Q100 58 ${100 + hw * 0.98} 70 L${100 + hw * 0.96} 80 Q100 68 ${100 - hw * 0.96} 80 Z`} fill="#fbf7ee" stroke={line} strokeWidth="2" strokeLinejoin="round" />
                 <rect x="93" y="64" width="14" height="10" rx="1.5" fill="#c8553d" />
@@ -626,10 +629,18 @@ function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, fo
               </g>
             )}
             {look.eyes === "gafas-redondas" && (
-              <g fill="none" stroke="#6a4a35" strokeWidth="2.6">
+              <g fill="none" stroke="#6a4a35" strokeWidth="2.6" transform="translate(0 26)">
                 <circle cx={100 - eyeX} cy="62" r="12" /><circle cx={100 + eyeX} cy="62" r="12" />
                 <path d={`M${100 - eyeX + 12} 60 Q100 55 ${100 + eyeX - 12} 60 M${100 - eyeX - 12} 60 L${100 - hw * 0.92} 56 M${100 + eyeX + 12} 60 L${100 + hw * 0.92} 56`} strokeLinecap="round" />
                 <path d={`M${100 - eyeX - 6} 56 l5 -3 M${100 + eyeX - 6} 56 l5 -3`} stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+              </g>
+            )}
+            {look.eyes === "parche-optico" && (
+              <g>
+                <path d={`M${100 - hw * 0.8} 74 L${100 + eyeX - 12} 82 M${100 + eyeX + 12} 86 L${100 + hw * 0.82} 89`} stroke="#2f2a27" strokeWidth="3" strokeLinecap="round" />
+                <rect x={100 + eyeX - 13} y="77" width="26" height="22" rx="7" fill="#3a3330" stroke="#1f1b19" strokeWidth="2" />
+                <path d={`M${100 + eyeX - 8} 88 H${100 + eyeX + 8}`} stroke="#5a514b" strokeWidth="1.5" />
+                <circle className="parche-led" cx={100 + eyeX + 7} cy="82" r="2.2" fill="#e07a5f" />
               </g>
             )}
             {look.hat === "boina" && (

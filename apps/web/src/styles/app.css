@@ -748,3 +748,7 @@ button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
 .obj:hover:not([data-on]) .waves path { animation: waves 1.4s ease-out 1; }
 .obj:hover:not([data-on]) .crt { animation: crt 360ms steps(3) 1; }
 @media (prefers-reduced-motion: reduce) { .obj:hover .drawer { transform: none; } .obj:hover .glint, .obj:hover .antenna, .obj:hover .waves path, .obj:hover .crt { animation: none !important; } }
+/* Parche óptico: piloto que parpadea despacio */
+.parche-led { animation: led 3.2s steps(1) infinite; }
+@keyframes led { 0%, 88% { opacity: 1; } 90%, 94% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .parche-led { animation: none; } }

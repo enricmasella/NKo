@@ -19,6 +19,8 @@
   { "id": "hanten", "name": "Chaqueta hanten", "kind": "cosmetic", "price": 160, "effect": {}, "description": "Acolchada, para estudiar en invierno." },
   { "id": "suzu", "name": "Collar con suzu", "kind": "cosmetic", "price": 70, "effect": {}, "description": "Campanilla de templo en un cordón rojo." },
   { "id": "gafas-redondas", "name": "Gafas de leer", "kind": "cosmetic", "price": 85, "effect": {}, "description": "Montura de madera para los repasos largos." },
+  { "id": "hachimaki", "name": "Hachimaki", "kind": "cosmetic", "price": 60, "effect": {}, "description": "Cinta de tela anudada para los días de examen." },
+  { "id": "parche-optico", "name": "Parche óptico", "kind": "cosmetic", "price": 110, "effect": {}, "description": "Sensor de segunda mano sobre un ojo; el piloto parpadea." },
   { "id": "boina", "name": "Boina de pintor", "kind": "cosmetic", "price": 95, "effect": {}, "description": "Granate, de lana, un poco torcida." },
   { "id": "cable-reparado", "name": "Collar de cable reparado", "kind": "cosmetic", "price": 45, "effect": {}, "description": "Un cable viejo con cinta y un LED que aún parpadea." },
   { "id": "gafas-soldador", "name": "Gafas de soldador", "kind": "cosmetic", "price": 110, "effect": {}, "description": "Subidas en la frente, por si toca soldar algo." }

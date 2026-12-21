@@ -90,6 +90,18 @@ function createOverlay() {
   overlay.setIgnoreMouseEvents(true, { forward: true });
   void overlay.loadURL(pageUrl("#overlay"));
   overlay.once("ready-to-show", () => overlay?.showInactive());
+  // Posición del cursor para que la mascota lo mire en toda la pantalla (la ventana es click-through
+  // y en algunos sistemas no recibe el ratón). Solo números, solo hacia el overlay, solo si cambió y está visible.
+  let lastCursor = "";
+  const cursorTimer = setInterval(() => {
+    if (!overlay || overlay.isDestroyed() || !overlay.isVisible()) return;
+    const p = screen.getCursorScreenPoint(), b = overlay.getBounds();
+    const key = p.x + "," + p.y;
+    if (key === lastCursor) return;
+    lastCursor = key;
+    overlay.webContents.send("nko:cursor", { x: p.x - b.x, y: p.y - b.y });
+  }, 66);
+  overlay.on("closed", () => clearInterval(cursorTimer));
   screen.on("display-metrics-changed", () => {
     const wa = screen.getPrimaryDisplay().workArea;
     overlay?.setBounds(wa);

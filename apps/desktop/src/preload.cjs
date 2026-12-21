@@ -16,6 +16,11 @@ contextBridge.exposeInMainWorld("nko", {
     ipcRenderer.on("nko:action", fn);
     return () => ipcRenderer.removeListener("nko:action", fn);
   },
+  onCursor: (cb) => {
+    const fn = (_e, c) => { if (c && Number.isFinite(c.x) && Number.isFinite(c.y)) cb({ x: +c.x, y: +c.y }); };
+    ipcRenderer.on("nko:cursor", fn);
+    return () => ipcRenderer.removeListener("nko:cursor", fn);
+  },
   showMenu: () => ipcRenderer.send("nko:menu"),
   workArea: () => ipcRenderer.invoke("nko:workArea"),
 });

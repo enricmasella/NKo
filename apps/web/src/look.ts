@@ -43,6 +43,8 @@ export const COSMETIC_SLOT: Record<string, keyof Pick<Look, "hat" | "neck" | "ey
   suzu: "neck",
   "gafas-redondas": "eyes",
   boina: "hat",
+  hachimaki: "hat",
+  "parche-optico": "eyes",
 };
 
 export const LED_COLORS = ["#7fe0c8", "#f2a3b3", "#9cc6ff", "#f1d27a", "#ffb38a", "#ffffff"];
