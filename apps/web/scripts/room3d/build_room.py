@@ -13,7 +13,12 @@ from mathutils import Vector
 
 OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "room.glb"
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
+if bpy.app.background:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+else:  # con interfaz (para verlo en directo): se vacía la escena sin tocar complementos ni preferencias
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
+    for coll in (bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras):
+        for x in list(coll): coll.remove(x)
 scene = bpy.context.scene
 
 # ---------- paleta DOSI (crema, maderas claras, tinta) ----------

@@ -941,3 +941,18 @@ button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
 /* Noche: la habitación se oscurece, así que la barra y los indicadores pasan a tinta clara */
 .room-app[data-night="1"]:has(.room3d) .hud, .room-app[data-night="1"]:has(.room3d) .gauges, .room-app[data-night="1"]:has(.room3d) .room-hint { color: #efe6d6; --ink: #efe6d6; --ink-2: #d9cdb8; --ink-3: #c7baa4; --line-2: #6f655a; }
 .room-app[data-night="1"]:has(.room3d) .hud-quick kbd { color: #c7baa4; }
+/* Indicadores en horizontal: se leen sin girar la cabeza (nombre, barra, número) */
+.gauges { display: grid; gap: 7px; align-items: center; padding: 12px 14px; background: rgba(251, 249, 245, 0.86); border: 1px solid var(--line); border-radius: 4px; }
+.gauge { display: grid; grid-template-columns: 62px 96px 26px; align-items: center; gap: 10px; justify-items: start; }
+.gauge .mono, .gauge-t { writing-mode: horizontal-tb; transform: none; font-size: 12px; line-height: 1.3; color: var(--ink-2); }
+.gauge-v { justify-self: end; color: var(--ink) !important; }
+.gauge-tube { width: 96px; height: 7px; border: 0; border-radius: 4px; background: var(--line); align-items: stretch; }
+.gauge-tube i { transform-origin: left; transform: scaleX(var(--v, 0)); }
+.gauge-t { border-left: 0; border-top: 1px solid var(--line); padding: 7px 0 0; margin-top: 2px; }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) {
+  .gauges { left: 14px; right: 14px; top: 86px; bottom: auto; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 9px 12px; }
+  .gauge { grid-template-columns: 54px 1fr 22px; gap: 8px; }
+  .gauge-tube { width: 100%; height: 6px; }
+  .gauge .mono { font-size: 11px; }
+}
+.room-app[data-night="1"]:has(.room3d) .gauges { background: rgba(43, 37, 33, 0.72); border-color: #5a5048; }

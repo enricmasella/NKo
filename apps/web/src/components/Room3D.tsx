@@ -225,7 +225,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
       if (sway && t - (furin!.userData.t ?? 0) > 33) { furin!.userData.t = t; furin!.rotation.z = Math.sin(t / 900) * 0.04 + Math.sin(t / 370) * 0.015; moving = true; }
       if (!moving && !dirty) return;
       dirty = false;
-      const hf = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect), R = Math.max(tall ? 6 : 8.2, (tall ? 2.3 : 2.4) / Math.tan(hf) + 1.6), yaw = (tall ? -0.16 : -0.3) + cam.x * 0.06, pitch = (tall ? 0.34 : 0.24) + cam.y * 0.03;
+      const hf = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect), R = Math.max(tall ? 6 : 8.2, (tall ? 2.05 : 2.4) / Math.tan(hf) + 1.6), yaw = (tall ? -0.16 : -0.3) + cam.x * 0.06, pitch = (tall ? 0.34 : 0.24) + cam.y * 0.03;
       look.x = tall ? -0.1 : -0.05;
       camera.position.set(Math.sin(yaw) * Math.cos(pitch) * R * -1 + 0.1, look.y + Math.sin(pitch) * R, Math.cos(yaw) * Math.cos(pitch) * R + look.z);
       camera.lookAt(look);
@@ -254,7 +254,7 @@ export function Room3D({ active, onOpen, night, focusing, alert, deco, field, ch
         el.style.setProperty("--pet-y", `${((1 - v.y) / 2 * H).toFixed(1)}px`);
         // Tamaño de la mascota según la cámara: mide unos 0,8 m en la habitación.
         const y0 = v.y; (petSpot as THREE.Object3D).getWorldPosition(v); v.y += 0.8; v.project(camera);
-        const px = Math.abs(v.y - y0) / 2 * H, st = el.querySelector<HTMLElement>(".pet-zone .pet-stage");
+        const px = Math.max(Math.abs(v.y - y0) / 2 * H, Math.min(W, H) * 0.22), st = el.querySelector<HTMLElement>(".pet-zone .pet-stage");
         if (st?.offsetHeight) { el.style.setProperty("--pet-k", (px / st.offsetHeight).toFixed(3)); el.style.setProperty("--pet-top", `${Math.max(70, (1 - y0) / 2 * H - px * 0.95).toFixed(1)}px`); }
       }
     };

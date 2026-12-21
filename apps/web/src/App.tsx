@@ -162,8 +162,9 @@ function Device() {
       <aside className="gauges" aria-label="estado">
         {(["hunger", "energy", "mood", "hygiene"] as const).map((k) => (
           <div key={k} className={`gauge${pet.care.stats[k] < 25 ? " low" : ""}`} title={`${LABEL[k]} ${Math.round(pet.care.stats[k])}`} role="meter" aria-label={LABEL[k]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pet.care.stats[k])}>
-            <span className="gauge-tube"><i style={{ ["--v" as string]: pet.care.stats[k] / 100 }} /></span>
             <span className="mono">{LABEL[k]}</span>
+            <span className="gauge-tube"><i style={{ ["--v" as string]: pet.care.stats[k] / 100 }} /></span>
+            <span className="mono gauge-v">{Math.round(pet.care.stats[k])}</span>
           </div>
         ))}
         <div className="gauge-t mono">ternura {ternura(pet.build, pet.level, content)}</div>
