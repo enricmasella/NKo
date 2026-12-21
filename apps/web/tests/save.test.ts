@@ -69,3 +69,9 @@ describe("tarjetas y diario en la partida", () => {
     expect(cleanList("journal", [{ day: "2026-12-21", mood: 3, text: "" }, { day: "2026-12-21", mood: 7, text: "" }, { day: "x", mood: 3, text: "" }])).toHaveLength(1);
   });
 });
+
+describe("cuentas atrás en la partida", () => {
+  it("descarta fechas y títulos manipulados", () => {
+    expect(cleanList("countdowns", [{ id: "cu_1", title: "bio", day: "2027-01-10" }, { id: "x", title: "y".repeat(61), day: "2027-01-10" }, { id: "x", title: "z", day: "<script>" }])).toHaveLength(1);
+  });
+});

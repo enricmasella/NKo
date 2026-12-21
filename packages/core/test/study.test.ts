@@ -40,3 +40,16 @@ describe("diario", () => {
     expect(moodAverage(j, "2027-02-01")).toBeNull();
   });
 });
+
+describe("cuentas atrás", () => {
+  it("cuenta días, ordena y quita las pasadas", async () => {
+    const { daysUntil, upcomingCountdowns, editCard, newCard } = await import("../src/study");
+    expect(daysUntil("2026-12-24", T)).toBe(3);
+    expect(daysUntil("2027-03-29", "2027-03-27")).toBe(2); // cambio de hora en medio
+    const l = [{ id: "a", title: "bio", day: "2026-12-30" }, { id: "b", title: "ayer", day: "2026-12-20" }, { id: "c", title: "hoy", day: T }];
+    expect(upcomingCountdowns(l, T).map((c) => [c.id, c.days])).toEqual([["c", 0], ["a", 9]]);
+    const c = newCard("x", "d", "q", "r", T);
+    expect(editCard(c, "  ", "nueva").front).toBe("q");
+    expect(editCard(c, "  ", "nueva").back).toBe("nueva");
+  });
+});

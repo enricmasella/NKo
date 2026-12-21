@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { dayKey, focusStats } from "@nko/core";
+import { dayKey, focusStats, upcomingCountdowns } from "@nko/core";
 import { useStore } from "../store";
 
 const DOW = ["l", "m", "x", "j", "v", "s", "d"];
@@ -46,6 +46,7 @@ export function Agenda({ now }: { now: number }) {
 
   return (
     <>
+      <Countdowns today={today} defaultDay={sel > today ? sel : ""} />
       <section>
         <div className="card-head">
           <h2 className="h2">{MONTHS[mo]} {y}</h2>
@@ -215,5 +216,38 @@ export function Stats({ now }: { now: number }) {
         </section>
       )}
     </>
+  );
+}
+
+/* ---------------- Cuentas atrás ---------------- */
+function Countdowns({ today, defaultDay }: { today: string; defaultDay: string }) {
+  const list = useStore((s) => s.countdowns);
+  const add = useStore((s) => s.addCountdown);
+  const remove = useStore((s) => s.removeCountdown);
+  const [title, setTitle] = useState("");
+  const [day, setDay] = useState("");
+  const up = upcomingCountdowns(list, today);
+  return (
+    <section className="card">
+      <div className="card-head"><h2 className="h2">Cuenta atrás</h2><span className="tag">exámenes y entregas</span></div>
+      {up.length > 0 && (
+        <ul className="countdowns">
+          {up.map((c) => (
+            <li key={c.id} className="countdown" data-soon={c.days <= 3 ? "1" : undefined}>
+              <span className="countdown-n num">{c.days === 0 ? "hoy" : c.days}</span>
+              <span className="mono tiny">{c.days === 0 ? "" : c.days === 1 ? "día" : "días"}</span>
+              <span className="countdown-t">{c.title}</span>
+              <span className="mono tiny muted">{new Date(c.day + "T12:00").toLocaleDateString("es", { day: "numeric", month: "short" })}</span>
+              <button className="countdown-x" onClick={() => remove(c.id)} aria-label={`quitar ${c.title}`}>×</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form className="row countdown-form" onSubmit={(e) => { e.preventDefault(); add(title, day || defaultDay); setTitle(""); }}>
+        <input className="input" style={{ flex: 1, minWidth: 0 }} value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="examen de historia, entrega del TFG…" aria-label="qué cuenta atrás" />
+        <input className="input" type="date" min={today} value={day || defaultDay} onChange={(e) => setDay(e.target.value)} aria-label="fecha" />
+        <button className="btn" disabled={!title.trim() || !(day || defaultDay)}>añadir</button>
+      </form>
+    </section>
   );
 }

@@ -4,7 +4,7 @@ import {
   advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
   pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
   type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
-  type GhostCard, type Habit, type Card, type JournalEntry, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
+  type GhostCard, type Habit, type Card, type JournalEntry, type Countdown, editCard as editCardCore, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
 } from "@nko/core";
 import { content } from "./content";
 import { DEFAULT_LOOK, FIELDS, type Look, cleanRoom } from "./look";
@@ -41,6 +41,7 @@ interface Data {
   reminders: Reminder[];
   cards: Card[];
   journal: JournalEntry[];
+  countdowns: Countdown[];
 }
 
 interface UI {
@@ -85,6 +86,9 @@ interface Actions {
   reviewCard(id: string, knew: boolean): void;
   removeCard(id: string): void;
   removeDeck(deck: string): void;
+  editCard(id: string, front: string, back: string): void;
+  addCountdown(title: string, day: string): void;
+  removeCountdown(id: string): void;
   saveJournal(mood: JournalEntry["mood"], text: string): void;
   drinkWater(delta?: number): void;
   tookBreak(): void;
@@ -121,6 +125,7 @@ const initialData = (): Data => ({
   reminders: [],
   cards: [],
   journal: [],
+  countdowns: [],
 });
 
 const MAX_EVENTS = 1000;
@@ -294,6 +299,12 @@ export const useStore = create<Store>()(
         if (knew && c.box === 3) get().dispatch({ type: "reward", credits: 0, xp: 1 });
       },
       removeCard: (id) => set((s) => ({ cards: s.cards.filter((c) => c.id !== id) })),
+      editCard: (id, front, back) => set((s) => ({ cards: s.cards.map((c) => (c.id === id ? editCardCore(c, front, back) : c)) })),
+      addCountdown(title, day) {
+        if (!title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+        set((s) => ({ countdowns: [...s.countdowns, { id: uid("cu_"), title: title.trim().slice(0, 60), day }].slice(-30) }));
+      },
+      removeCountdown: (id) => set((s) => ({ countdowns: s.countdowns.filter((c) => c.id !== id) })),
       removeDeck: (deck) => set((s) => ({ cards: s.cards.filter((c) => c.deck !== deck) })),
       saveJournal(mood, text) {
         const day = dayKey(new Date());
@@ -379,7 +390,7 @@ export const useStore = create<Store>()(
         if (Array.isArray(p.events)) safe.events = p.events;
         // Rivales: cada tarjeta pasa las mismas reglas que al importarla (ids reales, puntos posibles…).
         if (Array.isArray(p.rivals)) safe.rivals = p.rivals.filter((r: unknown) => parseGhost(r, content).ok).slice(-30);
-        for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
+        for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal", "countdowns"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;
         return { ...current, ...safe };

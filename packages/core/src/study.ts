@@ -70,3 +70,21 @@ export function moodAverage(list: JournalEntry[], today: string, days = 7): numb
   const xs = list.filter((x) => x.day >= from && x.day <= today);
   return xs.length ? xs.reduce((a, x) => a + x.mood, 0) / xs.length : null;
 }
+
+/* ---------- Cuentas atrás (exámenes, entregas) ---------- */
+export interface Countdown { id: string; title: string; day: string }
+
+/** Días enteros de hoy a la fecha (0 = hoy, negativo = ya pasó). */
+export function daysUntil(day: string, today: string): number {
+  const a = new Date(today + "T12:00:00").getTime(), b = new Date(day + "T12:00:00").getTime();
+  return Math.round((b - a) / 864e5);
+}
+
+/** Las que quedan (hoy incluido), de la más cercana a la más lejana. */
+export function upcomingCountdowns(list: Countdown[], today: string): (Countdown & { days: number })[] {
+  return list.map((c) => ({ ...c, days: daysUntil(c.day, today) })).filter((c) => c.days >= 0).sort((a, b) => a.days - b.days);
+}
+
+export function editCard(c: Card, front: string, back: string): Card {
+  return { ...c, front: front.trim().slice(0, 300) || c.front, back: back.trim().slice(0, 600) || c.back };
+}

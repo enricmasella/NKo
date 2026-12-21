@@ -715,3 +715,23 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 .suzu-bell { transform-box: fill-box; transform-origin: 50% 0; }
 @media (prefers-reduced-motion: reduce) { .pothos-sway, .tea-steam { animation: none; } }
 .zabuton { position: absolute; left: 50%; bottom: -4%; transform: translateX(-50%); z-index: -1; pointer-events: none; }
+
+/* ---------- Cuenta atrás: etiquetas de papel con el número grande ---------- */
+.countdowns { list-style: none; margin: 0 0 14px; padding: 0; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: thin; }
+.countdown { position: relative; flex: none; display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-items: baseline; min-width: 150px; max-width: 220px; padding: 12px 30px 10px 14px;
+  background: #fffcf5; border-left: 3px dotted var(--line-2); box-shadow: 0 2px 0 var(--line-2); }
+.countdown[data-soon] .countdown-n { color: var(--seal-ink); }
+.countdown-n { font-size: 34px; font-weight: 720; letter-spacing: -0.03em; line-height: 1; }
+.countdown-t { grid-column: 1 / -1; font-weight: 600; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.countdown .muted { grid-column: 1 / -1; }
+.countdown-x { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; background: transparent; color: var(--ink-3); font-size: 18px; cursor: pointer; border-radius: 50%; }
+.countdown-x:hover { color: var(--ink); background: var(--panel-2); }
+.hud-count { border: 0; background: transparent; font: inherit; color: var(--seal-ink); cursor: pointer; padding: 0; }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) { .countdown-x { width: 40px; height: 40px; } .hud-count { display: none; } }
+button.deck-name { border: 0; background: transparent; padding: 6px 0; font: inherit; font-weight: 620; color: var(--ink); cursor: pointer; text-align: left; }
+button.deck-name::after { content: " ›"; color: var(--ink-3); display: inline-block; transition: transform 160ms var(--ease-out); }
+button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
+.deck-editor li { display: grid; grid-template-columns: 1fr 1.4fr auto auto; gap: 8px; align-items: center; padding: 6px 0; }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) { .deck-editor li { grid-template-columns: 1fr auto; } .deck-editor li .input:nth-child(2) { grid-column: 1; } .deck-editor li .mono { display: none; } }
+.countdown-form { flex-wrap: wrap; }
+@media (max-width: 760px), (max-aspect-ratio: 10/11) { .countdown-form > .input:first-child { flex: 1 1 100% !important; } .countdown-form > .input[type="date"] { flex: 1; } }

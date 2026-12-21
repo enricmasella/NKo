@@ -25,7 +25,7 @@ export function Shop() {
       </header>
       <div className="tabstrip" role="tablist" onKeyDown={tabKeys}>
         {([["supplies", "provisiones"], ["ware", "cyberdoc"], ["hacks", "hacks"], ["wear", "ropa"]] as const).map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className="tab" tabIndex={tab === k ? 0 : -1} onClick={() => setTab(k)}>{l}</button>
+          <button key={k} role="tab" aria-selected={tab === k} className="tab" tabIndex={tab === k ? 0 : -1} onClick={(e) => { setTab(k); e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}>{l}</button>
         ))}
       </div>
 

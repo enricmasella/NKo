@@ -10,6 +10,7 @@ export function Cards() {
   const decks = useMemo(() => deckStats(cards, today), [cards, today]);
   const [session, setSession] = useState<{ deck?: string; queue: string[]; done: number; ok: number } | null>(null);
   const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
 
   const start = (deck?: string) => {
     const q = dueCards(cards, today, deck).slice(0, 40).map((c) => c.id);
@@ -39,13 +40,13 @@ export function Cards() {
         {decks.length === 0 && <Empty art="notes" action={<button className="btn sm" onClick={() => setAdding(true)}>crear la primera</button>}>Aún no hay fichas. Pega una lista "pregunta ; respuesta" y se crean todas de golpe.</Empty>}
         <ul className="plain-list">
           {decks.map((d) => (
-            <li key={d.deck} className="deck-row">
-              <span className="deck-name">{d.deck}</span>
+            <li key={d.deck}><div className="deck-row">
+              <button className="deck-name" aria-expanded={open === d.deck} onClick={() => setOpen(open === d.deck ? null : d.deck)}>{d.deck}</button>
               <span className="leader" aria-hidden />
               <span className="mono small muted num">{d.mastered}/{d.total} dominadas</span>
               <button className="btn sm" disabled={!d.due} onClick={() => start(d.deck)}>{d.due ? `repasar ${d.due}` : "al día"}</button>
               <DeleteDeck deck={d.deck} />
-            </li>
+            </div>{open === d.deck && <DeckEditor deck={d.deck} />}</li>
           ))}
         </ul>
       </section>
@@ -144,5 +145,24 @@ function Review({ s, set }: { s: { deck?: string; queue: string[]; done: number;
         <button className="btn ghost" onClick={() => set({ ...s, queue: [] })}>terminar</button>
       </div>
     </section>
+  );
+}
+
+/** Lista de fichas de un mazo: se corrigen escribiendo encima (se guarda al salir del campo) o se quitan. */
+function DeckEditor({ deck }: { deck: string }) {
+  const cards = useStore((s) => s.cards).filter((c) => c.deck === deck);
+  const edit = useStore((s) => s.editCard);
+  const remove = useStore((s) => s.removeCard);
+  return (
+    <ul className="plain-list deck-editor">
+      {cards.map((c) => (
+        <li key={c.id}>
+          <input className="input" defaultValue={c.front} maxLength={300} onBlur={(e) => e.target.value !== c.front && edit(c.id, e.target.value, c.back)} aria-label="pregunta" />
+          <input className="input" defaultValue={c.back} maxLength={600} onBlur={(e) => e.target.value !== c.back && edit(c.id, c.front, e.target.value)} aria-label="respuesta" />
+          <span className="mono tiny muted" title="compartimento">c{c.box}</span>
+          <button className="btn sm ghost" onClick={() => remove(c.id)} aria-label={`quitar la ficha ${c.front}`}>quitar</button>
+        </li>
+      ))}
+    </ul>
   );
 }
