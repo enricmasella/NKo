@@ -44,6 +44,9 @@ export function Overlay() {
     const reduce = prefersReducedMotion();
     const MAX = 90, ACC = 160;
     const onLand = () => { setReaction("jump"); setPoke((p) => p + 1); setTimeout(() => setReaction(null), 380); };
+    let peeking = false, peekFace = 1;
+    const unpeek = () => { peeking = false; };
+    window.addEventListener("nko:unpeek", unpeek);
     let stop: () => void = () => {}, last = performance.now(), nextWander = last + 3000, v = 0, phase = 0, face = 1;
     const frame = (t: number) => {
       const dt = Math.min(0.033, (t - last) / 1000);
@@ -53,8 +56,22 @@ export function Overlay() {
       const W = window.innerWidth;
       const pos = x.current;
       if (!drag.current && !sleeping && !reduce && t > nextWander) {
-        pos.target = Math.max(size / 2, Math.min(W - size / 2, pos.value + (Math.random() * 2 - 1) * W * 0.35));
-        nextWander = t + 6000 + Math.random() * 12000;
+        if (peeking) {
+          // Vuelve a salir del borde hacia dentro.
+          peeking = false;
+          pos.target = pos.value < W / 2 ? size * 0.9 : W - size * 0.9;
+          nextWander = t + 5000 + Math.random() * 8000;
+        } else if (Math.random() < 0.18) {
+          // Se esconde tras el borde de la pantalla más cercano y se asoma mirando hacia dentro.
+          peeking = true;
+          const left = pos.value < W / 2;
+          pos.target = left ? size * 0.12 : W - size * 0.12;
+          peekFace = left ? 1 : -1;
+          nextWander = t + 9000 + Math.random() * 6000;
+        } else {
+          pos.target = Math.max(size / 2, Math.min(W - size / 2, pos.value + (Math.random() * 2 - 1) * W * 0.35));
+          nextWander = t + 6000 + Math.random() * 12000;
+        }
       }
       if (!drag.current) {
         const d = pos.target - pos.value;
@@ -65,6 +82,7 @@ export function Overlay() {
         // Llegada: si está casi en el destino y despacio, se planta (sin oscilar alrededor del punto).
         if (Math.abs(pos.target - pos.value) < 2 && Math.abs(v) < 20) { pos.value = pos.target; v = 0; }
         if (Math.abs(v) > 4) face = Math.sign(v);
+        else if (peeking && Math.abs(pos.target - pos.value) < 3) face = peekFace;
         const moving = Math.abs(v) > 6;
         // Ahorro: quieta y sin ratón encima 4 s, a 15 fps; dormida, a 8 fps. Al caminar o tocarla, 60.
         const idle = !moving && !interactive.current && t - lastActive.current > 4_000;
@@ -100,7 +118,7 @@ export function Overlay() {
       stop = nextFrame(frame);
     };
     stop = nextFrame(frame);
-    return () => stop();
+    return () => { stop(); window.removeEventListener("nko:unpeek", unpeek); };
   }, [size]);
 
   // Click-through: solo es interactiva cuando el cursor está sobre la mascota.
@@ -155,6 +173,7 @@ export function Overlay() {
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
     drag.current = { dx: e.clientX - x.current.value, moved: false };
     air.current.falling = false; air.current.vy = 0;
+    window.dispatchEvent(new Event("nko:unpeek"));
     lastDragX.current = { x: e.clientX, t: performance.now() };
   };
   const move = (e: React.PointerEvent) => {
