@@ -18,7 +18,6 @@ export function Battle() {
     return (
       <div className="module-enter">
         <header>
-          <span className="tag">módulo 04 · combate</span>
           <h1 className="h1">Arena de entrenamiento.</h1>
           <p className="lede">Por turnos, dos acciones por ronda. Elige tú o deja que decida tu mascota. Ganar da créditos, chatarra y experiencia; cansa y da hambre.</p>
         </header>

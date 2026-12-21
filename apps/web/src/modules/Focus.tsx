@@ -38,7 +38,6 @@ export function Focus() {
   return (
     <div className="module-enter">
       <header>
-        <span className="tag">módulo 02 · enfoque</span>
         <h1 className="h1">Trabaja. Yo vigilo el reloj.</h1>
         <p className="lede">Pomodoro, tarjetas de repaso, diario y apuntes. Cada bloque de foco le da créditos y experiencia, y se pone la cinta de estudiar.</p>
       </header>

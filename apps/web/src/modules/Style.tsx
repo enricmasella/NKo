@@ -31,7 +31,6 @@ export function Style() {
   return (
     <div className="module-enter">
       <header>
-        <span className="tag">módulo 07 · estilo</span>
         <h1 className="h1">Hazla tuya.</h1>
         <p className="lede">Pelaje, ojos, ropa, LEDs del cyberware y la propia habitación. Los cambios se ven en directo detrás del papel.</p>
       </header>

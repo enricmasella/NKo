@@ -31,7 +31,6 @@ export function Care() {
   return (
     <div className="module-enter">
       <header>
-        <span className="tag">módulo 01 · cuidado</span>
         <h1 className="h1">Lo básico, cada día.</h1>
         <p className="lede">Las necesidades bajan con el tiempo real, también con la app cerrada. Cuidarla da ventaja en combate: más batería, primer turno completo y menos glitches.</p>
       </header>
@@ -76,7 +75,7 @@ export function Care() {
       </section>
 
       <section>
-        <div className="card-head"><h2 className="h2">Despensa</h2><span className="tag">{food.length} tipos</span></div>
+        <div className="card-head"><h2 className="h2">Despensa</h2><span className="tag">{food.length} {food.length === 1 ? "tipo" : "tipos"}</span></div>
         {food.length === 0 && <Empty art="bowl" action={<button className="btn sm" onClick={() => useStore.getState().setModule("shop")}>ir a la tienda</button>}>La despensa está vacía.</Empty>}
         <div className="grid2">
           {food.map((i) => (

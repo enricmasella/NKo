@@ -18,7 +18,7 @@ export function Shop() {
   return (
     <div className="module-enter">
       <header>
-        <span className="tag">módulo 06 · mercado de chatarra</span>
+        <span className="tag">mercado de chatarra</span>
         <h1 className="h1">Tienda.</h1>
         <p className="lede">Todo se consigue jugando: créditos por cuidarla, por enfocarte y por ganar. Lo épico y legendario pide planos.</p>
         <div className="row mono" style={{ marginTop: 12 }}><span className="chip">{w.credits} créditos</span><span className="chip">{w.scrap} chatarra</span><span className="chip">{w.blueprints} planos</span></div>

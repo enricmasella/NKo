@@ -33,7 +33,6 @@ export function Deck() {
   return (
     <div className="module-enter">
       <header>
-        <span className="tag">módulo 03 · cyberdeck</span>
         <h1 className="h1">Tu build.</h1>
         <p className="lede">Atributos, perks de rol, cyberware por sistema del cuerpo y hacks. Cada implante resta Ternura: si baja mucho, se vuelve fría.</p>
       </header>

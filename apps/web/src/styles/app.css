@@ -855,3 +855,12 @@ button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
 .temper:hover .tg-pupils, .temper[aria-checked="true"] .tg-pupils { animation: tg-look 1.4s ease-in-out 1; }
 @keyframes tg-look { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2.5px); } 60% { transform: translateX(2.5px); } }
 @media (prefers-reduced-motion: reduce) { .temper .temper-g * { animation: none !important; } }
+/* Ronda 12 · diseño: cabecera alineada con el contenido (28 px), acciones como renglones del cuaderno, no cajas */
+.fusuma-head { padding-left: 28px; padding-right: 28px; }
+.fusuma .actions { gap: 0 24px; margin-top: 6px; }
+.fusuma .actions .btn { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 52px; padding: 12px 0; background: transparent; border: 0; border-top: 1px solid var(--line-2); border-radius: 0; box-shadow: none; font-size: 16px; font-weight: 600; color: var(--ink); transition: background-color 180ms var(--ease-out), padding 0s; }
+.fusuma .actions .btn:hover:not(:disabled) { background: rgba(185, 143, 102, 0.08); }
+.fusuma .actions .btn:active:not(:disabled) { transform: translateY(1px); }
+.fusuma .actions .btn .hint { text-align: right; }
+.fusuma .actions .btn:disabled { color: var(--ink-3); }
+.card-head .tag, .card-head .chip { white-space: nowrap; }

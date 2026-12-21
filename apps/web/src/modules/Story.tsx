@@ -35,7 +35,7 @@ export function Story() {
   return (
     <div className="module-enter">
       <header>
-        <span className="tag">módulo 05 · historia · capítulo {String(idx + 1).padStart(2, "0")}/{String(content.chapters.length).padStart(2, "0")}</span>
+        <span className="tag">capítulo {String(idx + 1).padStart(2, "0")}/{String(content.chapters.length).padStart(2, "0")}</span>
         <h1 className="h1">{ch.title}</h1>
         <p className="lede">Nekópolis · {ch.district}{replay ? " · repetición sin recompensas" : ""}</p>
       </header>
