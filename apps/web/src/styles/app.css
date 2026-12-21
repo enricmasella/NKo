@@ -864,3 +864,23 @@ button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
 .fusuma .actions .btn .hint { text-align: right; }
 .fusuma .actions .btn:disabled { color: var(--ink-3); }
 .card-head .tag, .card-head .chip { white-space: nowrap; }
+/* Noche: renglones de cuaderno, barras de tinta añil (bien), madera (regular) y bermellón apagado (mal) */
+.night-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 0; }
+.night-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; margin-top: 10px; }
+.night-grid label { display: grid; gap: 4px; font-family: var(--mono); font-size: 11px; line-height: 1.3; color: var(--ink-3); }
+.sleep-log { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper .num { min-width: 46px; text-align: center; font-size: 14px; line-height: 1.3; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; --slop-allow: underlined-text; }
+.sleep-week { display: block; width: min(100%, 320px); height: auto; margin-top: 8px; overflow: visible; }
+.sleep-week rect { fill: #b98f66; transform-box: fill-box; transform-origin: 50% 100%; animation: bar-up 420ms var(--ease-out) both; }
+.sleep-week g:nth-child(3) rect { animation-delay: 30ms; } .sleep-week g:nth-child(4) rect { animation-delay: 60ms; } .sleep-week g:nth-child(5) rect { animation-delay: 90ms; } .sleep-week g:nth-child(6) rect { animation-delay: 120ms; } .sleep-week g:nth-child(7) rect { animation-delay: 150ms; } .sleep-week g:nth-child(8) rect { animation-delay: 180ms; }
+.sleep-week rect[data-feel="3"] { fill: #8592a6; }
+.sleep-week rect[data-feel="1"] { fill: #c8836e; }
+.sleep-week .sleep-none { fill: var(--line-2); animation: none; }
+.sleep-goal { stroke: var(--line-2); stroke-dasharray: 3 4; }
+.sleep-wd { font-family: var(--mono); font-size: 11px; fill: var(--ink-3); }
+@keyframes bar-up { from { transform: scaleY(0); } }
+@container (max-width: 480px) { .night-grid { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .sleep-week rect { animation: none; } }
+.night-grid .btn.ghost { justify-self: start; }

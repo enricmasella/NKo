@@ -63,3 +63,22 @@ export function watchBlocks(get: () => S, notify: (text: string) => void): () =>
   const t = setInterval(check, 20_000);
   return () => clearInterval(t);
 }
+
+/**
+ * Rutina de noche: un aviso para ir desconectando (`windDown` minutos antes) y otro a la hora de dormir,
+ * cuando la mascota se va a dormir contigo. Cada aviso, una vez por noche.
+ */
+export function watchNight(get: () => S, notify: (text: string, kind: "wind" | "bed") => void): () => void {
+  const once = (k: string) => { if (sessionStorage.getItem(k)) return false; sessionStorage.setItem(k, "1"); return true; };
+  const check = () => {
+    const s = get(), n = s.night;
+    if (n.bedtime === null) return;
+    const d = new Date(), m = d.getHours() * 60 + d.getMinutes(), day = dayKey(d);
+    const near = (target: number) => { const diff = (m - target + 1440) % 1440; return diff <= 2; };
+    if (n.windDown && near((n.bedtime - n.windDown + 1440) % 1440) && once(`nko:wind:${day}`)) notify(`En ${n.windDown} min es hora de dormir. ¿Vamos apagando pantallas?`, "wind");
+    if (near(n.bedtime) && once(`nko:bed:${day}`)) notify("Hora de dormir. Yo ya me voy a mi cojín. Buenas noches.", "bed");
+  };
+  check();
+  const t = setInterval(check, 20_000);
+  return () => clearInterval(t);
+}

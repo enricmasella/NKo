@@ -4,7 +4,7 @@ import {
   advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, newWellbeing,
   pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
   type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
-  type GhostCard, type Habit, type Card, type JournalEntry, type Countdown, type DayBlock, type BlockKind, BLOCK_KINDS, copyPlan, editCard as editCardCore, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
+  type GhostCard, type Habit, type Card, type JournalEntry, type Countdown, type DayBlock, type SleepEntry, type NightRoutine, DEFAULT_NIGHT, cleanNight, upsertSleep, type BlockKind, BLOCK_KINDS, copyPlan, editCard as editCardCore, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
 } from "@nko/core";
 import { content } from "./content";
 import { DEFAULT_LOOK, FIELDS, TEMPERS, type Look, cleanRoom } from "./look";
@@ -43,6 +43,8 @@ interface Data {
   journal: JournalEntry[];
   countdowns: Countdown[];
   blocks: DayBlock[];
+  night: NightRoutine;
+  sleepLog: SleepEntry[];
 }
 
 interface UI {
@@ -95,6 +97,8 @@ interface Actions {
   removeBlock(id: string): void;
   moveBlock(id: string, start: number): void;
   copyYesterday(day: string, from: string): number;
+  setNight(p: Partial<NightRoutine>): void;
+  logSleep(e: SleepEntry): void;
   saveJournal(mood: JournalEntry["mood"], text: string): void;
   drinkWater(delta?: number): void;
   tookBreak(): void;
@@ -133,6 +137,8 @@ const initialData = (): Data => ({
   journal: [],
   countdowns: [],
   blocks: [],
+  night: DEFAULT_NIGHT,
+  sleepLog: [],
 });
 
 const MAX_EVENTS = 1000;
@@ -327,6 +333,13 @@ export const useStore = create<Store>()(
       },
       removeBlock: (id) => set((s) => ({ blocks: s.blocks.filter((b) => b.id !== id) })),
       moveBlock: (id, start) => set((s) => ({ blocks: s.blocks.map((b) => (b.id === id ? { ...b, start: Math.max(0, Math.min(1440 - b.mins, Math.round(start / 5) * 5)) } : b)) })),
+      setNight: (p) => set((s) => ({ night: cleanNight({ ...s.night, ...p }) })),
+      logSleep(e) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.day) || ![1, 2, 3].includes(e.feel) || !Number.isFinite(e.hours)) return;
+        const first = !get().sleepLog.some((x) => x.day === e.day);
+        set((s) => ({ sleepLog: upsertSleep(s.sleepLog, e) }));
+        if (first && get().pet) get().say(e.feel === 1 ? "Vaya. Hoy vamos con calma, ¿vale?" : e.feel === 3 ? "¡Así da gusto empezar el día!" : "Apuntado. Buenos días.", 4000);
+      },
       copyYesterday(day, from) {
         const add = copyPlan(get().blocks, from, day, () => uid("bl_"));
         if (add.length) set((s) => ({ blocks: [...s.blocks, ...add].slice(-1500) }));
@@ -413,12 +426,13 @@ export const useStore = create<Store>()(
         // Partida que no pasa la validación: se guarda aparte para poder recuperarla, nunca se borra sin más.
         else if (p.pet) try { localStorage.setItem("nko:v1:backup", JSON.stringify(persisted)); } catch { /* sin espacio */ }
         if (p.look && typeof p.look === "object") safe.look = { ...DEFAULT_LOOK, ...p.look, room: cleanRoom(p.look.room) };
+        if ("night" in p) safe.night = cleanNight(p.night);
         if (safe.look && !TEMPERS.some((t) => t.id === safe.look!.temper)) safe.look.temper = DEFAULT_LOOK.temper;
         if (safe.look && !(safe.look.field in FIELDS)) safe.look.field = DEFAULT_LOOK.field; // paletas antiguas (mint, pink…)
         if (Array.isArray(p.events)) safe.events = p.events;
         // Rivales: cada tarjeta pasa las mismas reglas que al importarla (ids reales, puntos posibles…).
         if (Array.isArray(p.rivals)) safe.rivals = p.rivals.filter((r: unknown) => parseGhost(r, content).ok).slice(-30);
-        for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal", "countdowns", "blocks"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
+        for (const k of ["sessions", "tasks", "habits", "notes", "reminders", "cards", "journal", "countdowns", "blocks", "sleepLog"] as const) if (Array.isArray(p[k])) (safe as Record<string, unknown>)[k] = cleanList(k, p[k]);
         for (const k of ["focus", "focusSettings", "wellbeing", "settings"] as const) if (p[k] && typeof p[k] === "object") (safe as Record<string, unknown>)[k] = { ...(current[k] as object), ...(p[k] as object) };
         if (typeof p.deviceId === "string") safe.deviceId = p.deviceId;
         return { ...current, ...safe };

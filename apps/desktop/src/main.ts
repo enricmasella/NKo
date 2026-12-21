@@ -193,7 +193,7 @@ app.whenReady().then(() => {
   ipcMain.on("nko:action", (e, a: unknown) => {
     if (!trusted(e) || !a || typeof a !== "object") return;
     const { type, module } = a as { type?: unknown; module?: unknown };
-    if (typeof type !== "string" || !["pet", "open", "feed", "focus"].includes(type)) return;
+    if (typeof type !== "string" || !["pet", "open", "feed", "focus", "sleep"].includes(type)) return;
     send({ type, module: moduleArg(module) });
   });
   ipcMain.on("nko:menu", (e) => {

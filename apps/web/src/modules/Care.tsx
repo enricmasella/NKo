@@ -1,6 +1,7 @@
 import { dayKey, ternura, xpForLevel } from "@nko/core";
 import { Empty } from "../components/Empty";
 import { useStore } from "../store";
+import { Night } from "./Night";
 import { content } from "../content";
 import { react } from "../components/PetStage";
 
@@ -73,6 +74,8 @@ export function Care() {
           </button>
         </div>
       </section>
+
+      <Night />
 
       <section>
         <div className="card-head"><h2 className="h2">Despensa</h2><span className="tag">{food.length} {food.length === 1 ? "tipo" : "tipos"}</span></div>

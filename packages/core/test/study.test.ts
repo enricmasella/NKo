@@ -68,3 +68,21 @@ describe("plan del día", async () => {
   });
   it("horas", () => { expect(parseHHMM("7:05")).toBe(425); expect(parseHHMM("24:00")).toBeNull(); expect(hhmm(425)).toBe("07:05"); });
 });
+
+describe("rutina de noche", async () => {
+  const { sleepHours, upsertSleep, sleepAverage, cleanNight } = await import("../src/study");
+  it("horas cruzando la medianoche", () => { expect(sleepHours(23 * 60 + 30, 7 * 60 + 30)).toBe(8); expect(sleepHours(60, 9 * 60 + 15)).toBe(8.5); });
+  it("una entrada por día y límites", () => {
+    let l = upsertSleep([], { day: "2026-12-20", hours: 7, feel: 2 });
+    l = upsertSleep(l, { day: "2026-12-20", hours: 99, feel: 3 });
+    expect(l).toEqual([{ day: "2026-12-20", hours: 16, feel: 3 }]);
+  });
+  it("media de la semana", () => {
+    const l = [{ day: "2026-12-10", hours: 4, feel: 1 as const }, { day: "2026-12-20", hours: 7, feel: 2 as const }, { day: "2026-12-21", hours: 8, feel: 3 as const }];
+    expect(sleepAverage(l, "2026-12-21")).toBe(7.5); expect(sleepAverage([], "2026-12-21")).toBeNull();
+  });
+  it("limpia rutinas manipuladas", () => {
+    expect(cleanNight({ bedtime: 99999, wake: "x", windDown: 7 })).toEqual({ bedtime: null, wake: 450, windDown: 30 });
+    expect(cleanNight({ bedtime: 1380, wake: 420, windDown: 60 })).toEqual({ bedtime: 1380, wake: 420, windDown: 60 });
+  });
+});

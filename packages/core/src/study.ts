@@ -128,3 +128,40 @@ export function parseHHMM(s: string): number | null {
   const h = +m[1]!, mi = +m[2]!;
   return h < 24 && mi < 60 ? h * 60 + mi : null;
 }
+
+/** Rutina de noche: registro de sueño (lo apunta la persona por la mañana, no se mide nada). */
+export interface SleepEntry { day: string; hours: number; feel: 1 | 2 | 3 }
+export interface NightRoutine { bedtime: number | null; wake: number; windDown: number }
+export const DEFAULT_NIGHT: NightRoutine = { bedtime: null, wake: 7 * 60 + 30, windDown: 30 };
+
+/** Horas entre acostarse y levantarse (cruza la medianoche), redondeadas a media hora. */
+export function sleepHours(bed: number, wake: number): number {
+  const m = (wake - bed + 1440) % 1440;
+  return Math.round((m / 60) * 2) / 2;
+}
+
+/** Una entrada por día; se guardan las 120 últimas. Horas entre 0 y 16, en medias horas. */
+export function upsertSleep(list: SleepEntry[], e: SleepEntry): SleepEntry[] {
+  const hours = Math.max(0, Math.min(16, Math.round(e.hours * 2) / 2));
+  const rest = list.filter((x) => x.day !== e.day);
+  return [...rest, { day: e.day, hours, feel: e.feel }].sort((a, b) => a.day.localeCompare(b.day)).slice(-120);
+}
+
+/** Media de horas de los últimos `days` días que tengan registro (null si no hay). */
+export function sleepAverage(list: SleepEntry[], today: string, days = 7): number | null {
+  const d = new Date(`${today}T12:00:00`); d.setDate(d.getDate() - (days - 1));
+  const from = d.toISOString().slice(0, 10);
+  const xs = list.filter((x) => x.day >= from && x.day <= today);
+  return xs.length ? Math.round((xs.reduce((a, x) => a + x.hours, 0) / xs.length) * 10) / 10 : null;
+}
+
+/** Normaliza una rutina venida de fuera (partida guardada o paquete). */
+export function cleanNight(n: unknown): NightRoutine {
+  const o = (n && typeof n === "object" ? n : {}) as Record<string, unknown>;
+  const min = (v: unknown, def: number) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1440 ? (v as number) : def);
+  return {
+    bedtime: o.bedtime === null ? null : Number.isInteger(o.bedtime) && (o.bedtime as number) >= 0 && (o.bedtime as number) < 1440 ? (o.bedtime as number) : null,
+    wake: min(o.wake, DEFAULT_NIGHT.wake),
+    windDown: [0, 15, 30, 45, 60].includes(o.windDown as number) ? (o.windDown as number) : DEFAULT_NIGHT.windDown,
+  };
+}

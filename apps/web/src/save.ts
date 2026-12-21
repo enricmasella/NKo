@@ -46,6 +46,7 @@ export const ITEM_SCHEMAS = {
   sessions: z.looseObject({ id: str(40), label: str(40), start: num, minutes: num.min(0).max(600) }),
   cards: z.looseObject({ id: str(40), deck: str(40), front: str(300), back: str(600), box: num.int().min(1).max(5), due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), reviews: num.int().min(0), lapses: num.int().min(0) }),
   blocks: z.looseObject({ id: str(40), day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), start: z.number().int().min(0).max(1439), mins: z.number().int().min(5).max(600), title: str(60), kind: z.enum(["estudio", "trabajo", "descanso", "personal"]), done: z.boolean() }),
+  sleepLog: z.looseObject({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), hours: z.number().min(0).max(16), feel: z.union([z.literal(1), z.literal(2), z.literal(3)]) }),
   countdowns: z.looseObject({ id: str(40), title: str(60), day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
   journal: z.looseObject({ day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), mood: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]), text: str(280) }),
 } as const;
@@ -56,7 +57,7 @@ export function cleanList<K extends keyof typeof ITEM_SCHEMAS>(k: K, v: unknown)
 
 /* ---------- "Llévatela": paquete compacto para pasar la mascota a otro dispositivo ---------- */
 export const HANDOFF_PREFIX = "NKOGO1.";
-export const HANDOFF_KEYS = ["pet", "look", "tasks", "habits", "notes", "reminders", "focusSettings", "wellbeing", "sessions", "rivals", "cards", "journal", "countdowns", "blocks"] as const;
+export const HANDOFF_KEYS = ["pet", "look", "tasks", "habits", "notes", "reminders", "focusSettings", "wellbeing", "sessions", "rivals", "cards", "journal", "countdowns", "blocks", "night", "sleepLog"] as const;
 const MAX_CODE = 200_000;
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

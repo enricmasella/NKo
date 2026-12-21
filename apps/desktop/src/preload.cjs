@@ -1,7 +1,7 @@
 // Preload aislado (sandbox): expone solo un puñado de funciones, nunca ipcRenderer entero.
 const { contextBridge, ipcRenderer } = require("electron");
 
-const ACTIONS = new Set(["pet", "open", "feed", "focus"]);
+const ACTIONS = new Set(["pet", "open", "feed", "focus", "sleep"]);
 
 contextBridge.exposeInMainWorld("nko", {
   platform: process.platform,

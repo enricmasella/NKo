@@ -9,7 +9,7 @@ import { PetStage } from "./components/PetStage";
 import { Onboarding } from "./modules/Onboarding";
 import { useNow } from "./hooks/useNow";
 import { bridge } from "./bridge";
-import { watchBlocks } from "./coach";
+import { watchBlocks, watchNight } from "./coach";
 import { react as petReact } from "./components/PetStage";
 
 // Cada módulo se carga aparte (el arranque solo trae la habitación) y se precarga en un rato libre,
@@ -70,6 +70,7 @@ export function App() {
     if (a.type === "open" && typeof a.module === "string" && MODULE_ORDER.includes(a.module as Module)) s.setModule(a.module as Module);
     if (a.type === "feed") { const food = content.shop.find((i) => i.kind === "food" && (s.pet?.inventory[i.id] ?? 0) > 0); if (food) s.dispatch({ type: "use", itemId: food.id }); else s.toast("no queda comida", "warn"); }
     if (a.type === "focus") { if (s.focus.phase === "idle") s.focusStart(); else s.focusStop(); }
+    if (a.type === "sleep" && s.pet && !s.pet.care.sleeping && s.focus.phase !== "focus") s.dispatch({ type: "care", action: { type: "sleep" } });
   }), []);
   if (!pet) return <><Onboarding /><Toasts /></>;
   return <Device />;
@@ -82,6 +83,8 @@ function Device() {
   const s = useStore();
   const next = upcomingCountdowns(s.countdowns, dayKey(new Date()))[0];
   useEffect(prefetchModules, []);
+  // Rutina de noche (en Electron la lleva la mascota de escritorio).
+  useEffect(() => (bridge() ? undefined : watchNight(useStore.getState, (t, kind) => { const st = useStore.getState(); st.say(t, 8000); if (kind === "bed" && st.pet && !st.pet.care.sleeping && st.focus.phase !== "focus") st.dispatch({ type: "care", action: { type: "sleep" } }); })), []);
   // Plan del día: aviso al empezar cada bloque. En Electron avisa la mascota de escritorio, no esta ventana.
   useEffect(() => (bridge() ? undefined : watchBlocks(useStore.getState, (t) => { useStore.getState().say(t, 7000); if ("Notification" in window && Notification.permission === "granted" && document.hidden) new Notification("NKo", { body: t, silent: true }); })), []);
   // Al abrir un módulo, la mascota mira el objeto que lo abre.

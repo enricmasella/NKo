@@ -5,7 +5,7 @@ import { content, coatOf } from "./content";
 import { Pet } from "./components/Pet";
 import { Spring, prefersReducedMotion, power, nextFrame } from "./hooks/spring";
 import { bridge } from "./bridge";
-import { usefulLine, watchBlocks } from "./coach";
+import { usefulLine, watchBlocks, watchNight } from "./coach";
 
 /**
  * Mascota de escritorio: ventana transparente a pantalla completa, click-through salvo sobre la mascota.
@@ -146,6 +146,9 @@ export function Overlay() {
 
   // Plan del día: la mascota de escritorio avisa al empezar cada bloque.
   useEffect(() => watchBlocks(useStore.getState, (t) => { setBubble(t); setTimeout(() => setBubble(null), 7000); }), []);
+
+  // Rutina de noche: avisa y, a la hora, se duerme (la acción va a la ventana principal, que es la que guarda).
+  useEffect(() => watchNight(useStore.getState, (t, kind) => { setBubble(t); setTimeout(() => setBubble(null), 8000); if (kind === "bed") bridge()?.action({ type: "sleep" }); }), []);
 
   // Charla espontánea.
   useEffect(() => {
