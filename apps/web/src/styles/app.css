@@ -685,7 +685,7 @@ input[type="checkbox"] { width: 16px; height: 16px; }
   .review-actions .btn { padding: 0 10px; }
 }
 .tabstrip + .card, .tabstrip + section.card { border-top: 0; padding-top: 18px; }
-.tabstrip { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }
+.tabstrip { padding-right: 28px; }
 
 /* ---------- Tienda: balda con etiquetas de precio ---------- */
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: 24px; }

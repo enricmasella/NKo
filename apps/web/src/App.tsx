@@ -11,14 +11,24 @@ import { useNow } from "./hooks/useNow";
 import { bridge } from "./bridge";
 import { react as petReact } from "./components/PetStage";
 
-// Cada módulo se carga al abrirlo por primera vez (el arranque solo trae la habitación).
-const lazyMod = <K extends string>(load: () => Promise<Record<K, () => React.ReactElement>>, k: K) => lazy(() => load().then((m) => ({ default: m[k] })));
-const VIEWS: Record<Module, React.LazyExoticComponent<() => React.ReactElement>> = {
-  care: lazyMod(() => import("./modules/Care"), "Care"), focus: lazyMod(() => import("./modules/Focus"), "Focus"),
-  deck: lazyMod(() => import("./modules/Deck"), "Deck"), battle: lazyMod(() => import("./modules/Battle"), "Battle"),
-  story: lazyMod(() => import("./modules/Story"), "Story"), shop: lazyMod(() => import("./modules/Shop"), "Shop"),
-  style: lazyMod(() => import("./modules/Style"), "Style"), net: lazyMod(() => import("./modules/Net"), "Net"),
-};
+// Cada módulo se carga aparte (el arranque solo trae la habitación) y se precarga en un rato libre,
+// así abrirlo por primera vez no da tirones.
+const LOADERS = {
+  care: () => import("./modules/Care").then((m) => ({ default: m.Care })), focus: () => import("./modules/Focus").then((m) => ({ default: m.Focus })),
+  deck: () => import("./modules/Deck").then((m) => ({ default: m.Deck })), battle: () => import("./modules/Battle").then((m) => ({ default: m.Battle })),
+  story: () => import("./modules/Story").then((m) => ({ default: m.Story })), shop: () => import("./modules/Shop").then((m) => ({ default: m.Shop })),
+  style: () => import("./modules/Style").then((m) => ({ default: m.Style })), net: () => import("./modules/Net").then((m) => ({ default: m.Net })),
+} satisfies Record<Module, () => Promise<{ default: () => React.ReactElement }>>;
+const VIEWS = Object.fromEntries(Object.entries(LOADERS).map(([k, l]) => [k, lazy(l)])) as Record<Module, React.LazyExoticComponent<() => React.ReactElement>>;
+let prefetched = false;
+function prefetchModules() {
+  if (prefetched) return;
+  prefetched = true;
+  const idle = (cb: () => void) => ((window as { requestIdleCallback?: (f: () => void, o?: object) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500)))(cb, { timeout: 4000 });
+  const list = Object.values(LOADERS);
+  const next = () => { const l = list.shift(); if (l) void l().finally(() => idle(next)); };
+  idle(next);
+}
 
 export function useHeartbeat() {
   const tick = useStore((s) => s.tick);
@@ -69,6 +79,7 @@ function Device() {
   const swipe = useSheetSwipe(sheet, () => useStore.getState().closePanel());
   const now = useNow(1000);
   const s = useStore();
+  useEffect(prefetchModules, []);
   // Foco: al abrir un módulo va a su cabecera; al cerrar vuelve al objeto de la habitación que lo abrió.
   const opener = useRef<Element | null>(null);
   useEffect(() => {
