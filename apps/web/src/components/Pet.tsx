@@ -259,7 +259,7 @@ export function Pet(p: PetProps) {
     const layers = (clip?: string) => (
       <g clipPath={clip}>
         <g transform={`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(5)})`}>
-          {spr.layers.map((l, i) => <path key={i} d={l.d} fill={tint(l.f)} fillRule="evenodd" />)}
+          {spr.layers.map((l, i) => <path key={i} d={l.d} fill={tint(l.f)} fillRule="evenodd" stroke={i ? tint(l.f) : undefined} strokeWidth={i ? 2.4 : undefined} />)}
         </g>
       </g>
     );
@@ -281,7 +281,7 @@ export function Pet(p: PetProps) {
             <clipPath id={`${uid}-ch`}><path d={`M-10 -10 H210 V${neckY - 18} L${100 + spr.w * k * 0.2} ${neckY + 2} H${100 - spr.w * k * 0.2} L-10 ${neckY - 18} Z`} /></clipPath>
             <clipPath id={`${uid}-cb`}><rect x="-10" y={neckY - 22} width="220" height={232 - neckY} /></clipPath>
           </defs>
-          <ellipse ref={shadow} cx={100 - (p.light ?? -1) * 4} cy="192" rx={Math.min(66, spr.w * k * 0.48)} ry="7" fill={mix("#000000", amb, 0.3)} opacity="0.34" filter={`url(#${uid}-soft)`} />
+          <ellipse ref={shadow} className="pet-shadow" cx={100 - (p.light ?? -1) * 4} cy="192" rx={Math.min(66, spr.w * k * 0.48)} ry="7" fill={mix("#000000", amb, 0.3)} opacity="0.34" filter={`url(#${uid}-soft)`} />
           <g ref={root}>
             <g transform={bodyT}>
             {!whole && layers(`url(#${uid}-cb)`)}
@@ -404,7 +404,7 @@ export function Pet(p: PetProps) {
         <filter id={`${uid}-soft`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
       </defs>
       {/* Sombra de contacto: núcleo oscuro + halo, teñida con el color del suelo */}
-      <ellipse ref={shadow} cx={100 - (p.light ?? -1) * 4} cy="192" rx="50" ry="7" fill={mix("#000000", amb, 0.3)} opacity="0.32" filter={`url(#${uid}-soft)`} />
+      <ellipse ref={shadow} className="pet-shadow" cx={100 - (p.light ?? -1) * 4} cy="192" rx="50" ry="7" fill={mix("#000000", amb, 0.3)} opacity="0.32" filter={`url(#${uid}-soft)`} />
       <g ref={root}>
         {/* Cola (detrás) */}
         <g ref={tail}>
