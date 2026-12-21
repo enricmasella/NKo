@@ -3,7 +3,7 @@ import type { SpeciesId } from "@nko/core";
 import { useStore } from "../store";
 import { content } from "../content";
 import { Pet } from "../components/Pet";
-import { Room } from "../components/Room";
+import { RoomStage } from "../components/Room";
 
 /**
  * Bienvenida: la habitación vacía espera a su inquilina. La adopción es un albarán de entrega
@@ -31,14 +31,14 @@ export function Onboarding() {
   return (
     <div className="onb2">
       <div className="room-world">
-        <Room active={null} onOpen={() => {}} night={hour >= 20 || hour < 7} focusing={false} alert={{}} deco={look.room} field={look.field} still>
+        <RoomStage active={null} onOpen={() => {}} night={hour >= 20 || hour < 7} focusing={false} alert={{}} deco={look.room} field={look.field} still>
           <div className="onb-pet" aria-hidden>
             <div className="onb-crate"><span className="mono">取扱注意 · frágil</span></div>
             <div className="onb-pet-inner" key={species + coat}>
               <Pet ambient="#efe9df" species={species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="happy" look={look} cyber={{}} size={230} light={1} grade={0.12} />
             </div>
           </div>
-        </Room>
+        </RoomStage>
       </div>
 
       <header className="onb-head">

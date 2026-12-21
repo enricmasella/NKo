@@ -3,7 +3,7 @@ import { currentMood, pickPhrase, createRng, ternura, remainingMs, upcomingCount
 import { useStore, type Module } from "./store";
 import { content, speciesById } from "./content";
 import { Quick } from "./components/Quick";
-import { Room, MODULE_NAMES, MODULE_ORDER } from "./components/Room";
+import { Room, RoomStage, MODULE_NAMES, MODULE_ORDER } from "./components/Room";
 import { Glyph } from "./components/Glyph";
 import { BreakCoach } from "./components/BreakCoach";
 import { PetStage } from "./components/PetStage";
@@ -134,12 +134,12 @@ function Device() {
   const alert = { battle: !!(s.battle && !s.battle.state.done), deck: pet.build.attributePoints > 0 || pet.build.perkPoints > 0 };
 
   return (
-    <div className="room-app" data-open={s.panel ? "1" : "0"}>
+    <div className="room-app" data-open={s.panel ? "1" : "0"} data-night={night ? "1" : "0"}>
       <div className="room-world">
-        <Room active={s.panel ? s.module : null} onOpen={s.setModule} night={night} focusing={focusing} alert={alert} deco={s.look.room} field={s.look.field}>
+        <RoomStage active={s.panel ? s.module : null} onOpen={s.setModule} night={night} focusing={focusing} alert={alert} deco={s.look.room} field={s.look.field}>
           <div className="pet-zone"><PetStage size={tall ? 135 : 200} /></div>
           {s.bubble && <div className="bubble" key={s.bubble.text} role="status">{s.bubble.text}</div>}
-        </Room>
+        </RoomStage>
       </div>
 
       <header className="hud">

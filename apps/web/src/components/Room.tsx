@@ -1,5 +1,5 @@
 import { useWeather } from "../weather";
-import { useEffect, useRef, useState, type KeyboardEvent as RKE, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent as RKE, type ReactNode } from "react";
 import type { Module } from "../store";
 import { prefersReducedMotion } from "../hooks/spring";
 import { DEFAULT_ROOM, FIELDS, type Look, type RoomLook } from "../look";
@@ -572,5 +572,22 @@ function Tapes({ x, y }: { x: number; y: number }) {
       ))}
       <path d="M-8 -28 h12" stroke={INK} strokeWidth="1" opacity="0.6" />
     </g>
+  );
+}
+
+// three.js solo se descarga si se va a usar.
+const Room3D = lazy(() => import("./Room3D").then((m) => ({ default: m.Room3D })));
+function webglOk(): boolean {
+  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
+}
+
+/** Habitación en 3D si hay WebGL; si no (o si falla), la de SVG de siempre. */
+export function RoomStage(props: Parameters<typeof Room>[0]) {
+  const [three, setThree] = useState(() => typeof window !== "undefined" && webglOk() && !/jsdom/i.test(navigator.userAgent));
+  if (!three) return <Room {...props} />;
+  return (
+    <Suspense fallback={<div className="room room3d">{props.children}</div>}>
+      <Room3D {...props} deco={props.deco ?? DEFAULT_ROOM} field={props.field ?? "kinari"} onFail={() => setThree(false)} />
+    </Suspense>
   );
 }
