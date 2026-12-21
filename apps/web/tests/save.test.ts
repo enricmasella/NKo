@@ -105,4 +105,11 @@ describe("registro de sueño en el paquete", () => {
     const out = cleanList("sleepLog", [{ day: "2026-12-20", hours: 7, feel: 2 }, { day: "x", hours: 7, feel: 2 }, { day: "2026-12-19", hours: 30, feel: 2 }, { day: "2026-12-18", hours: 7, feel: 5 }]);
     expect(out).toHaveLength(1);
   });
+  it("un paquete que se hincha al descomprimir se corta (no llena la memoria)", async () => {
+    const big = new TextEncoder().encode(`{"pet":"${"a".repeat(30_000_000)}"}`);
+    const z = new Uint8Array(await new Response(new Blob([big]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    let bin = ""; for (const b of z) bin += String.fromCharCode(b);
+    const code = HANDOFF_PREFIX + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    expect(code.length).toBeLessThan(200_000); expect(await decodeHandoff(code)).toBeNull();
+  });
 });

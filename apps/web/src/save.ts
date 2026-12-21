@@ -39,7 +39,7 @@ export const isValidPet = (p: unknown) => PetSave.safeParse(p).success;
 /* Elementos de listas guardadas: los que no cuadran se descartan uno a uno (no se pierde todo). */
 const str = (max: number) => z.string().max(max);
 export const ITEM_SCHEMAS = {
-  tasks: z.looseObject({ id: str(40), title: str(140), done: z.boolean(), priority: z.union([z.literal(0), z.literal(1), z.literal(2)]), due: str(10).nullable(), pomos: num.int().min(0) }),
+  tasks: z.looseObject({ id: str(40), title: str(140), done: z.boolean(), priority: z.union([z.literal(0), z.literal(1), z.literal(2)]), due: str(10).nullable(), pomos: num.int().min(0), repeat: z.enum(["daily", "weekdays", "weekly"]).nullish(), next: str(40).nullish() }),
   notes: z.looseObject({ id: str(40), title: str(80), body: str(20000), label: str(40), updatedAt: num }),
   reminders: z.looseObject({ id: str(40), text: str(120), at: num, notified: z.boolean() }),
   habits: z.looseObject({ id: str(40), name: str(40), icon: str(4), log: z.array(str(10)).max(4000) }),
@@ -63,9 +63,16 @@ const MAX_CODE = 200_000;
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
-  const out = new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream));
-  return new Uint8Array(await out.arrayBuffer());
+/** Pasa por el (des)compresor cortando en `max`: un paquete pequeño no puede hincharse hasta llenar la memoria. */
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, max = Infinity) {
+  const reader = (new Blob([bytes as BlobPart]).stream().pipeThrough(stream) as ReadableStream<Uint8Array>).getReader(), parts: Uint8Array[] = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    n += value.length; if (n > max) { void reader.cancel().catch(() => {}); throw new Error("paquete demasiado grande"); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; }
+  return out;
 }
 
 export interface HandoffMeta { id: string; sentAt: number }
@@ -84,8 +91,7 @@ export async function decodeHandoff(code: string): Promise<Decoded | null> {
   const c = code.trim();
   if (!c.startsWith(HANDOFF_PREFIX) || c.length > MAX_CODE) return null;
   try {
-    const raw = await pipe(unb64url(c.slice(HANDOFF_PREFIX.length)), new DecompressionStream("deflate-raw"));
-    if (raw.length > 4_000_000) return null;
+    const raw = await pipe(unb64url(c.slice(HANDOFF_PREFIX.length)), new DecompressionStream("deflate-raw"), 4_000_000);
     const st = JSON.parse(new TextDecoder().decode(raw)) as Record<string, unknown>;
     if (!st || typeof st !== "object" || !isValidPet(st.pet)) return null;
     const m = st._meta as Partial<HandoffMeta> | undefined;
