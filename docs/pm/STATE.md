@@ -21,8 +21,9 @@
 | Mejora ronda 9 | `feat/mejora-ronda-9` | Auditoría: móvil sin choques de etiquetas, panel washi, reloj en móvil, combate a una columna, código de fantasma legible, @container arreglado. Ver `features/mejora-ronda-9.md` |
 | Mejora ronda 10 | `feat/mejora-ronda-10` | Plan del día por bloques con avisos de la mascota; carácter de la mascota. Ver `features/mejora-ronda-10.md` |
 | Mejora ronda 11 | `feat/mejora-ronda-11` | Pulido del plan del día (tocar hora, formulario plegado, animaciones) y gestos de los caracteres. Ver `features/mejora-ronda-11.md` |
+| Mejora ronda 12 | `feat/mejora-ronda-12` | Pase de diseño (alineación, renglones, sin rótulos repetidos) y rutina de noche con registro de sueño. Ver `features/mejora-ronda-12.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-11` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-12` contiene todo.
 
 ## Validación
 - core 44/44, server (RLS con PGlite) 15/15, web 8/8. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
