@@ -164,6 +164,14 @@ app.whenReady().then(() => {
   const ours = (url?: string) => !!url && url.startsWith("app://nko/");
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb, details) => cb(ALLOWED.has(permission) && ours(details.requestingUrl ?? wc.getURL())));
   session.defaultSession.setPermissionCheckHandler((_wc, permission, origin) => ALLOWED.has(permission) && (origin ?? "").startsWith("app://nko"));
+  // Descargas: solo las exportaciones que genera la propia app (blob: de app://nko) y solo .json, .md o .csv.
+  // Electron pide dónde guardarlas; cualquier otra descarga se cancela.
+  session.defaultSession.on("will-download", (e, item, wc) => {
+    const okSource = item.getURL().startsWith("blob:app://nko") && ours(wc.getURL());
+    const okName = /^[\w.-]{1,80}\.(json|md|csv)$/.test(item.getFilename());
+    if (!okSource || !okName) { e.preventDefault(); return; }
+    item.setSaveDialogOptions({ title: "Guardar exportación de NKo", defaultPath: app.getPath("documents") + "/" + item.getFilename() });
+  });
 
   ipcMain.on("nko:interactive", (e, on: unknown) => {
     if (!trusted(e) || !overlay || e.sender !== overlay.webContents) return;

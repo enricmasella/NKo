@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { dayKey, focusStats, upcomingCountdowns } from "@nko/core";
 import { useStore } from "../store";
+import { downloadText, fileStamp, notesToMarkdown } from "../exportText";
 
 const DOW = ["l", "m", "x", "j", "v", "s", "d"];
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -115,6 +116,7 @@ export function Notes() {
       <div className="row">
         <input className="input" style={{ flex: 1 }} placeholder="buscar en apuntes" value={q} onChange={(e) => setQ(e.target.value)} aria-label="buscar en apuntes" />
         <button className="btn" onClick={() => setOpenId(s.saveNote({ title: "", body: "", label: "" }))}>nuevo apunte</button>
+        <button className="btn ghost" disabled={!s.notes.length} onClick={() => downloadText(`apuntes-${fileStamp()}.md`, notesToMarkdown(s.notes), "text/markdown")}>exportar .md</button>
       </div>
 
       {note && (

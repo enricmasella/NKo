@@ -75,3 +75,13 @@ describe("cuentas atrás en la partida", () => {
     expect(cleanList("countdowns", [{ id: "cu_1", title: "bio", day: "2027-01-10" }, { id: "x", title: "y".repeat(61), day: "2027-01-10" }, { id: "x", title: "z", day: "<script>" }])).toHaveLength(1);
   });
 });
+
+describe("exportar", () => {
+  it("el CSV del diario no abre fórmulas y escapa comillas", async () => {
+    const { journalToCsv, notesToMarkdown } = await import("../src/exportText");
+    const csv = journalToCsv([{ day: "2026-12-21", mood: 4, text: '=HYPERLINK("x")' }, { day: "2026-12-22", mood: 2, text: 'dijo "hola"' }]);
+    expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
+    expect(csv).toContain(`"dijo ""hola"""`);
+    expect(notesToMarkdown([{ id: "1", title: "", body: "texto", label: "bio", updatedAt: 0 }])).toContain("## bio\n\n### sin título\n\ntexto");
+  });
+});

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { dayKey, moodAverage, type JournalEntry } from "@nko/core";
 import { useStore } from "../store";
+import { downloadText, fileStamp, journalToCsv } from "../exportText";
 
 const MOODS: { v: JournalEntry["mood"]; label: string; mouth: string }[] = [
   { v: 1, label: "fatal", mouth: "M14 27 Q20 21 26 27" },
@@ -59,7 +60,7 @@ export function Journal() {
       </section>
 
       <section className="card">
-        <div className="card-head"><h2 className="h2">Últimas 12 semanas</h2><span className="tag">{journal.length} días apuntados</span></div>
+        <div className="card-head"><h2 className="h2">Últimas 12 semanas</h2><div className="row" style={{ gap: 8 }}><span className="tag">{journal.length} días apuntados</span><button className="btn sm ghost" disabled={!journal.length} onClick={() => downloadText(`diario-${fileStamp()}.csv`, journalToCsv(journal), "text/csv")}>exportar .csv</button></div></div>
         <div className="mood-grid" role="img" aria-label={`ánimo de las últimas 12 semanas, ${journal.length} días con entrada`}>
           {weeks.map((col, i) => (
             <div key={i} className="mood-col">{col.map((d) => { const j = byDay.get(d); return <i key={d} title={j ? `${d}: ${MOODS[j.mood - 1]!.label}${j.text ? " · " + j.text : ""}` : d} style={j ? { background: SHADE[j.mood] } : undefined} data-today={d === today ? "1" : undefined} />; })}</div>
