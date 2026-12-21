@@ -38,9 +38,9 @@ export function Deck() {
         <p className="lede">Atributos, perks de rol, cyberware por sistema del cuerpo y hacks. Cada implante resta Ternura: si baja mucho, se vuelve fría.</p>
       </header>
 
-      <section className="card grid3" style={{ gap: 14 }}>
+      <section className="card spec" aria-label="estadísticas de combate">
         {([["vida", cs.hp], ["ataque", cs.attack], ["armadura", cs.armor], ["velocidad", cs.speed], ["ram", cs.ram], ["hack", cs.hackPower], ["crítico", `${Math.round(cs.crit * 100)}%`], ["esquiva", `${Math.round(cs.dodge * 100)}%`], ["acciones", cs.actions]] as const).map(([k, v]) => (
-          <div key={k}><div className="tag">{k}</div><div className="num" style={{ fontSize: 22, fontWeight: 650, letterSpacing: "-0.02em" }}>{v}</div></div>
+          <div key={k} className="spec-cell"><span className="mono small muted">{k}</span><span className="num spec-v">{v}</span></div>
         ))}
       </section>
 

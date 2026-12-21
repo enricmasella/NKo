@@ -30,12 +30,15 @@ export function Shop() {
       </div>
 
       {tab === "supplies" && (
-        <div className="grid2">
+        <div className="shelf">
           {content.shop.filter((i) => i.kind !== "cosmetic").map((i) => (
-            <div key={i.id} className="card hover">
-              <div className="card-head"><span className="card-title">{i.name}</span><span className="mono num">{i.price}c</span></div>
-              <p className="muted small" style={{ margin: "4px 0 10px" }}>{i.description}</p>
-              <div className="row"><span className="mono muted">tienes {pet.inventory[i.id] ?? 0}</span><span className="spacer" /><button className="btn sm" disabled={w.credits < i.price} onClick={() => buy(dispatch({ type: "buy", itemId: i.id }), i.name)}>comprar</button></div>
+            <div key={i.id} className="shelf-item">
+              <ItemGlyph kind={i.kind} />
+              <div className="shelf-text">
+                <span className="card-title">{i.name}{(pet.inventory[i.id] ?? 0) > 0 && <span className="owned-n mono"> ×{pet.inventory[i.id]}</span>}</span>
+                <span className="muted small">{i.description}</span>
+              </div>
+              <button className="price-tag" disabled={w.credits < i.price} onClick={() => buy(dispatch({ type: "buy", itemId: i.id }), i.name)} aria-label={`comprar ${i.name} por ${i.price} créditos`}><span className="num">{i.price}</span>c</button>
             </div>
           ))}
         </div>
@@ -91,5 +94,19 @@ export function Shop() {
         </div>
       )}
     </div>
+  );
+}
+
+const ink = "#2b2521";
+/** Dibujo a línea del tipo de provisión: la balda se lee de un vistazo sin iconos genéricos. */
+function ItemGlyph({ kind }: { kind: string }) {
+  const p = { fill: "none", stroke: ink, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg className="item-glyph" viewBox="0 0 36 36" width="36" height="36" aria-hidden>
+      {kind === "food" && <><path d="M5 18 Q5 30 18 30 Q31 30 31 18 Z" {...p} /><path d="M24 5 L29 15 M28 4 L33 13" {...p} /></>}
+      {kind === "treat" && <><rect x="9" y="10" width="18" height="18" rx="4" {...p} /><path d="M9 15 L3 11 M9 23 L3 27 M27 15 L33 11 M27 23 L33 27" {...p} /></>}
+      {kind === "toy" && <><circle cx="18" cy="18" r="11" {...p} /><path d="M7 18 Q18 10 29 18 M18 7 Q12 18 18 29" {...p} /></>}
+      {kind === "soap" && <><rect x="6" y="15" width="22" height="13" rx="5" {...p} /><circle cx="26" cy="9" r="3" {...p} /><circle cx="31" cy="15" r="2" {...p} /></>}
+    </svg>
   );
 }
