@@ -109,3 +109,10 @@
 - **Opciones**: esperar a la sync online; enlace con datos en la URL; paquete comprimido que se copia o se lee por QR.
 - **Decisión**: paquete `NKOGO1.` (JSON → deflate-raw → base64url), QR si cabe (≤2.800 caracteres), validado al recibir (Zod, claves en lista blanca, tamaño máximo) y copia de seguridad antes de sustituir. La mascota queda marcada como fuera en el aparato de origen. Nunca en la URL (acabaría en historiales).
 - **Impacto**: `modules/Handoff.tsx`, `save.ts`. La sync por eventos sigue pendiente; esto no la sustituye.
+
+## 2026-12-21 · Herramientas de estudio sin servidor ni archivos
+- Problema: NK quiere uso diario (estudio, ánimo, concentración) sin coste ni datos fuera del aparato.
+- Opciones: SM-2 tipo Anki · Leitner de 5 cajas · sonidos grabados · sonido generado.
+- Decisión: Leitner (1-2-4-9-30 días), más fácil de entender y de dibujar como caja de fichas; sonido generado con
+  Web Audio (sin descargas, sin licencias, 0 KB). Fichas y diario validados con Zod como el resto de listas; tope de 2000 fichas.
+- Impacto: viajan en el paquete Llévatela; la sync por eventos tendrá que incluirlos.

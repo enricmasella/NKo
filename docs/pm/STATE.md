@@ -13,11 +13,12 @@
 | Mejora ronda 1 | `feat/mejora-ronda-1` | mascotas calcadas, paleta DOSI, la habitación es la interfaz, estudio (agenda, apuntes, estadísticas), personalización de la habitación, auditoría de seguridad. Ver `features/mejora-ronda-1.md` |
 | Mejora ronda 2 | `feat/mejora-ronda-2` | bienvenida con albarán y hanko, paneles con material propio, habitación viva (gestos, luz del día, clima), llévatela (paquete + QR), pausas activas, bocadillos útiles, cyberware visible, muebles, tests de RLS. Ver `features/mejora-ronda-2.md` |
 | Mejora ronda 3 | `feat/mejora-ronda-3` | QR con cámara, tiempo real opcional, dojo animado, capítulo 3, estados vacíos, móvil táctil, accesibilidad (teclado, contraste), módulos bajo demanda, ahorro de batería, modelo de amenazas. Ver `features/mejora-ronda-3.md` |
+| Mejora ronda 4 | `feat/mejora-ronda-4` | Tarjetas de repaso (Leitner), diario de ánimo, sonido de fondo generado, pestañas de archivador, tienda en balda, precarga de módulos. Ver `features/mejora-ronda-4.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-3` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-4` contiene todo.
 
 ## Validación
-- core 38/38, server (RLS con PGlite) 15/15, web 6/6. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
+- core 43/43, server (RLS con PGlite) 15/15, web 7/7. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
 - Electron: prueba de humo `NKO_SMOKE=1` carga app y overlay sin errores.
 - QA en navegador a 1440 y 375. anti-slop: 0 hallazgos que bloqueen (quedan avisos de filas densas en tienda/cyberdeck).
 - No probado: instalador `.exe` (electron-builder), APK en dispositivo, Supabase real (no hay proyecto creado), iOS.
