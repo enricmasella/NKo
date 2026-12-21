@@ -8,11 +8,12 @@ import { Pet } from "../components/Pet";
 const ROOM_OPTS: [keyof RoomLook, string, [string, string][]][] = [
   ["view", "tras el shoji", [["ciudad", "ciudad"], ["bambu", "bambú"], ["luna", "luna"]]],
   ["lantern", "farolillo", [["papel", "papel"], ["bermellon", "bermellón"], ["anil", "añil"]]],
-  ["scroll", "pergamino", [["enso", "ensō"], ["monte", "monte"], ["ola", "ola"]]],
+  ["scroll", "pergamino", [["enso", "ensō"], ["monte", "monte"], ["ola", "ola"], ["luna", "luna y hierba"]]],
+  ["cushion", "cojín", [["anil", "añil"], ["bermellon", "bermellón"], ["matcha", "matcha"], ["ninguno", "sin cojín"]]],
   ["floor", "suelo", [["tatami", "tatami"], ["madera", "madera"]]],
 ];
 
-const PROP_NAME: Record<string, string> = { furin: "furin", bonsai: "bonsái", libros: "libros", maneki: "maneki-neko", radiador: "radiador" };
+const PROP_NAME: Record<string, string> = { furin: "furin", bonsai: "bonsái", libros: "libros", maneki: "maneki-neko", radiador: "radiador", tetera: "tetera", potos: "potos colgante", cintas: "cintas de casete" };
 
 const SLOT_LABEL: Record<string, string> = { hat: "cabeza", neck: "cuello", eyes: "ojos", body: "cuerpo", ears: "orejas" };
 

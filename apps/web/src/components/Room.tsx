@@ -263,6 +263,8 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
         <g ref={front}>
           {props.has("furin") && <Furin rope={furinRope} g={furinG} tongue={furinTongue} />}
           {props.has("libros") && <Books x={L.books.x} y={L.books.y} />}
+          {props.has("potos") && <Pothos x={L.shoji.x + L.shoji.w - 34} y={L.shoji.y - 14} />}
+          {props.has("cintas") && <Tapes x={L.phone.x - (tall ? 0 : 96)} y={tall ? L.phone.y - 62 : L.phone.y} />}
           {props.has("radiador") && !tall && <Heater x={1500} y={L.floor} />}
           {/* 03 · Mesa baja con terminal CRT (cyberdeck) */}
           {obj("deck", (
@@ -280,6 +282,7 @@ export function Room({ active, onOpen, night, focusing, alert, deco = DEFAULT_RO
               </g>
               <circle cx="58" cy="-120" r="5" fill={SEAL} /><rect x="52" y="-104" width="12" height="4" fill={INK} opacity="0.5" />
               <path d="M-40 -46 Q-90 -10 -150 -6" stroke={INK} strokeWidth="3" fill="none" opacity="0.6" />
+              {props.has("tetera") && <Teapot x={-88} y={-62} />}
             </g>
           ))}
 
@@ -409,6 +412,7 @@ function ShojiView({ view, w, h, night }: { view: RoomLook["view"]; w: number; h
 function ScrollArt({ kind }: { kind: RoomLook["scroll"] }) {
   if (kind === "monte") return <path d="M-22 92 L-4 50 L6 66 L14 56 L26 92" stroke={INK} strokeWidth="4" fill="none" strokeLinejoin="round" strokeLinecap="round" opacity="0.85" />;
   if (kind === "ola") return <path d="M-24 86 Q-14 60 4 64 Q18 68 10 80 Q4 86 -2 78 M-24 96 Q0 90 24 96" stroke={INK} strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.85" />;
+  if (kind === "luna") return <g opacity="0.85"><circle cx="8" cy="48" r="14" fill="none" stroke={INK} strokeWidth="4" /><path d="M-22 104 q6 -20 4 -34 M-14 104 q2 -14 10 -24 M-6 104 q-2 -12 -8 -18 M18 104 q-4 -16 4 -26" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" /></g>;
   return <path d="M10 47 A22 22 0 1 0 22 60" stroke={INK} strokeWidth="5.5" fill="none" strokeLinecap="round" opacity="0.85" />;
 }
 
@@ -515,6 +519,52 @@ function Heater({ x, y }: { x: number; y: number }) {
       <rect x="-30" y="-50" width="22" height="9" fill="#d9c27a" transform="rotate(-8 -19 -46)" />
       <path d="M26 -80 v20 q0 8 8 8 h6 v-8 h-4 v-20 Z" fill="#5b6f8a" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
       <path className="heat" d="M-30 -90 q4 -8 0 -16 M0 -92 q4 -8 0 -16" stroke={WOOD_D} strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.5" />
+    </g>
+  );
+}
+
+/** Tetera de hierro y una taza humeando sobre la mesa baja. */
+function Teapot({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} aria-hidden>
+      <path d="M-12 0 Q-16 -18 0 -20 Q16 -18 12 0 Z" fill="#4a4440" stroke={INK} strokeWidth="2.2" />
+      <path d="M12 -10 q8 -2 10 -10" stroke={INK} strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M-8 -20 Q0 -32 8 -20" stroke={INK} strokeWidth="2" fill="none" />
+      <circle cx="0" cy="-21" r="2.4" fill={INK} />
+      <path d="M-4 -10 h8" stroke="#6b625a" strokeWidth="1.4" opacity="0.7" />
+      <path d="M-28 0 L-26 -9 H-17 L-15 0 Z" fill={PAPER} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+      <path className="tea-steam" d="M-22 -14 q3 -5 0 -10 q-3 -5 0 -10" stroke={WOOD_D} strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.5" />
+    </g>
+  );
+}
+
+/** Potos colgando de una cuerda delante del shoji: se mece un poco. */
+function Pothos({ x, y }: { x: number; y: number }) {
+  const leaf = (lx: number, ly: number, a: number) => <path key={`${lx}-${ly}`} d="M0 0 Q6 -6 0 -14 Q-6 -6 0 0 Z" transform={`translate(${lx} ${ly}) rotate(${a})`} fill="#7d8f5e" stroke={INK} strokeWidth="1.6" />;
+  return (
+    <g transform={`translate(${x} ${y})`} aria-hidden>
+      <g className="pothos-sway">
+        <path d="M0 0 V60 M0 60 L-16 92 M0 60 L16 92 M0 60 V92" stroke={INK} strokeWidth="1.4" fill="none" opacity="0.7" />
+        <path d="M-20 92 H20 L16 118 Q0 124 -16 118 Z" fill="#c9a27a" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M-14 116 Q-26 150 -18 184 M8 118 Q20 160 10 210 M-2 120 Q-6 140 2 160" stroke="#5f7048" strokeWidth="2" fill="none" strokeLinecap="round" />
+        {[[-18, 100, -40], [16, 100, 40], [-22, 130, -70], [-20, 160, 60], [-18, 184, -30], [18, 140, 70], [14, 176, -60], [10, 208, 20], [2, 158, 90]].map(([a, b, c]) => leaf(a!, b!, c!))}
+      </g>
+    </g>
+  );
+}
+
+/** Cintas de casete apiladas junto a la radio, una con la etiqueta escrita a mano. */
+function Tapes({ x, y }: { x: number; y: number }) {
+  const c = ["#5b6f8a", "#d9c27a", SEAL];
+  return (
+    <g transform={`translate(${x} ${y})`} aria-hidden>
+      {c.map((col, i) => (
+        <g key={i} transform={`translate(${(i % 2) * 4 - 2} ${-10 - i * 11}) rotate(${i === 1 ? -4 : 2})`}>
+          <rect x="-24" y="0" width="48" height="10" rx="1.5" fill={col} stroke={INK} strokeWidth="1.8" />
+          <rect x="-14" y="2.5" width="28" height="5" fill={PAPER} opacity="0.9" />
+        </g>
+      ))}
+      <path d="M-8 -28 h12" stroke={INK} strokeWidth="1" opacity="0.6" />
     </g>
   );
 }

@@ -284,6 +284,12 @@ export function Pet(p: PetProps) {
                 <circle cx="101" cy="136" r="2" fill={led} />
               </g>
             )}
+            {look.neck === "suzu" && (
+              <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
+                <path d="M64 118 Q100 134 136 118" stroke="#c8553d" strokeWidth="4" fill="none" strokeLinecap="round" />
+                <g className="suzu-bell"><circle cx="100" cy="136" r="8" fill="#e2c46a" stroke="#6b5420" strokeWidth="2" /><path d="M93 135 H107 M100 138 V143" stroke="#6b5420" strokeWidth="1.8" strokeLinecap="round" /><path d="M96 131 q2 -2 4 -1" stroke="#fff6d5" strokeWidth="1.6" fill="none" strokeLinecap="round" /></g>
+              </g>
+            )}
             {look.neck === "furoshiki" && (
               <g transform={`translate(100 ${neckY}) scale(${(bodyW / 40).toFixed(3)}) translate(-100 -126)`}>
                 <path d="M64 120 Q100 134 136 120 L100 150 Z" fill="#3f6b7a" stroke="#22414b" strokeWidth="2.5" strokeLinejoin="round" />
@@ -603,6 +609,20 @@ function HeadGear({ dy, hw, eyeX, look, cyber, showCw, uid, led, metal, line, fo
                 <path d="M54 62 Q100 0 146 62 Z" fill="#3a4a55" stroke="#1f2a31" strokeWidth="2.5" strokeLinejoin="round" />
                 <rect x="50" y="56" width="100" height="12" rx="5" fill="#2b3840" stroke="#1f2a31" strokeWidth="2.5" />
                 {[64, 82, 100, 118, 136].map((x) => <circle key={x} cx={x} cy="62" r="2" fill={led} className="led-pulse" />)}
+              </g>
+            )}
+            {look.eyes === "gafas-redondas" && (
+              <g fill="none" stroke="#6a4a35" strokeWidth="2.6">
+                <circle cx={100 - eyeX} cy="62" r="12" /><circle cx={100 + eyeX} cy="62" r="12" />
+                <path d={`M${100 - eyeX + 12} 60 Q100 55 ${100 + eyeX - 12} 60 M${100 - eyeX - 12} 60 L${100 - hw * 0.92} 56 M${100 + eyeX + 12} 60 L${100 + hw * 0.92} 56`} strokeLinecap="round" />
+                <path d={`M${100 - eyeX - 6} 56 l5 -3 M${100 + eyeX - 6} 56 l5 -3`} stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+              </g>
+            )}
+            {look.hat === "boina" && (
+              <g>
+                <path d="M50 40 Q60 6 110 8 Q152 12 150 38 Q126 50 50 40 Z" fill="#6d3b33" stroke="#3d201b" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M104 8 q2 -8 8 -9" stroke="#3d201b" strokeWidth="3" fill="none" strokeLinecap="round" />
+                <path d="M64 34 Q100 40 140 33" stroke="#8a4d43" strokeWidth="2" fill="none" opacity="0.8" />
               </g>
             )}
             {look.eyes === "gafas-soldador" && (

@@ -149,9 +149,23 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
   return (
     <div ref={stage} className="pet-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerEnter={onEnter} onDoubleClick={onDouble}
       role="button" tabIndex={0} aria-label={`acariciar a ${pet.name}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onUp(); } }}>
+      {look.room.cushion !== "ninguno" && <Zabuton color={look.room.cushion} w={size * look.size * 0.95} />}
       <Pet species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={mood} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size * look.size} title={pet.name} ambient={ambient} light={1} grade={0.12} focusing={focusing} />
     </div>
   );
 }
 
 export const react = (r: "eat" | "pet" | "hit" | "jump") => window.dispatchEvent(new CustomEvent("nko:react", { detail: r }));
+
+const CUSHION = { anil: ["#6b7d96", "#4a5a72"], bermellon: ["#b8674f", "#8a4a37"], matcha: ["#9aa77a", "#6c7a52"] } as const;
+/** Zabuton: cojín cuadrado visto en perspectiva, con el botón de tela del centro. Va debajo de la mascota. */
+function Zabuton({ color, w }: { color: keyof typeof CUSHION; w: number }) {
+  const [c, d] = CUSHION[color];
+  return (
+    <svg className="zabuton" viewBox="0 0 200 60" width={w * 0.9} height={w * 0.27} aria-hidden>
+      <path d="M18 18 Q100 4 182 18 Q194 38 182 50 Q100 60 18 50 Q6 38 18 18 Z" fill={d} />
+      <path d="M18 14 Q100 0 182 14 Q192 30 182 42 Q100 54 18 42 Q8 30 18 14 Z" fill={c} stroke="#2b2521" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M40 22 Q100 14 160 22" stroke="#ffffff" strokeWidth="2" fill="none" opacity="0.18" strokeLinecap="round" />
+    </svg>
+  );
+}

@@ -17,10 +17,10 @@ export interface Look {
   room: RoomLook;
 }
 
-export const ROOM_PROPS = ["furin", "bonsai", "libros", "maneki", "radiador"] as const;
+export const ROOM_PROPS = ["furin", "bonsai", "libros", "maneki", "radiador", "tetera", "potos", "cintas"] as const;
 export type RoomProp = (typeof ROOM_PROPS)[number];
-export interface RoomLook { view: "ciudad" | "bambu" | "luna"; lantern: "papel" | "bermellon" | "anil"; floor: "tatami" | "madera"; scroll: "enso" | "monte" | "ola"; props: RoomProp[] }
-export const DEFAULT_ROOM: RoomLook = { view: "ciudad", lantern: "papel", floor: "tatami", scroll: "enso", props: ["furin"] };
+export interface RoomLook { view: "ciudad" | "bambu" | "luna"; lantern: "papel" | "bermellon" | "anil"; floor: "tatami" | "madera"; scroll: "enso" | "monte" | "ola" | "luna"; cushion: "ninguno" | "anil" | "bermellon" | "matcha"; props: RoomProp[] }
+export const DEFAULT_ROOM: RoomLook = { view: "ciudad", lantern: "papel", floor: "tatami", scroll: "enso", cushion: "anil", props: ["furin"] };
 
 export const DEFAULT_LOOK: Look = {
   hat: null, neck: null, eyes: null, body: null, ears: null,
@@ -40,9 +40,29 @@ export const COSMETIC_SLOT: Record<string, keyof Pick<Look, "hat" | "neck" | "ey
   "cable-reparado": "neck",
   "gafas-soldador": "eyes",
   hanten: "body",
+  suzu: "neck",
+  "gafas-redondas": "eyes",
+  boina: "hat",
 };
 
 export const LED_COLORS = ["#7fe0c8", "#f2a3b3", "#9cc6ff", "#f1d27a", "#ffb38a", "#ffffff"];
 /** Fondos de la pantalla, paleta crema y madera clara (inspirada en DOSI). */
 export const FIELDS = { kinari: "#e9ddc9", sakura: "#ecd6cd", matcha: "#d8dcc3", hinoki: "#e2cba8" } as const;
 export const FIELD_NAMES: Record<keyof typeof FIELDS, string> = { kinari: "crudo", sakura: "cerezo", matcha: "matcha", hinoki: "hinoki" };
+
+/** Opciones válidas de la habitación: lo que llegue de una partida o un paquete se ajusta a ellas. */
+export const ROOM_CHOICES = {
+  view: ["ciudad", "bambu", "luna"],
+  lantern: ["papel", "bermellon", "anil"],
+  floor: ["tatami", "madera"],
+  scroll: ["enso", "monte", "ola", "luna"],
+  cushion: ["ninguno", "anil", "bermellon", "matcha"],
+} as const satisfies { [K in Exclude<keyof RoomLook, "props">]: readonly RoomLook[K][] };
+
+export function cleanRoom(r: unknown): RoomLook {
+  const o = (r && typeof r === "object" ? r : {}) as Record<string, unknown>;
+  const pick = <K extends keyof typeof ROOM_CHOICES>(k: K): RoomLook[K] =>
+    ((ROOM_CHOICES[k] as readonly string[]).includes(o[k] as string) ? o[k] : DEFAULT_ROOM[k]) as RoomLook[K];
+  const props = Array.isArray(o.props) ? ROOM_PROPS.filter((x) => (o.props as unknown[]).includes(x)) : DEFAULT_ROOM.props;
+  return { view: pick("view"), lantern: pick("lantern"), floor: pick("floor"), scroll: pick("scroll"), cushion: pick("cushion"), props };
+}
