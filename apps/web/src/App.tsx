@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { currentMood, pickPhrase, createRng, ternura, remainingMs } from "@nko/core";
 import { useStore, type Module } from "./store";
 import { content, speciesById } from "./content";
@@ -7,19 +7,18 @@ import { Glyph } from "./components/Glyph";
 import { BreakCoach } from "./components/BreakCoach";
 import { PetStage } from "./components/PetStage";
 import { Onboarding } from "./modules/Onboarding";
-import { Care } from "./modules/Care";
-import { Focus } from "./modules/Focus";
-import { Deck } from "./modules/Deck";
-import { Battle } from "./modules/Battle";
-import { Story } from "./modules/Story";
-import { Shop } from "./modules/Shop";
-import { Style } from "./modules/Style";
-import { Net } from "./modules/Net";
 import { useNow } from "./hooks/useNow";
 import { bridge } from "./bridge";
 import { react as petReact } from "./components/PetStage";
 
-const VIEWS: Record<Module, () => React.ReactElement> = { care: Care, focus: Focus, deck: Deck, battle: Battle, story: Story, shop: Shop, style: Style, net: Net };
+// Cada módulo se carga al abrirlo por primera vez (el arranque solo trae la habitación).
+const lazyMod = <K extends string>(load: () => Promise<Record<K, () => React.ReactElement>>, k: K) => lazy(() => load().then((m) => ({ default: m[k] })));
+const VIEWS: Record<Module, React.LazyExoticComponent<() => React.ReactElement>> = {
+  care: lazyMod(() => import("./modules/Care"), "Care"), focus: lazyMod(() => import("./modules/Focus"), "Focus"),
+  deck: lazyMod(() => import("./modules/Deck"), "Deck"), battle: lazyMod(() => import("./modules/Battle"), "Battle"),
+  story: lazyMod(() => import("./modules/Story"), "Story"), shop: lazyMod(() => import("./modules/Shop"), "Shop"),
+  style: lazyMod(() => import("./modules/Style"), "Style"), net: lazyMod(() => import("./modules/Net"), "Net"),
+};
 
 export function useHeartbeat() {
   const tick = useStore((s) => s.tick);
@@ -70,6 +69,14 @@ function Device() {
   const swipe = useSheetSwipe(sheet, () => useStore.getState().closePanel());
   const now = useNow(1000);
   const s = useStore();
+  // Foco: al abrir un módulo va a su cabecera; al cerrar vuelve al objeto de la habitación que lo abrió.
+  const opener = useRef<Element | null>(null);
+  useEffect(() => {
+    if (s.panel) {
+      if (!sheet.current?.contains(document.activeElement)) opener.current = document.activeElement;
+      requestAnimationFrame(() => { const h = sheet.current?.querySelector<HTMLElement>(".module h1") ?? sheet.current?.querySelector<HTMLElement>(".hikite"); if (h && h.tagName === "H1") h.tabIndex = -1; h?.focus({ preventScroll: true }); });
+    } else if (opener.current instanceof HTMLElement || opener.current instanceof SVGElement) { (opener.current as HTMLElement).focus?.({ preventScroll: true }); opener.current = null; }
+  }, [s.panel, s.module]);
   const pet = s.pet!;
   const View = VIEWS[s.module];
   const mood = currentMood(pet.care);
@@ -122,7 +129,7 @@ function Device() {
 
       <aside className="gauges" aria-label="estado">
         {(["hunger", "energy", "mood", "hygiene"] as const).map((k) => (
-          <div key={k} className={`gauge${pet.care.stats[k] < 25 ? " low" : ""}`} title={`${LABEL[k]} ${Math.round(pet.care.stats[k])}`}>
+          <div key={k} className={`gauge${pet.care.stats[k] < 25 ? " low" : ""}`} title={`${LABEL[k]} ${Math.round(pet.care.stats[k])}`} role="meter" aria-label={LABEL[k]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pet.care.stats[k])}>
             <span className="gauge-tube"><i style={{ ["--v" as string]: pet.care.stats[k] / 100 }} /></span>
             <span className="mono">{LABEL[k]}</span>
           </div>
@@ -141,7 +148,7 @@ function Device() {
             <button className="btn sm ghost" onClick={() => step(1)} aria-label="siguiente">→</button>
           </div>
         </div>
-        <main className="module" key={s.module}><View /></main>
+        <main className="module" key={s.module}><Suspense fallback={<p className="mono small muted" role="status">abriendo…</p>}><View /></Suspense></main>
       </section>
       <BreakCoach />
       {!s.panel && <p className="room-hint mono">toca un objeto de la habitación · 1-8</p>}

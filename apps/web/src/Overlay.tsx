@@ -3,7 +3,7 @@ import { createRng, currentMood, pickPhrase, ternura, type SlotId } from "@nko/c
 import { useStore } from "./store";
 import { content, coatOf } from "./content";
 import { Pet } from "./components/Pet";
-import { Spring, prefersReducedMotion } from "./hooks/spring";
+import { Spring, prefersReducedMotion, power, nextFrame } from "./hooks/spring";
 import { bridge } from "./bridge";
 import { usefulLine } from "./coach";
 
@@ -23,6 +23,7 @@ export function Overlay() {
   const yDrag = useRef<number | null>(null);
   const drag = useRef<{ dx: number; moved: boolean } | null>(null);
   const interactive = useRef(false);
+  const lastActive = useRef(performance.now());
   const size = 150 * (look.size || 1);
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function Overlay() {
   useEffect(() => {
     const reduce = prefersReducedMotion();
     const MAX = 90, ACC = 160;
-    let raf = 0, last = performance.now(), nextWander = last + 3000, v = 0, phase = 0, face = 1;
+    let stop: () => void = () => {}, last = performance.now(), nextWander = last + 3000, v = 0, phase = 0, face = 1;
     const frame = (t: number) => {
       const dt = Math.min(0.033, (t - last) / 1000);
       last = t;
@@ -56,8 +57,14 @@ export function Overlay() {
         const want = Math.abs(d) < 0.5 ? 0 : Math.sign(d) * Math.min(MAX, Math.sqrt(2 * ACC * Math.abs(d)));
         v += Math.max(-ACC * dt, Math.min(ACC * dt, want - v));
         pos.value += v * dt;
+        // Llegada: si está casi en el destino y despacio, se planta (sin oscilar alrededor del punto).
+        if (Math.abs(pos.target - pos.value) < 2 && Math.abs(v) < 20) { pos.value = pos.target; v = 0; }
         if (Math.abs(v) > 4) face = Math.sign(v);
         const moving = Math.abs(v) > 6;
+        // Ahorro: quieta y sin ratón encima 4 s, a 15 fps; dormida, a 8 fps. Al caminar o tocarla, 60.
+        const idle = !moving && !interactive.current && t - lastActive.current > 4_000;
+        power.fps = sleeping ? 8 : idle ? 15 : 60;
+        if (moving) lastActive.current = t;
         if (moving !== walkingRef.current) { walkingRef.current = moving; setWalking(moving); }
       } else { v = 0; }
       turn.current.target = face;
@@ -71,10 +78,10 @@ export function Overlay() {
         box.current.style.transform = `translate3d(${(pos.value - size / 2).toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0) rotate(${lean.toFixed(2)}deg)`;
         box.current.style.setProperty("--turn", turn.current.value.toFixed(3));
       }
-      raf = requestAnimationFrame(frame);
+      stop = nextFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    stop = nextFrame(frame);
+    return () => stop();
   }, [size]);
 
   // Click-through: solo es interactiva cuando el cursor está sobre la mascota.
@@ -83,6 +90,7 @@ export function Overlay() {
     const onMove = (e: MouseEvent) => {
       const r = box.current?.getBoundingClientRect();
       const inside = !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - (bubble ? 80 : 0) && e.clientY <= r.bottom;
+      if (inside) lastActive.current = performance.now();
       if (inside !== interactive.current || drag.current) {
         interactive.current = inside || !!drag.current;
         b?.setInteractive(interactive.current);

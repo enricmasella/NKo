@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Mood, SlotId, SpeciesId } from "@nko/core";
-import { Spring, prefersReducedMotion } from "../hooks/spring";
+import { Spring, prefersReducedMotion, nextFrame } from "../hooks/spring";
 import type { Look } from "../look";
 import { luminance, mix, shade } from "./color";
 
@@ -96,7 +96,7 @@ export function Pet(p: PetProps) {
   useEffect(() => {
     const reduce = prefersReducedMotion();
     const s = springs.current;
-    let raf = 0;
+    let stop: () => void = () => {};
     let last = performance.now();
     let nextBlink = last + 1500 + Math.random() * 3000;
     let blinkUntil = 0;
@@ -190,10 +190,10 @@ export function Pet(p: PetProps) {
       const closed = sleeping || state.current.reaction === "pet";
       lids.current?.setAttribute("data-closed", closed ? "1" : "0");
 
-      raf = requestAnimationFrame(frame);
+      stop = nextFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove); };
+    stop = nextFrame(frame);
+    return () => { stop(); window.removeEventListener("pointermove", onMove); };
   }, [p.still]);
 
   const { species, look, mood, cyber } = p;

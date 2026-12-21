@@ -28,3 +28,16 @@ export class Spring {
 }
 
 export const prefersReducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Presupuesto de fotogramas compartido. La mascota de escritorio lo baja cuando nadie interactúa
+ * (15 fps quieta, 8 fps dormida) para no gastar batería; vuelve a 60 al moverse o al pasar el ratón.
+ */
+export const power = { fps: 60 };
+export function nextFrame(cb: FrameRequestCallback): () => void {
+  if (power.fps >= 60) { const id = requestAnimationFrame(cb); return () => cancelAnimationFrame(id); }
+  let id = 0;
+  const t = window.setTimeout(() => { id = requestAnimationFrame(cb); }, 1000 / power.fps);
+  return () => { clearTimeout(t); cancelAnimationFrame(id); };
+}
+if (import.meta.env.DEV) (globalThis as unknown as { __power: typeof power }).__power = power;
