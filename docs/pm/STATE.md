@@ -17,8 +17,9 @@
 | Mejora ronda 5 | `feat/mejora-ronda-5` | Tetera, potos, cintas, pergamino de luna, zabuton, 3 cosméticos; cuentas atrás; editar fichas; habitación validada. Ver `features/mejora-ronda-5.md` |
 | Mejora ronda 6 | `feat/mejora-ronda-6` | Escritorio: caída con gravedad, balanceo al arrastrar, zetas; habitación: mirada al objeto, campanilla, potos con péndulo, gestos al pasar el ratón. Ver `features/mejora-ronda-6.md` |
 | Mejora ronda 7 | `feat/mejora-ronda-7` | Escritorio: se asoma por los bordes; exportar apuntes (.md) y diario (.csv seguro); descargas de Electron restringidas; fluidez medida: p95 16,7 ms. Ver `features/mejora-ronda-7.md` |
+| Mejora ronda 8 | `feat/mejora-ronda-8` | Escritorio: mira el cursor en toda la pantalla; hachimaki y parche óptico; gafas de leer recolocadas. Ver `features/mejora-ronda-8.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-7` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-8` contiene todo.
 
 ## Validación
 - core 44/44, server (RLS con PGlite) 15/15, web 8/8. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.
