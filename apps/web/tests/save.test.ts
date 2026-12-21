@@ -98,3 +98,11 @@ describe("plan del día en el paquete", () => {
     expect(out.map((b: { id: string }) => b.id)).toEqual(["a"]);
   });
 });
+
+describe("registro de sueño en el paquete", () => {
+  it("descarta entradas con día, horas o sensación inválidos", async () => {
+    const { cleanList } = await import("../src/save");
+    const out = cleanList("sleepLog", [{ day: "2026-12-20", hours: 7, feel: 2 }, { day: "x", hours: 7, feel: 2 }, { day: "2026-12-19", hours: 30, feel: 2 }, { day: "2026-12-18", hours: 7, feel: 5 }]);
+    expect(out).toHaveLength(1);
+  });
+});
