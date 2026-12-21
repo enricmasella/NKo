@@ -165,3 +165,49 @@ export function cleanNight(n: unknown): NightRoutine {
     windDown: [0, 15, 30, 45, 60].includes(o.windDown as number) ? (o.windDown as number) : DEFAULT_NIGHT.windDown,
   };
 }
+
+// ---------- Repaso de la semana ----------
+export interface WeekNumbers { focusMin: number; tasksDone: number; habitPct: number | null; mood: number | null; sleep: number | null }
+export interface WeekReview { now: WeekNumbers; prev: WeekNumbers; tip: string }
+
+interface ReviewInput {
+  sessions: { start: number; minutes: number }[];
+  tasks: { doneAt: number | null }[];
+  habits: { days: number[]; log: string[] }[];
+  journal: JournalEntry[];
+  sleepLog: SleepEntry[];
+}
+
+const keyOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+function numbersFor(inp: ReviewInput, end: Date): WeekNumbers {
+  const days: Date[] = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(end); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); days.push(d); }
+  const keys = new Set(days.map(keyOf));
+  const from = new Date(days[0]!); from.setHours(0, 0, 0, 0);
+  const to = new Date(days[6]!); to.setHours(23, 59, 59, 999);
+  const inRange = (t: number) => t >= from.getTime() && t <= to.getTime();
+  let scheduled = 0, done = 0;
+  for (const h of inp.habits) for (const d of days) if (h.days.includes(d.getDay())) { scheduled++; if (h.log.includes(keyOf(d))) done++; }
+  const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
+  return {
+    focusMin: inp.sessions.filter((s) => inRange(s.start)).reduce((a, s) => a + s.minutes, 0),
+    tasksDone: inp.tasks.filter((t) => t.doneAt !== null && inRange(t.doneAt)).length,
+    habitPct: scheduled ? Math.round((done / scheduled) * 100) : null,
+    mood: avg(inp.journal.filter((j) => keys.has(j.day)).map((j) => j.mood)),
+    sleep: avg(inp.sleepLog.filter((s) => keys.has(s.day)).map((s) => s.hours)),
+  };
+}
+
+/** Los últimos 7 días contra los 7 anteriores, y un consejo concreto (lo que más ha bajado manda). */
+export function weekReview(inp: ReviewInput, now: Date): WeekReview {
+  const prevEnd = new Date(now); prevEnd.setDate(prevEnd.getDate() - 7);
+  const a = numbersFor(inp, now), b = numbersFor(inp, prevEnd);
+  let tip = "Semana tranquila. Apunta una tarea pequeña para mañana y empieza por ahí.";
+  if (a.sleep !== null && a.sleep < 7) tip = `Duermes ${a.sleep} h de media. Adelanta la hora de acostarte 20 minutos esta semana.`;
+  else if (a.habitPct !== null && b.habitPct !== null && a.habitPct < b.habitPct - 15) tip = "Los hábitos han bajado. Quédate con uno solo y márcalo cada día.";
+  else if (a.focusMin < b.focusMin * 0.7 && b.focusMin >= 60) tip = "Menos foco que la semana pasada. Reserva un bloque de 25 minutos a la misma hora cada día.";
+  else if (a.mood !== null && a.mood < 2.6) tip = "El ánimo ha estado bajo. Apunta una cosa buena al día en el diario, aunque sea pequeña.";
+  else if (a.focusMin > b.focusMin && a.focusMin >= 60) tip = "Más foco que la semana pasada. Mantén el ritmo y descansa de verdad entre bloques.";
+  return { now: a, prev: b, tip };
+}

@@ -23,8 +23,9 @@
 | Mejora ronda 11 | `feat/mejora-ronda-11` | Pulido del plan del día (tocar hora, formulario plegado, animaciones) y gestos de los caracteres. Ver `features/mejora-ronda-11.md` |
 | Mejora ronda 12 | `feat/mejora-ronda-12` | Pase de diseño (alineación, renglones, sin rótulos repetidos) y rutina de noche con registro de sueño. Ver `features/mejora-ronda-12.md` |
 | Mejora ronda 13 | `feat/mejora-ronda-13` | Habitación en 3D (Blender + three.js, modelos y texturas CC0 de Poly Haven), mascotas nítidas, apuntar rápido (Ctrl+K), indicadores legibles. Ver `features/mejora-ronda-13.md` |
+| Mejora ronda 14 | `feat/mejora-ronda-14` | Repaso de la semana (foco, tareas, hábitos, ánimo y sueño frente a la semana anterior, con consejo) y tetsubin modelado. Ver `features/mejora-ronda-14.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-13` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-14` contiene todo.
 
 ## Validación
 - core 44/44, server (RLS con PGlite) 15/15, web 8/8. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.

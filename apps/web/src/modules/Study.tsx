@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { dayKey, focusStats, upcomingCountdowns } from "@nko/core";
+import { dayKey, weekReview, focusStats, upcomingCountdowns } from "@nko/core";
 import { useStore } from "../store";
 import { downloadText, fileStamp, notesToMarkdown } from "../exportText";
 
@@ -177,6 +177,7 @@ export function Stats({ now }: { now: number }) {
 
   return (
     <>
+      <WeekReviewCard now={now} />
       <section className="stat-row">
         <div><span className="stat-n num">{streak}</span><span className="small muted">días seguidos</span></div>
         <div><span className="stat-n num">{Math.round(stats.total / 6) / 10}</span><span className="small muted">horas en total</span></div>
@@ -250,6 +251,36 @@ function Countdowns({ today, defaultDay }: { today: string; defaultDay: string }
         <input className="input" type="date" min={today} value={day || defaultDay} onChange={(e) => setDay(e.target.value)} aria-label="fecha" />
         <button className="btn" disabled={!title.trim() || !(day || defaultDay)}>añadir</button>
       </form>
+    </section>
+  );
+}
+
+/** Repaso de la semana: los últimos 7 días contra los 7 anteriores, con un consejo de la mascota. Todo se calcula aquí, nada sale del aparato. */
+function WeekReviewCard({ now }: { now: number }) {
+  const s = useStore();
+  const name = s.pet?.name ?? "NKo";
+  const r = useMemo(() => weekReview({ sessions: s.sessions, tasks: s.tasks, habits: s.habits, journal: s.journal, sleepLog: s.sleepLog }, new Date(now)),
+    [s.sessions, s.tasks, s.habits, s.journal, s.sleepLog, Math.floor(now / 36e5)]);
+  const diff = (a: number | null, b: number | null, unit: string) => {
+    if (a === null) return "sin datos";
+    if (b === null) return `${a}${unit}`;
+    const d = Math.round((a - b) * 10) / 10;
+    return d === 0 ? `${a}${unit}, igual` : `${a}${unit}, ${d > 0 ? "+" : "−"}${Math.abs(d)}`;
+  };
+  const rows: [string, string][] = [
+    ["foco", diff(r.now.focusMin, r.prev.focusMin, " min")],
+    ["tareas hechas", diff(r.now.tasksDone, r.prev.tasksDone, "")],
+    ["hábitos", diff(r.now.habitPct, r.prev.habitPct, " %")],
+    ["ánimo", diff(r.now.mood, r.prev.mood, " / 5")],
+    ["sueño", diff(r.now.sleep, r.prev.sleep, " h")],
+  ];
+  return (
+    <section className="review" aria-label="repaso de la semana">
+      <div className="card-head"><h2 className="h2">Tu semana</h2><span className="tag">frente a la anterior</span></div>
+      <dl className="review-grid">
+        {rows.map(([k, v]) => <div key={k}><dt className="small muted">{k}</dt><dd className="num">{v}</dd></div>)}
+      </dl>
+      <p className="review-tip"><b>{name}:</b> {r.tip}</p>
     </section>
   );
 }
