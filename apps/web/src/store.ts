@@ -24,12 +24,20 @@ export interface Toast { id: string; text: string; tone: "ok" | "warn" | "info" 
 
 interface BattleSession { state: BattleState; enemyId: string | null; storyNode: string | null; rewarded: boolean; ghost?: boolean; coat?: string; /** ventaja ganada en la historia */ boon?: string }
 
+/** Escena de cuidado abierta: comer, bañar o jugar. */
+export type CareMode = "eat" | "bath" | "play";
+const ARCADE_DAILY = 45;
+
 interface Data {
   deviceId: string;
   pet: PetState | null;
   look: Look;
   /** Victorias y medallas (máscara de bits) contra cada rival. */
   arena: Record<string, { won: number; medals: number }>;
+  /** Comidas que ya ha probado (y por tanto se sabe si le gustan). */
+  tasted: string[];
+  /** Juegos del patio: récords y créditos ganados hoy (con tope). */
+  arcade: { best: Partial<Record<"ball" | "rain", number>>; day: string; paid: number };
   events: EventEnvelope[];
   focus: FocusState;
   focusSettings: FocusSettings;
@@ -65,6 +73,7 @@ interface UI {
   battle: BattleSession | null;
   /** Historia en marcha a pantalla completa (no se guarda; el punto por donde va, sí). */
   tale: boolean;
+  careMode: CareMode | null;
   /** Derrotas seguidas en cada pelea de la historia: a la siguiente se empieza con ayuda. */
   stumbles: Record<string, number>;
   /** Pausa activa en curso (no se guarda). */
@@ -128,6 +137,11 @@ interface Actions {
   // combate
   startBattle(enemyId: string, storyNode?: string | null, opponent?: FighterInput, coat?: string): void;
   recordFight(enemyId: string, medals: number): number;
+  openCare(m: CareMode): void;
+  closeCare(): void;
+  learnTaste(id: string): void;
+  /** Cierra una partida: ánimo, vínculo y créditos (con tope diario). */
+  finishGame(game: "ball" | "rain", score: number): { paid: number; record: boolean };
   openTale(): void;
   closeTale(): void;
   battleRound(actions?: Action[]): void;
@@ -156,6 +170,8 @@ const initialData = (): Data => ({
   habits: [],
   wellbeing: newWellbeing(Date.now()),
   arena: {},
+  tasted: [],
+  arcade: { best: {}, day: "", paid: 0 },
   settings: { sound: true, reducedMotion: false, talkative: 2, notifications: true, realWeather: false },
   rivals: [],
   notes: [],
@@ -189,6 +205,7 @@ export const useStore = create<Store>()(
       bubble: null,
       battle: null,
       tale: false,
+      careMode: null,
       stumbles: {},
       coach: null,
       lastCoachOffer: Date.now(), trying: null,
@@ -460,6 +477,15 @@ export const useStore = create<Store>()(
         }
       },
       endBattle() { const b = get().battle; if (b?.storyNode && b.state.done) { const n = b.storyNode, k = b.state.winner === 0 ? 0 : (get().stumbles[n] ?? 0) + 1; set((s) => ({ stumbles: { ...s.stumbles, [n]: k } })); } set({ battle: null }); },
+      openCare(m) { const pet = get().pet; if (!pet) return; if (pet.care.away) return get().toast("está de viaje", "warn"); if (pet.care.sleeping) return get().toast("está durmiendo", "warn"); set({ careMode: m }); },
+      closeCare: () => set({ careMode: null }),
+      learnTaste: (id) => set((s) => (s.tasted.includes(id) ? s : { tasted: [...s.tasted, id].slice(-40) })),
+      finishGame(game, score) {
+        const day = dayKey(new Date()), a = get().arcade, had = a.day === day ? a.paid : 0, paid = Math.max(0, Math.min(15, Math.floor(score / 2), ARCADE_DAILY - had)), record = score > (a.best[game] ?? 0);
+        set({ arcade: { best: record ? { ...a.best, [game]: score } : a.best, day, paid: had + paid } });
+        get().dispatch({ type: "care", action: { type: "play" } }); get().dispatch({ type: "bond", way: "play" }); if (paid) get().dispatch({ type: "reward", credits: paid });
+        return { paid, record };
+      },
       openTale() { const pet = get().pet; if (!pet) return; if (pet.care.away) return get().toast("está de viaje", "warn"); if (pet.care.sleeping) return get().toast("está durmiendo", "warn"); set({ tale: true, module: "story" }); },
       closeTale: () => set({ tale: false }),
       recordFight(enemyId, medals) {
@@ -478,9 +504,9 @@ export const useStore = create<Store>()(
       // La ventana overlay solo lee: nunca escribe, para no pisar el estado de la ventana principal.
       storage: createJSONStorage(() => (IS_OVERLAY ? readOnly : localStorage)),
       partialize: (s) => {
-        const { module, panel, toasts, bubble, battle, tale, stumbles, coach, lastCoachOffer, trying, ...rest } = s;
+        const { module, panel, toasts, bubble, battle, tale, careMode, stumbles, coach, lastCoachOffer, trying, ...rest } = s;
         void trying;
-        void module; void panel; void coach; void lastCoachOffer; void toasts; void bubble; void battle; void tale; void stumbles;
+        void module; void panel; void coach; void lastCoachOffer; void toasts; void bubble; void battle; void tale; void careMode; void stumbles;
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function")) as unknown as Data;
       },
       merge: (persisted, current) => {

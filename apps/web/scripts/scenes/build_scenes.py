@@ -257,7 +257,96 @@ def azotea_front():
     for k in range(9): rr = random.Random(k); a = rr.uniform(0.3, 2.8); tube([(1.5, -3, 0.2), (1.5 + 0.16 * math.cos(a), -3, 0.62), (1.5 + 0.45 * math.cos(a), -3.05, 0.66 + 0.36 * math.sin(a))], 0.02, mat("#33432f", 0.7))
     light("AREA", (1, -1.4, 2.4), 24, "#ffbf8a", 1.4, to=(0, -3, 1))
 
-SCENES = {"dojo": (dojo, dojo_front), "mercado": (mercado, mercado_front), "torre": (torre, torre_front), "servidores": (servidores, servidores_front), "azotea": (azotea, azotea_front)}
+def bano():
+    """Ofuro: bañera de madera, azulejo y vapor. La mascota se baña delante."""
+    sky("#cfe0e2", "#f6e6cf", 0.35)
+    tile = mat("#b9cdc6", 0.3, grain=0.08, scale=3)
+    for i in range(12):
+        for j in range(10): box((0.78, 0.78, 0.05), (-4.3 + i * 0.8, -3 + j * 0.8, -0.03), mat(["#b9cdc6", "#aec4bd", "#c3d4cd"][(i * 7 + j * 3) % 3], 0.28), 0.012)
+    for i in range(17):
+        for j in range(8): box((0.5, 0.04, 0.24), (-4.2 + i * 0.52 + (0.26 if j % 2 else 0), 3.3, 0.14 + j * 0.262), mat(["#e9e3d4", "#e2dac8", "#efe9dc"][(i * 5 + j) % 3], 0.3), 0.012)
+    wood = mat("#b98a5c", 0.55, grain=0.25, scale=6, stretch=(0.5, 3, 3)); dark = mat("#7d5638", 0.55, grain=0.2, scale=5)
+    box((9, 0.1, 0.14), (0, 3.26, 2.26), dark, 0.012)
+    for i in range(22): box((0.4, 0.05, 1.5), (-4.4 + i * 0.42, 3.32, 3.05), mat(["#c49a6c", "#b88c5e"][i % 2], 0.6, grain=0.2, scale=5, stretch=(4, 4, 0.4)), 0.008)
+    # ventana redonda con luz de fuera
+    cyl(0.78, 0.1, (1.95, 3.24, 2.35), dark, 60, (math.pi / 2, 0, 0)); cyl(0.68, 0.12, (1.95, 3.22, 2.35), mat("#ffedc9", 1, 1.3), 60, (math.pi / 2, 0, 0))
+    for k in (-1, 1): box((0.03, 0.03, 1.34), (1.95 + k * 0.23, 3.14, 2.35), dark, 0); box((1.34, 0.03, 0.03), (1.95, 3.14, 2.35 + k * 0.23), dark, 0)
+    # bañera de duelas con agua
+    for i in range(30): a = i / 30 * 2 * math.pi; box((0.27, 0.07, 1.05), (-0.35 + 1.28 * math.cos(a), 2.05 + 0.82 * math.sin(a), 0.52), wood, 0.012, (0, 0, math.atan2(0.82 * math.cos(a), -1.28 * math.sin(a))))
+    for z in (0.22, 0.84): bpy.ops.mesh.primitive_torus_add(location=(-0.35, 2.05, z), major_radius=1.0, minor_radius=0.022, major_segments=80); o = bpy.context.object; o.scale = (1.33, 0.875, 1); o.data.materials.append(mat("#8c7a5a", 0.4, metal=0.7))
+    cyl(1.0, 0.04, (-0.35, 2.05, 0.93), mat("#9fd3cf", 0.08), 60).scale = (1.22, 0.77, 1)
+    for x, y in ((-0.9, 1.9), (0.1, 2.2), (0.35, 1.8)): ball(0.085, (x, y, 0.98), mat("#e9b44c", 0.5))   # yuzus flotando
+    # taburete, cubo, estante con botes y toallas
+    box((0.62, 0.4, 0.07), (2.35, 1.5, 0.42), wood, 0.02)
+    for q in (-1, 1): box((0.07, 0.36, 0.4), (2.35 + q * 0.23, 1.5, 0.2), wood, 0.01)
+    cyl(0.24, 0.3, (2.35, 1.5, 0.61), wood, 30, r2=0.28, bevel=0.01); cyl(0.262, 0.03, (2.35, 1.5, 0.66), mat("#8c7a5a", 0.4, metal=0.7), 40)
+    box((1.3, 0.3, 0.05), (-2.7, 3.1, 1.5), wood, 0.01)
+    for k, c in enumerate(("#c8553d", "#8fb7a8", "#e9d9b8", "#5d7f8c")): cyl(0.075, 0.24 + 0.05 * (k % 2), (-3.15 + k * 0.22, 3.08, 1.66 + 0.025 * (k % 2)), mat(c, 0.35), 24, bevel=0.012)
+    for k, c in enumerate(("#f4ead6", "#c8836e", "#8592a6")): cyl(0.1, 0.42, (-2.2, 2.98, 1.62 + k * 0.17), mat(c, 0.95, grain=0.1, scale=30), 24, (math.pi / 2, 0, 0))
+    noren(-3.25, 2.4, 2.2, 1.1, 0.9, "#5d7f8c", 3)
+    light("AREA", (1.6, 2.6, 2.6), 90, "#ffe3b0", 1.4, to=(-0.4, 0, 0)); light("AREA", (0, -0.2, 3.7), 105, "#ffe9cc", 2.4, to=(0, 0.1, 0)); light("AREA", (-3, -4.5, 2.8), 60, "#bcd6e6", 3, to=(0, 0, 0.6)); haze(0.022, "#fff6ea")
+def bano_front():
+    w = mat("#8a6342", 0.6, grain=0.2, scale=5); cyl(0.22, 0.3, (-1.42, -2.9, 0.42), w, 30, r2=0.26); ball(0.13, (-1.42, -2.9, 0.6), mat("#f4ead6", 0.9), (1.3, 1.1, 0.7)); light("AREA", (-0.4, -1.4, 2.4), 26, "#ffe3b0", 1.4, to=(-1.4, -3, 0.5))
+
+def patio():
+    """Jardín con porche de madera: sitio de sobra para jugar."""
+    sky("#5fa3dd", "#ffe3bd", 1.25)
+    boards(11, 3.4, -3.6, ["#c39a70", "#b98d62", "#cda57c"], 26, 0.5); box((11, 0.12, 0.3), (0, -0.2, -0.12), mat("#8a6649", 0.6), 0.01)
+    g = mat("#9db36f", 0.95, grain=0.25, scale=3, bump=0.3); box((26, 13, 0.1), (0, 6.2, -0.16), g, 0)
+    r = random.Random(3)
+    for k in range(170): x, y = r.uniform(-5.4, 5.4), r.uniform(0.3, 5.6); tube([(x, y, -0.12), (x + r.uniform(-0.05, 0.05), y, 0.02 + r.uniform(0, 0.08))], 0.012, mat(r.choice(["#8aa35c", "#a9bd77", "#7a9450"]), 0.9))
+    for k, (x, y, z) in enumerate(((-0.9, 1.0, 0.34), (-0.1, 1.75, 0.3), (0.75, 2.35, 0.32), (1.3, 3.1, 0.28))): ball(z, (x, y, -0.1), mat("#a39b8d", 0.9, grain=0.15, scale=4), (1.25, 0.95, 0.28))
+    # farol de piedra
+    st = mat("#a8a294", 0.95, grain=0.2, scale=6, bump=0.3); X, Y = 2.7, 2.7
+    cyl(0.33, 0.14, (X, Y, -0.04), st, 6); cyl(0.12, 0.72, (X, Y, 0.38), st, 20); cyl(0.3, 0.12, (X, Y, 0.78), st, 6); box((0.34, 0.34, 0.3), (X, Y, 0.98), st, 0.02); box((0.18, 0.36, 0.17), (X, Y, 0.99), mat("#ffd08a", 1, 3), 0.01); cyl(0.5, 0.26, (X, Y, 1.25), st, 6, r2=0.08); ball(0.08, (X, Y, 1.43), st)
+    # arce rojo
+    tr = mat("#6b4c39", 0.9, grain=0.25, scale=6); tube([(-3.3, 3.2, -0.2), (-3.1, 3.15, 0.8), (-2.75, 3.2, 1.6), (-2.2, 3.1, 2.35)], 0.1, tr); tube([(-3.05, 3.15, 0.9), (-3.5, 3.1, 1.7), (-3.95, 3.2, 2.3)], 0.07, tr); tube([(-2.8, 3.2, 1.5), (-2.1, 3.3, 1.8), (-1.6, 3.2, 1.95)], 0.05, tr)
+    for k in range(260):
+        cx, cz = r.choice(((-2.4, 2.5), (-3.7, 2.45), (-1.75, 2.1), (-3.0, 2.85), (-2.1, 2.8))); a, d = r.uniform(0, 6.28), 0.72 * math.sqrt(r.random()); box((0.17, 0.02, 0.17), (cx + d * math.cos(a), 3.15 + r.uniform(-0.5, 0.5), cz + d * 0.55 * math.sin(a)), mat(r.choice(["#c8553d", "#d97a4a", "#b8452f", "#e0954f"]), 0.85), 0, (r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(0, 3)))
+    for k in range(16): box((0.13, 0.13, 0.01), (r.uniform(-4, 1), r.uniform(-1.6, 3), 0.02 if r.random() < 0.4 else -0.09), mat("#d97a4a", 0.85), 0, (0.2, 0.1, r.uniform(0, 3)))
+    # valla de bambú, setos y tejado del porche
+    for i in range(46): cyl(0.055, 1.35, (-5 + i * 0.222, 5.3, 0.55), mat(["#c2ad72", "#b39d62", "#cdb87f"][i % 3], 0.7), 12)
+    for z in (0.35, 1.0): box((10.4, 0.06, 0.07), (0, 5.2, z), mat("#6f5a38", 0.8), 0.01)
+    for k in range(9): ball(r.uniform(0.42, 0.62), (-4.6 + k * 1.15, 4.75, 0.1), mat(r.choice(["#7f9466", "#6f8658", "#8da574"]), 0.95, grain=0.35, scale=9, bump=0.6), (1.2, 0.8, 0.85))
+    city(14, -13, 13, -1, 2.6, 5, "#b9c3d2", "#fff3d6", 0.4, 0.05, seed=5); city(20, -18, 18, -1, 4.6, 7.4, "#d6dbe4", "#ffffff", 0.3, 0.02, seed=11)
+    box((11, 1.6, 0.12), (0, -1.1, 3.72), mat("#8a6649", 0.7, grain=0.2), 0.01); box((11, 0.16, 0.2), (0, -0.3, 3.56), mat("#7a5a40", 0.7), 0.012)
+    for x in (-3.75, 3.75): box((0.18, 0.18, 3.7), (x, -0.3, 1.8), mat("#8a6649", 0.6, grain=0.2, scale=5), 0.015)
+    light("SUN", (-5, 4, 8), 3.6, "#ffe6bd", 0.04, to=(0, 0, 0)); light("AREA", (0, -4.6, 3.4), 120, "#ffeed6", 4, to=(0, 0, 0.5)); light("AREA", (0, 0.4, 3.4), 70, "#fff3df", 2.4, to=(0, 0, 0))
+def patio_front():
+    for k in range(34): rr = random.Random(k); a = rr.uniform(0, 6.28); d = rr.uniform(0, 0.5); box((0.11, 0.02, 0.11), (1.45 + d * math.cos(a), -3 + rr.uniform(-0.1, 0.1), 2.35 + d * 0.5 * math.sin(a)), mat(rr.choice(["#a8432e", "#c0603a"]), 0.85), 0, (rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(0, 3)))
+    tube([(2.3, -3, 2.75), (1.7, -3, 2.5), (1.15, -3, 2.3)], 0.02, mat("#3d2a20", 0.8)); light("AREA", (0.6, -1.5, 2.6), 30, "#ffe6bd", 1.4, to=(1.5, -3, 2.2))
+
+def mesa():
+    """Rincón de cocina con la mesa baja delante: para comer."""
+    sky("#2d2a33", "#7a5a48", 0.4)
+    boards(9, 8, -4, ["#b98d62", "#ad8056", "#c39a70"], 18, 0.42); box((9.4, 0.1, 4), (0, 3.0, 1.9), mat("#e6d7b9", 0.95, grain=0.06, scale=6), 0)
+    wood = mat("#8f6242", 0.55, grain=0.25, scale=6, stretch=(0.4, 3, 3)); dark = mat("#5e3f2b", 0.55, grain=0.2, scale=5); box((9.4, 0.14, 0.18), (0, 2.92, 2.95), dark, 0.012)
+    for x in (-4, 4): box((0.2, 0.2, 4), (x, 2.8, 1.9), dark, 0.02)
+    # mueble de cocina con fuego, tetera y olla
+    box((4.6, 0.7, 0.92), (-0.4, 2.55, 0.46), wood, 0.02); box((4.75, 0.82, 0.07), (-0.4, 2.52, 0.95), mat("#cfae82", 0.4, grain=0.18, scale=5), 0.015)
+    for k in range(4): box((1.05, 0.03, 0.62), (-2.1 + k * 1.13, 2.19, 0.47), mat("#a57450", 0.5, grain=0.2, scale=6), 0.012); box((0.2, 0.05, 0.035), (-2.1 + k * 1.13, 2.16, 0.68), mat("#2b2521", 0.4), 0.006)
+    ir = mat("#2f2c2b", 0.45, metal=0.5)
+    cyl(0.25, 0.05, (-1.7, 2.45, 1.01), ir, 30); cyl(0.29, 0.3, (-1.7, 2.45, 1.18), ir, 40, bevel=0.05); cyl(0.3, 0.05, (-1.7, 2.45, 1.35), mat("#8f6242", 0.6), 40, bevel=0.01); ball(0.05, (-1.7, 2.45, 1.41), mat("#8f6242", 0.6))
+    ball(0.24, (-0.75, 2.45, 1.2), mat("#c8553d", 0.35), (1.1, 1, 0.8)); tube([(-0.98, 2.45, 1.3), (-0.75, 2.45, 1.62), (-0.52, 2.45, 1.3)], 0.018, ir); tube([(-0.55, 2.4, 1.18), (-0.36, 2.36, 1.24), (-0.3, 2.34, 1.36)], 0.03, mat("#c8553d", 0.35))
+    for k, c in enumerate(("#e9d9b8", "#8fb7a8", "#d2a24c")): cyl(0.13, 0.26, (0.45 + k * 0.34, 2.5, 1.12), mat(c, 0.4), 28, bevel=0.03); cyl(0.115, 0.05, (0.45 + k * 0.34, 2.5, 1.27), mat("#a57450", 0.6), 28)
+    # baldas con cuencos y cortina
+    for z in (1.85, 2.4): box((2.6, 0.32, 0.05), (0.35, 2.8, z), wood, 0.01)
+    r = random.Random(4)
+    for z in (1.85, 2.4):
+        for k in range(7): h = r.uniform(0.1, 0.24); cyl(0.07, h, (-0.75 + k * 0.36, 2.78, z + 0.03 + h / 2), mat(r.choice(["#f4ead6", "#5d7f8c", "#c8553d", "#8fb7a8", "#3d484f"]), 0.4), 26, r2=r.uniform(0.07, 0.13), bevel=0.008)
+    noren(-2.9, 2.7, 2.7, 1.5, 0.85, "#3f6b7a", 3); box((1.0, 0.6, 1.95), (3.1, 2.5, 0.97), mat("#9fb8ae", 0.35), 0.06); box((0.94, 0.02, 0.02), (3.1, 2.19, 1.25), mat("#5c6f67", 0.4), 0); cyl(0.02, 0.4, (2.72, 2.16, 1.5), mat("#e9e3d4", 0.3, metal=0.5), 12)
+    for k, c in enumerate(("#c8553d", "#e2b34a", "#f4ead6")): box((0.12, 0.01, 0.12), (2.95 + k * 0.17, 2.19, 1.62 - 0.1 * (k % 2)), mat(c, 0.8), 0.004, (0, 0.1 * (k - 1), 0))
+    lantern((0, 0.9, 2.95), 0.34, 0.5, "#ffd596", 1.6, 120, 0.8); light("AREA", (0, 0.2, 3.3), 110, "#ffdca8", 1.8, to=(0, 0.1, 0)); light("AREA", (-1, 1.9, 2.2), 26, "#ffc78a", 1, to=(-0.6, 2.6, 1)); light("AREA", (3, -4.6, 2.8), 46, "#a9b9dd", 3, to=(0, 0, 0.6)); haze(0.012, "#ffefd8")
+def mesa_front():
+    """La mesa va delante de la mascota y a foco: es parte de la acción."""
+    w = mat("#9a6b48", 0.4, grain=0.25, scale=5, stretch=(0.3, 3, 3)); box((2.5, 0.85, 0.09), (0, -1.0, 0.5), w, 0.03); box((2.36, 0.72, 0.08), (0, -1.0, 0.42), mat("#7d5438", 0.5), 0.02)
+    for x in (-1.0, 1.0): box((0.11, 0.6, 0.4), (x, -1.0, 0.2), mat("#7d5438", 0.5), 0.02)
+    cyl(0.105, 0.17, (-0.94, -0.9, 0.63), mat("#8fb7a8", 0.35), 30, r2=0.12, bevel=0.012); cyl(0.095, 0.01, (-0.94, -0.9, 0.712), mat("#a9b45f", 0.2), 30)
+    for q in (0, 0.05): cyl(0.011, 0.5, (0.93 + q, -1.0, 0.558), mat("#3a2720", 0.5), 8, (math.pi / 2, 0, 0.12));
+    light("AREA", (0, -1.2, 3.0), 60, "#ffdca8", 1.6, to=(0, -1, 0.5)); light("AREA", (0, -4, 2.4), 26, "#ffe6c8", 2, to=(0, -1, 0.4))
+
+SCENES = {"dojo": (dojo, dojo_front), "mercado": (mercado, mercado_front), "torre": (torre, torre_front), "servidores": (servidores, servidores_front), "azotea": (azotea, azotea_front),
+          "bano": (bano, bano_front), "patio": (patio, patio_front), "mesa": (mesa, mesa_front)}
 
 def setup():
     global FG, MATS, FRONT
@@ -279,4 +368,4 @@ def setup():
 for name, (back, front) in SCENES.items():
     if ONLY and name not in ONLY: continue
     s = setup(); back(); s.render.film_transparent = False; s.render.filepath = os.path.join(OUT, f"{name}-back.png"); bpy.ops.render.render(write_still=True)
-    s = setup(); FRONT = True; front(); s.render.film_transparent = True; s.camera.data.dof.aperture_fstop = 0.5; s.render.filepath = os.path.join(OUT, f"{name}-front.png"); bpy.ops.render.render(write_still=True); print("LISTO", name, flush=True)
+    s = setup(); FRONT = True; front(); s.render.film_transparent = True; s.camera.data.dof.aperture_fstop = 1.6 if name == "mesa" else 0.5; s.render.filepath = os.path.join(OUT, f"{name}-front.png"); bpy.ops.render.render(write_still=True); print("LISTO", name, flush=True)

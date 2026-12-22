@@ -83,6 +83,24 @@ export class Fx {
     const p = Array.from({ length: 9 }, () => ({ x: rnd(-0.5, 0.5), o: rnd(0, 0.45), s: rnd(6, 12) }));
     this.add(900, (c, k) => { for (const q of p) { const t = Math.max(0, (k - q.o) / (1 - q.o)); if (!t) continue; c.globalAlpha = Math.sin(Math.PI * t); c.fillStyle = col; const X = x + q.x * s, Y = y - t * s, z = q.s; c.fillRect(X - z / 2, Y - z / 6, z, z / 3); c.fillRect(X - z / 6, Y - z / 2, z / 3, z); } });
   }
+  hearts(x: number, y: number, s: number, col = "#e2694c") {
+    const p = Array.from({ length: 9 }, () => ({ x: rnd(-0.5, 0.5), o: rnd(0, 0.42), z: rnd(9, 17), f: rnd(0, TAU) }));
+    this.add(1500, (c, k) => { for (const q of p) { const t = Math.max(0, (k - q.o) / (1 - q.o)); if (!t) continue; const z = q.z * Math.min(1, t * 5); c.save(); c.translate(x + q.x * s + Math.sin(q.f + t * 5) * 9, y - t * s * 0.75); c.globalAlpha = t > 0.7 ? (1 - t) / 0.3 : 1; c.scale(z / 10, z / 10); c.beginPath(); c.moveTo(0, 9); c.bezierCurveTo(-15, -1, -10, -12, -3, -9); c.quadraticCurveTo(0, -8, 0, -4); c.quadraticCurveTo(0, -8, 3, -9); c.bezierCurveTo(10, -12, 15, -1, 0, 9); c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); c.restore(); } });
+  }
+  /** Cubo de agua: una lámina que cae y salpica. */
+  pour(x: number, w: number, floor: number) {
+    const l = Array.from({ length: 15 }, (_, i) => ({ x: (i / 14 - 0.5) * w, o: rnd(0, 0.18), w: rnd(0.05, 0.1) * w, v: rnd(0.9, 1.2) }));
+    this.add(1300, (c, k) => { for (const pass of [0, 1]) { c.strokeStyle = pass ? "#bfe6ea" : "#6fa9b5"; for (const q of l) { const t = Math.max(0, k - q.o) * q.v * 1.7, a = Math.max(0, t - 0.62) * floor * 1.5, b = Math.min(floor, t * floor * 1.6); if (b <= a) continue; c.lineWidth = q.w + (pass ? 0 : 6); c.globalAlpha = 0.8; c.beginPath(); c.moveTo(x + q.x, a - 10); c.lineTo(x + q.x * 1.12, b); c.stroke(); } } });
+    for (let i = 0; i < 4; i++) setTimeout(() => this.drops(x, floor - 8, w * 0.55), 330 + i * 190);
+  }
+  drops(x: number, y: number, s: number) {
+    if (prefersReducedMotion()) return; const p = Array.from({ length: 14 }, () => ({ a: rnd(-2.9, -0.25), v: rnd(0.8, 1.7), r: rnd(3, 7) }));
+    this.add(640, (c, k) => { const t = k * 0.64; for (const q of p) { c.globalAlpha = 1 - k; c.beginPath(); c.arc(x + Math.cos(q.a) * q.v * s * t * 2, y + Math.sin(q.a) * q.v * s * t * 2 + 700 * t * t, q.r, 0, TAU); c.fillStyle = "#bfe6ea"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#5f96a2"; c.stroke(); } });
+  }
+  sparkle(x: number, y: number, s: number) {
+    const p = Array.from({ length: 9 }, (_, i) => ({ a: (i / 9) * TAU, d: rnd(0.7, 1.15), o: rnd(0, 0.5), r: rnd(9, 19) }));
+    this.add(1300, (c, k) => { for (const q of p) { const t = Math.max(0, Math.min(1, (k - q.o) / 0.5)); if (!t || t >= 1) continue; const r = q.r * Math.sin(Math.PI * t); c.save(); c.translate(x + Math.cos(q.a) * s * q.d, y + Math.sin(q.a) * s * q.d); c.beginPath(); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, d = i % 2 ? r * 0.3 : r; c.lineTo(Math.cos(a) * d, Math.sin(a) * d); } c.closePath(); c.fillStyle = "#fffbe8"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#8fb0a8"; c.stroke(); c.restore(); } });
+  }
   /** Papelitos al ganar. */
   confetti(w: number, h: number) {
     if (prefersReducedMotion()) return;

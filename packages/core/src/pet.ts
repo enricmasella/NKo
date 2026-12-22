@@ -1,5 +1,7 @@
 import { advanceCare, applyCare, newCare, type CareAction, type CareState } from "./care";
 import { allocAttribute, equipImplant, isBuildError, loadHack, newBuild, unequipImplant, unlockPerk, xpForLevel, type BuildState } from "./build";
+import { addBond, giftOf, tasteOf, type BondWay } from "./bond";
+import { dayKey } from "./focus";
 import type { AttributeId, ContentBundle, SpeciesId } from "./schemas";
 
 /** Estado completo de una mascota y reducer de eventos (local-first, sincronizable). */
@@ -24,6 +26,10 @@ export interface PetState {
   /** Último día (YYYY-MM-DD) en que cobró la paga diaria. */
   lastDaily: string | null;
   stats: { battlesWon: number; battlesLost: number };
+  /** Vínculo (bond.ts): puntos, lo ganado hoy y último regalo. Opcionales: las partidas antiguas no los tienen. */
+  bond?: number;
+  bondDay?: { day: string; n: number };
+  lastGift?: string;
 }
 
 export type PetEvent =
@@ -41,6 +47,8 @@ export type PetEvent =
   | { type: "reward"; credits?: number; scrap?: number; blueprints?: number; xp?: number; implant?: string }
   | { type: "battleResult"; won: boolean }
   | { type: "storyGo"; chapter: string; node: string; flag?: string; complete?: string }
+  | { type: "bond"; way: BondWay }
+  | { type: "gift"; day: string }
   | { type: "daily"; day: string }
   | { type: "move"; location: PetState["location"] }
   | { type: "rename"; name: string }
@@ -104,7 +112,11 @@ export function applyEvent(pet0: PetState, env: { ts: number; event: PetEvent },
       for (const k of ["hunger", "energy", "mood", "hygiene"] as const) if (item.effect[k]) s[k] = Math.max(0, Math.min(100, s[k] + (item.effect[k] ?? 0)));
       const inventory = { ...pet.inventory, [item.id]: (pet.inventory[item.id] ?? 0) - 1 };
       if (inventory[item.id] === 0) delete inventory[item.id];
-      return ok({ ...pet, care: { ...pet.care, stats: s }, inventory });
+      const next: PetState = { ...pet, care: { ...pet.care, stats: s }, inventory };
+      if (item.kind !== "food" && item.kind !== "treat") return ok(next);
+      // Lo que le encanta la anima de verdad; lo que no, lo come igual, pero pone cara.
+      const t = tasteOf(pet.id, item, content); s.mood = Math.max(0, Math.min(100, s.mood + (t === "love" ? 12 : t === "meh" ? -4 : 2)));
+      return ok(addBond(next, t === "love" ? "love" : "feed", dayKey(new Date(env.ts))));
     }
     case "buyImplant": {
       const imp = content.implants.find((i) => i.id === e.implantId);
@@ -159,6 +171,13 @@ export function applyEvent(pet0: PetState, env: { ts: number; event: PetEvent },
       const flags = e.flag && !pet.story.flags.includes(e.flag) ? [...pet.story.flags, e.flag] : pet.story.flags;
       const completed = e.complete && !pet.story.completed.includes(e.complete) ? [...pet.story.completed, e.complete] : pet.story.completed;
       return ok({ ...pet, story: { chapter: e.chapter, node: e.node, flags, completed } });
+    }
+    case "bond":
+      return pet.care.away ? fail(pet, "away") : ok(addBond(pet, e.way, dayKey(new Date(env.ts))));
+    case "gift": {
+      const g = giftOf(pet, e.day); if (!g) return fail(pet, "no-gift");
+      const next = addBond({ ...pet, lastGift: e.day, wallet: { credits: pet.wallet.credits + (g.credits ?? 0), scrap: pet.wallet.scrap + (g.scrap ?? 0), blueprints: pet.wallet.blueprints + (g.blueprints ?? 0) } }, "gift", e.day);
+      return ok(g.item ? { ...next, inventory: { ...next.inventory, [g.item]: (next.inventory[g.item] ?? 0) + 1 } } : next);
     }
     case "daily": {
       if (pet.lastDaily === e.day) return fail(pet, "already-claimed");

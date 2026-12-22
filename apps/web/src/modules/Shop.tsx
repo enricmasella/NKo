@@ -4,6 +4,7 @@ import { tabKeys } from "../components/tabs";
 import { useStore } from "../store";
 import { content, coatOf } from "../content";
 import { COSMETIC_SLOT } from "../look";
+import { ItemArt } from "../components/ItemArt";
 import { Pet, Stagger } from "../components/Pet";
 import { shot } from "../components/tabs";
 import { SLOT } from "./Deck";
@@ -43,7 +44,7 @@ export function Shop() {
         <div className="shelf">
           {content.shop.filter((i) => i.kind !== "cosmetic").map((i) => (
             <div key={i.id} className="shelf-item">
-              <ItemGlyph kind={i.kind} />
+              <ItemArt id={i.id} size={52} />
               <div className="shelf-text">
                 <span className="card-title">{i.name}{(pet.inventory[i.id] ?? 0) > 0 && <span className="owned-n mono"> ×{pet.inventory[i.id]}</span>}</span>
                 <span className="muted small">{i.description}</span>
@@ -128,17 +129,3 @@ function Price({ price, plans = 0, owned = false, name, onBuy }: { price: number
   );
 }
 const HACK_KIND: Record<string, string> = { recon: "reconocimiento", damage: "daño", control: "control", defense: "defensa", ultimate: "definitivo" };
-
-const ink = "currentColor";
-/** Dibujo a línea del tipo de provisión: la balda se lee de un vistazo sin iconos genéricos. */
-function ItemGlyph({ kind }: { kind: string }) {
-  const p = { fill: "none", stroke: ink, strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  return (
-    <svg className="item-glyph" viewBox="0 0 36 36" width="36" height="36" aria-hidden>
-      {kind === "food" && <><path d="M5 18 Q5 30 18 30 Q31 30 31 18 Z" {...p} /><path d="M24 5 L29 15 M28 4 L33 13" {...p} /></>}
-      {kind === "treat" && <><rect x="9" y="10" width="18" height="18" rx="4" {...p} /><path d="M9 15 L3 11 M9 23 L3 27 M27 15 L33 11 M27 23 L33 27" {...p} /></>}
-      {kind === "toy" && <><circle cx="18" cy="18" r="11" {...p} /><path d="M7 18 Q18 10 29 18 M18 7 Q12 18 18 29" {...p} /></>}
-      {kind === "soap" && <><rect x="6" y="15" width="22" height="13" rx="5" {...p} /><circle cx="26" cy="9" r="3" {...p} /><circle cx="31" cy="15" r="2" {...p} /></>}
-    </svg>
-  );
-}

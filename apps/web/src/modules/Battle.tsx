@@ -3,11 +3,11 @@ import { content, coatOf } from "../content";
 import { wareOf } from "../ware";
 import { Pet, Stagger } from "../components/Pet";
 import { DEFAULT_LOOK } from "../look";
-import { sceneOf } from "../stage/Set";
+import { sceneOf, type SceneId } from "../stage/Set";
 import { MEDALS, Medal } from "./Fight";
 
 const STYLE = { aggressive: "pega fuerte", defensive: "espera y devuelve", hacker: "netrunner", balanced: "de todo un poco" } as const;
-const PLACE = { dojo: "dojo", mercado: "mercado", torre: "torre", servidores: "subsuelo", azotea: "azotea" } as const;
+const PLACE: Partial<Record<SceneId, string>> = { dojo: "dojo", mercado: "mercado", torre: "torre", servidores: "subsuelo", azotea: "azotea" };
 
 /** Lista de rivales de la arena. La pelea en sí va a pantalla completa (Fight.tsx). */
 export function Battle() {

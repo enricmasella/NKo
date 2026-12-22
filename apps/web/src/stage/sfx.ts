@@ -26,6 +26,10 @@ export const sfx = {
   ko() { const c = on(); if (!c) return; tone(c, 0.4, 0.8, 130, 34); noise(c, 0.2, 0.5, "lowpass", 900, 120); },
   win() { const c = on(); if (c) [523, 659, 784, 1047].forEach((f, i) => tone(c, 0.1, 0.34, f, f, "triangle", i * 0.11)); },
   lose() { const c = on(); if (c) [392, 330, 262].forEach((f, i) => tone(c, 0.09, 0.42, f, f * 0.98, "triangle", i * 0.18)); },
+  munch() { const c = on(); if (!c) return; noise(c, 0.13, 0.09, "bandpass", 1500, 600); tone(c, 0.07, 0.07, 240, 150, "triangle"); },
+  scrub() { const c = on(); if (c) noise(c, 0.045, 0.13, "bandpass", 3200, 4600); },
+  water() { const c = on(); if (!c) return; noise(c, 0.2, 0.58, "lowpass", 2400, 700); noise(c, 0.16, 0.58, "lowpass", 1900, 500, 0.45); },
+  boing() { const c = on(); if (c) tone(c, 0.13, 0.17, 260, 620, "triangle"); },
   /** Sílabas al hablar, con el timbre de cada quien. */
   talk(pitch = 1) { const c = on(); if (c) tone(c, 0.03, 0.055, (250 + Math.random() * 90) * pitch, 210 * pitch, "triangle"); },
 };

@@ -10,9 +10,10 @@ import { content, coatOf } from "../content";
 import { installed, wareOf } from "../ware";
 import { DEFAULT_LOOK, type Look } from "../look";
 import { Pet, type Act, type CyberSet, type Mien } from "../components/Pet";
-import { power, prefersReducedMotion } from "../hooks/spring";
+import { prefersReducedMotion } from "../hooks/spring";
 import { Set as Stage, preloadScene, sceneOf, type Camera, type SceneId } from "../stage/Set";
 import { sfx } from "../stage/sfx";
+import { useCover } from "../stage/cover";
 
 interface Role { name: string; species: Parameters<typeof coatOf>[0]; coat: string; look: Look; ware: CyberSet; size: number; pitch: number }
 interface Actor { x: number; act: Act | null; key: number; mien: Mien | null; gone?: boolean; quick?: boolean; drop?: boolean }
@@ -29,7 +30,7 @@ function roleOf(id: string): Role {
 }
 /** Texto de la decisión que dejó esa marca. */
 export const choiceOf = (flag: string) => content.chapters.flatMap((c) => c.nodes).flatMap((n) => n.choices ?? []).find((c) => c.flag === flag)?.label;
-const AMB: Record<SceneId, string> = { dojo: "#c98a4c", mercado: "#b0603c", torre: "#4c5a86", servidores: "#3f7a69", azotea: "#d9a08a" };
+const AMB: Record<SceneId, string> = { dojo: "#c98a4c", mercado: "#b0603c", torre: "#4c5a86", servidores: "#3f7a69", azotea: "#d9a08a", bano: "#c9d6cf", patio: "#d8c79a", mesa: "#c08a56" };
 
 export default function Tale() {
   const story = useStore((s) => s.pet!.story), battle = useStore((s) => s.battle), dispatch = useStore((s) => s.dispatch), close = useStore((s) => s.closeTale);
@@ -102,10 +103,7 @@ export default function Tale() {
   });
 
   // La habitación se tapa y se para mientras dura (la pelea hace lo mismo y la destapa al cerrarse).
-  useEffect(() => {
-    if (battle) return; const app = document.querySelector<HTMLElement>(".room-app"); power.covered = true; if (app) app.inert = true; window.dispatchEvent(new CustomEvent("nko:visible", { detail: false }));
-    return () => { power.covered = false; if (app) app.inert = false; window.dispatchEvent(new CustomEvent("nko:visible", { detail: true })); };
-  }, [!!battle]);
+  useCover(!battle);
   useEffect(() => { live.current = true; return () => { live.current = false; run.current++; tapped.current?.(); }; }, []);
 
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});

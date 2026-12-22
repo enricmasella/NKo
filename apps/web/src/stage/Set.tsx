@@ -3,7 +3,7 @@ import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from
 import { Spring, prefersReducedMotion } from "../hooks/spring";
 import { Fx } from "./fx";
 
-export const SCENES = ["dojo", "mercado", "torre", "servidores", "azotea"] as const;
+export const SCENES = ["dojo", "mercado", "torre", "servidores", "azotea", "bano", "patio", "mesa"] as const;
 export type SceneId = (typeof SCENES)[number];
 export const sceneOf = (id: string | undefined, or: SceneId = "dojo"): SceneId => ((SCENES as readonly string[]).includes(id ?? "") ? (id as SceneId) : or);
 const url = (id: SceneId, k: "back" | "front") => `${import.meta.env.BASE_URL}scenes/${id}-${k}.webp`;

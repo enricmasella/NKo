@@ -1,6 +1,6 @@
 import { isNative } from "../native";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { currentMood, type SlotId } from "@nko/core";
+import { bondLevel, bondOf, currentMood, type SlotId } from "@nko/core";
 import { useStore } from "../store";
 import { COSMETIC_SLOT, FIELDS } from "../look";
 import { shade } from "./color";
@@ -36,6 +36,12 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
   // Al cambiarse de ropa da un saltito (no al cargar).
   const outfit = [look.hat, look.neck, look.eyes, look.body, look.ears].join(), worn = useRef(outfit);
   useEffect(() => { if (worn.current === outfit) return; worn.current = outfit; setReaction("jump"); setPoke((v) => v + 1); const t = setTimeout(() => setReaction(null), 420); return () => clearTimeout(t); }, [outfit]);
+  // Al volver a la app te saluda: más efusiva cuanto mayor es el vínculo.
+  const [hello, setHello] = useState<"wave" | "cheer" | null>(null);
+  useEffect(() => {
+    if (sessionStorage.getItem("nko:hello") || pet.care.sleeping || pet.care.away) return; const lv = bondLevel(bondOf(pet));
+    const a = setTimeout(() => { sessionStorage.setItem("nko:hello", "1"); setHello(lv >= 3 ? "cheer" : "wave"); }, 2600), b = setTimeout(() => setHello(null), 4600); return () => { clearTimeout(a); clearTimeout(b); };
+  }, []);
   const stage = useRef<HTMLDivElement>(null);
   const x = useRef(new Spring(0, 90, 11));
   const drag = useRef<{ startX: number; base: number; moved: boolean; lastX: number; lastT: number; v: number } | null>(null);
@@ -155,7 +161,7 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
     <div ref={stage} className="pet-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerEnter={onEnter} onDoubleClick={onDouble}
       role="button" tabIndex={0} aria-label={`acariciar a ${pet.name}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onUp(); } }}>
       {look.room.cushion !== "ninguno" && <Zabuton color={look.room.cushion} w={size * look.size * 0.95} />}
-      <Pet species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={mood} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size * look.size} title={pet.name} ambient={ambient} light={1} grade={0.12} focusing={focusing} />
+      <Pet species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={mood} look={look} cyber={cyber} poke={poke} reaction={reaction} act={hello} size={size * look.size} title={pet.name} ambient={ambient} light={1} grade={0.12} focusing={focusing} />
     </div>
   );
 }
