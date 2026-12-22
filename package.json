@@ -1,0 +1,23 @@
+{
+  "name": "nko",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Mascota virtual cute cyberpunk, gratuita y open source",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.5.2",
+  "scripts": {
+    "dev": "pnpm --filter @nko/web dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "desktop": "pnpm --filter @nko/desktop dev",
+    "validate:content": "pnpm --filter @nko/content validate",
+    "balance": "pnpm --filter @nko/core balance"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "turbo": "^2.11.17",
+    "typescript": "^7.1.2"
+  }
+}

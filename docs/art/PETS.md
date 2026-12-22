@@ -24,7 +24,7 @@ Cada especie tiene 5 pelajes naturales para elegir al empezar.
 |---|---|---|
 | Oso | pardo, negro, polar, panda, malayo (media luna dorada) | ![](ref/11-oso-colores.png) |
 | Hámster | dorado, blanco, ruso gris con raya, panda, canela | ![](ref/12-hamster-colores.png) |
-| Nutria | marrón, chocolate con cara plateada, rubia, gris carbón, rojiza | pendiente (límite de Gemini) |
+| Nutria | marrón, chocolate con cara plateada, rubia, gris carbón, rojiza | generada en Gemini (chat "Cyberpunk Pet Lineup", 2026-12-20); sin descargar, falta permiso de NK |
 | Mono | marrón, dorado, negro, plateado, rojizo | ![](ref/14-mono-colores.png) |
 | Ajolote | leucístico rosa, salvaje, dorado albino, melánico, cobre | ![](ref/15-ajolote-colores.png) |
 
@@ -36,6 +36,6 @@ Cómo se ven los implantes en cada especie: 4 piezas sueltas + versión "full ch
 |---|---|---|---|
 | Oso | teal | cyberdeck en la espalda con cable al cuello, ojo cibernético, antebrazo hidráulico, blindaje subdérmico | ![](ref/21-oso-cyberware.png) |
 | Hámster | coral | mofletes cromados, visor holográfico, implante de columna (reflejos), patas de muelle | ![](ref/22-hamster-cyberware.png) |
-| Nutria | mostaza | pendiente (límite de Gemini): sensor de sonar en el hocico, guantes de presión, piedra-dron, cola propulsora | — |
+| Nutria | mostaza | generada en Gemini (sin descargar): sensor de sonar en el hocico, guantes de presión, piedra-dron, cola propulsora | — |
 | Mono | lila | cola cromada con pinza, cascos con cable de hackeo, manos cibernéticas, mochila propulsora | ![](ref/24-mono-cyberware.png) |
 | Ajolote | menta | branquias de fibra óptica, collar respirador con tanque, piel blindada hexagonal, cola con hélice | ![](ref/25-ajolote-cyberware.png) |

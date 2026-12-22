@@ -124,8 +124,11 @@ Las sinergias entre hacks, cyberware y perks son lo que hace interesantes las bu
 
 ## 6. Combate
 
-- **Por turnos**, 1 contra 1 (más adelante 2 contra 2). Orden por Reflejos.
-- Cada turno: **2 acciones** (atacar, hack, habilidad, objeto, defender).
+- **Por turnos**, 1 contra 1 (más adelante 2 contra 2). Cada ronda son 2 o 3 **cruces**: la acción 1 de uno contra la 1 del otro, etc. Dentro de un cruce manda la velocidad.
+- **Triángulo**: rápido corta al cargado, cargado rompe la guardia, guardia devuelve el rápido. Los hacks atraviesan la guardia.
+- **Intención**: siempre se ve la primera acción que prepara el rival; con 10 de inteligencia, dos; si está escaneado, todas.
+- **Impulso** (0-3): se gana al ganar cruces, con críticos y esquivas. Con 3 se puede hacer el **remate** de la especie, que no se para ni se esquiva.
+- **Medallas** por rival: ganar, acabar con más de media vida y usar un remate. La primera vez dan 15 créditos cada una.
 - Motor **determinista** con semilla en `packages/core`, igual en cliente y servidor.
 - Batallas de 3-6 minutos, pensadas para móvil.
 
@@ -134,7 +137,9 @@ Las sinergias entre hacks, cyberware y perks son lo que hace interesantes las bu
 - Ciudad original: **Nekópolis** (provisional), por distritos: mercado de chatarra, torres corporativas, subsuelo de servidores, playa de neón…
 - Por capítulos; cada capítulo es un mapa de nodos: misión, diálogo, tienda, jefe, evento.
 - Las decisiones cambian el final y qué cyberware Prototipo consigues.
-- Diálogos en **Ink** (`packages/content/story/`). Se juega offline.
+- El guion se escribe por planos en `packages/content/scripts/story.py` (genera `chapters.json` y `cast.json`). Se juega offline, a pantalla completa, con las peleas dentro.
+- Algunas decisiones dan ventaja en una pelea concreta (impulso, firewall o ver lo que prepara el rival) y cambian planos y finales.
+- Si pierdes una pelea de la historia, la siguiente la empiezas con ayuda.
 - La mascota de escritorio comenta la historia.
 
 ## 8. Batallas con amigos

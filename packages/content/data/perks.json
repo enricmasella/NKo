@@ -1,0 +1,324 @@
+[
+  {
+    "id": "nr-cola",
+    "name": "Cola de ejecución",
+    "role": "netrunner",
+    "requires": 4,
+    "mods": {
+      "ram": 2
+    },
+    "ability": "queue",
+    "description": "Cada hack encadenado cuesta 2 de RAM menos."
+  },
+  {
+    "id": "nr-recolector",
+    "name": "Recolector de basura",
+    "role": "netrunner",
+    "requires": 4,
+    "mods": {
+      "ramRegen": 1
+    },
+    "description": "+1 regeneración de RAM."
+  },
+  {
+    "id": "nr-overclock",
+    "name": "Overclock mental",
+    "role": "netrunner",
+    "requires": 9,
+    "mods": {
+      "hackPower": 3
+    },
+    "description": "+3 potencia de hack."
+  },
+  {
+    "id": "nr-propagacion",
+    "name": "Propagación",
+    "role": "netrunner",
+    "requires": 9,
+    "mods": {
+      "hackPower": 2,
+      "ram": 2
+    },
+    "description": "Tus worms se extienden mejor."
+  },
+  {
+    "id": "nr-fantasma-red",
+    "name": "Fantasma en la Red",
+    "role": "netrunner",
+    "requires": 15,
+    "mods": {
+      "hackResist": 4,
+      "ram": 3
+    },
+    "description": "Casi imposible de rastrear."
+  },
+  {
+    "id": "nr-kernel-panic",
+    "name": "Kernel panic",
+    "role": "netrunner",
+    "requires": 20,
+    "mods": {
+      "hackPower": 4
+    },
+    "ability": "kernel-panic",
+    "description": "Habilidad: el rival pierde su próximo turno entero."
+  },
+  {
+    "id": "so-aguante",
+    "name": "Aguante",
+    "role": "solo",
+    "requires": 4,
+    "mods": {
+      "hp": 6
+    },
+    "description": "+15 vida."
+  },
+  {
+    "id": "so-contragolpe",
+    "name": "Contragolpe",
+    "role": "solo",
+    "requires": 4,
+    "mods": {
+      "attack": 1
+    },
+    "ability": "counter",
+    "description": "30 % de devolver el golpe."
+  },
+  {
+    "id": "so-blindaje",
+    "name": "Blindaje al máximo",
+    "role": "solo",
+    "requires": 9,
+    "mods": {
+      "armor": 1,
+      "hp": 5
+    },
+    "description": "+3 armadura."
+  },
+  {
+    "id": "so-imparable",
+    "name": "Imparable",
+    "role": "solo",
+    "requires": 9,
+    "mods": {
+      "hp": 5
+    },
+    "ability": "unstoppable",
+    "description": "Inmune a pantalla azul bajo el 50 % de vida."
+  },
+  {
+    "id": "so-tanque",
+    "name": "Tanque",
+    "role": "solo",
+    "requires": 15,
+    "mods": {
+      "hp": 20,
+      "armor": 1
+    },
+    "description": "Muro andante."
+  },
+  {
+    "id": "so-reparacion",
+    "name": "Segunda oportunidad",
+    "role": "solo",
+    "requires": 20,
+    "mods": {
+      "hp": 20
+    },
+    "ability": "repair",
+    "description": "Habilidad: recupera el 20 % de la vida."
+  },
+  {
+    "id": "sa-doble-paso",
+    "name": "Doble paso",
+    "role": "samurai",
+    "requires": 4,
+    "mods": {
+      "speed": 4
+    },
+    "description": "+4 velocidad."
+  },
+  {
+    "id": "sa-esquiva",
+    "name": "Esquiva perfecta",
+    "role": "samurai",
+    "requires": 4,
+    "mods": {
+      "dodge": 0.03
+    },
+    "ability": "perfect-dodge",
+    "description": "Al esquivar, contraataque gratis."
+  },
+  {
+    "id": "sa-filo",
+    "name": "Filo afilado",
+    "role": "samurai",
+    "requires": 9,
+    "mods": {
+      "attack": 4
+    },
+    "description": "+4 ataque."
+  },
+  {
+    "id": "sa-tempo",
+    "name": "Tempo",
+    "role": "samurai",
+    "requires": 9,
+    "mods": {
+      "speed": 4,
+      "crit": 0.02
+    },
+    "description": "Golpea antes y mejor."
+  },
+  {
+    "id": "sa-danza",
+    "name": "Danza de cuchillas",
+    "role": "samurai",
+    "requires": 15,
+    "mods": {
+      "attack": 3,
+      "dodge": 0.04
+    },
+    "description": "Imposible de tocar."
+  },
+  {
+    "id": "sa-overdrive",
+    "name": "Overdrive",
+    "role": "samurai",
+    "requires": 20,
+    "mods": {
+      "speed": 5
+    },
+    "ability": "overdrive",
+    "description": "Habilidad: dos ataques seguidos y luego se sobrecalienta."
+  },
+  {
+    "id": "te-capacidad",
+    "name": "Más capacidad",
+    "role": "techie",
+    "requires": 4,
+    "mods": {
+      "capacity": 3
+    },
+    "description": "+3 capacidad de cyberware."
+  },
+  {
+    "id": "te-calibrado",
+    "name": "Calibrado fino",
+    "role": "techie",
+    "requires": 4,
+    "mods": {
+      "attack": 3,
+      "hackPower": 1
+    },
+    "description": "Tus implantes rinden un poco más."
+  },
+  {
+    "id": "te-dron",
+    "name": "Dron de apoyo",
+    "role": "techie",
+    "requires": 9,
+    "mods": {
+      "capacity": 1
+    },
+    "ability": "drone",
+    "description": "Habilidad: tu dron dispara."
+  },
+  {
+    "id": "te-autorreparacion",
+    "name": "Autorreparación",
+    "role": "techie",
+    "requires": 9,
+    "mods": {
+      "hp": 16,
+      "armor": 1
+    },
+    "description": "Nanobots que tapan agujeros."
+  },
+  {
+    "id": "te-full-chrome",
+    "name": "Full chrome",
+    "role": "techie",
+    "requires": 15,
+    "mods": {
+      "capacity": 4,
+      "armor": 2
+    },
+    "description": "Bonus por ir cargado de cyberware."
+  },
+  {
+    "id": "te-ingeniero",
+    "name": "Ingeniero jefe",
+    "role": "techie",
+    "requires": 20,
+    "mods": {
+      "capacity": 5,
+      "attack": 2,
+      "hackPower": 2
+    },
+    "description": "Sacas el máximo a cada pieza."
+  },
+  {
+    "id": "gh-primer-golpe",
+    "name": "Primer golpe",
+    "role": "ghost",
+    "requires": 4,
+    "mods": {
+      "crit": 0.03
+    },
+    "ability": "first-strike",
+    "description": "Crítico garantizado en el primer ataque."
+  },
+  {
+    "id": "gh-sangre-fria",
+    "name": "Sangre fría",
+    "role": "ghost",
+    "requires": 4,
+    "mods": {
+      "hackResist": 2
+    },
+    "description": "Resiste mejor los hacks."
+  },
+  {
+    "id": "gh-marcado",
+    "name": "Marcado",
+    "role": "ghost",
+    "requires": 9,
+    "mods": {
+      "crit": 0.05
+    },
+    "description": "+5 % de crítico."
+  },
+  {
+    "id": "gh-sombra",
+    "name": "Sombra",
+    "role": "ghost",
+    "requires": 9,
+    "mods": {
+      "dodge": 0.04
+    },
+    "description": "Difícil de ver, difícil de golpear."
+  },
+  {
+    "id": "gh-letal",
+    "name": "Letal",
+    "role": "ghost",
+    "requires": 15,
+    "mods": {
+      "crit": 0.06,
+      "attack": 2
+    },
+    "description": "Cada golpe cuenta."
+  },
+  {
+    "id": "gh-camuflaje",
+    "name": "Camuflaje óptico",
+    "role": "ghost",
+    "requires": 20,
+    "mods": {
+      "dodge": 0.05
+    },
+    "ability": "camo",
+    "description": "Habilidad: bloquea hacks dos turnos."
+  }
+]

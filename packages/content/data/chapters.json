@@ -1,0 +1,1662 @@
+[
+ {
+  "id": "cap1",
+  "title": "Chatarra y neón",
+  "district": "Mercado de chatarra",
+  "start": "intro",
+  "pitch": "Sales de un contenedor sin nada encima. En el mercado, eso dura poco.",
+  "nodes": [
+   {
+    "id": "intro",
+    "type": "dialogue",
+    "text": "Rin te encuentra junto al contenedor 7.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "rin",
+      "x": 0.5
+     }
+    ],
+    "beats": [
+     {
+      "say": "Nekópolis, hora de cerrar. En el mercado de chatarra nadie cierra del todo.",
+      "cam": "wide",
+      "wait": 500
+     },
+     {
+      "who": "rin",
+      "say": "Eh. Tú. La cosita que ha salido del contenedor 7.",
+      "act": "point",
+      "mien": "stern",
+      "cam": "who"
+     },
+     {
+      "who": "yo",
+      "act": "walk",
+      "cam": "wide",
+      "enter": "left",
+      "x": -0.45
+     },
+     {
+      "who": "yo",
+      "act": "wave",
+      "mien": "joy",
+      "cam": "who",
+      "wait": 1000
+     },
+     {
+      "who": "rin",
+      "say": "Mírate. Ni un implante. Aquí, a las que llegan sin nada, se las come el óxido.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "two"
+     },
+     {
+      "who": "yo",
+      "mien": "shock",
+      "cam": "close",
+      "wait": 900,
+      "fx": "ring"
+     },
+     {
+      "who": "rin",
+      "say": "Tranquila. Yo también salí de un contenedor. Soy Rin: vendo té, tornillos y consejos.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "who"
+     },
+     {
+      "who": "rin",
+      "say": "Los consejos son gratis. Los tornillos, no.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "who"
+     }
+    ],
+    "next": "regalo"
+   },
+   {
+    "id": "regalo",
+    "type": "reward",
+    "text": "Rin te da un cyberdeck usado y algo de dinero.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     },
+     {
+      "id": "rin",
+      "x": 0.45
+     }
+    ],
+    "beats": [
+     {
+      "who": "rin",
+      "say": "Toma. Un deck de segunda mano. Huele a fideos, pero arranca.",
+      "act": "point",
+      "mien": "soft",
+      "cam": "two",
+      "fx": "light"
+     },
+     {
+      "who": "yo",
+      "act": "cheer",
+      "mien": "bliss",
+      "cam": "who",
+      "wait": 900,
+      "fx": "confetti"
+     }
+    ],
+    "next": "rata",
+    "reward": {
+     "credits": 100,
+     "implant": "deck-mk1",
+     "xp": 20
+    }
+   },
+   {
+    "id": "rata",
+    "type": "dialogue",
+    "text": "Una rata se lleva los tornillos de Rin.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     },
+     {
+      "id": "rin",
+      "x": 0.5
+     }
+    ],
+    "beats": [
+     {
+      "who": "rata-chatarra",
+      "act": "walk",
+      "cam": "wide",
+      "enter": "right",
+      "exit": "left",
+      "fx": "shake",
+      "wait": 200
+     },
+     {
+      "who": "rata-chatarra",
+      "say": "¡Míos, míos, míos!",
+      "cam": "wide",
+      "voice": true
+     },
+     {
+      "who": "rin",
+      "say": "¡Mis tornillos! Los del doce. Los buenos.",
+      "act": "cheer",
+      "mien": "shock",
+      "cam": "close"
+     },
+     {
+      "who": "rin",
+      "say": "Yo ya no corro. ¿La espantas tú?",
+      "act": "talk",
+      "mien": "sad",
+      "cam": "who"
+     }
+    ],
+    "choices": [
+     {
+      "label": "¡A por ella!",
+      "next": "pelea-rata"
+     },
+     {
+      "label": "Mejor hablo con ella",
+      "next": "hablar-rata",
+      "flag": "pacifista"
+     }
+    ]
+   },
+   {
+    "id": "hablar-rata",
+    "type": "dialogue",
+    "text": "La Rata Chatarrera no está acostumbrada a que le pregunten.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.4
+     },
+     {
+      "id": "rata-chatarra",
+      "x": 0.42
+     }
+    ],
+    "beats": [
+     {
+      "who": "yo",
+      "act": "wave",
+      "mien": "soft",
+      "cam": "who",
+      "wait": 800
+     },
+     {
+      "who": "rata-chatarra",
+      "say": "¿Hablar? ¿Conmigo?",
+      "mien": "shock",
+      "cam": "close"
+     },
+     {
+      "who": "rata-chatarra",
+      "say": "Nadie quiere hablar conmigo. Gritan, corren, tiran cosas…",
+      "act": "talk",
+      "mien": "sad",
+      "cam": "who"
+     },
+     {
+      "who": "yo",
+      "mien": "sad",
+      "cam": "close",
+      "wait": 800
+     },
+     {
+      "who": "rata-chatarra",
+      "say": "Vale. Te los devuelvo. Pero solo si me ganas. Tengo una reputación.",
+      "act": "point",
+      "mien": "stern",
+      "cam": "two"
+     }
+    ],
+    "next": "pelea-rata"
+   },
+   {
+    "id": "pelea-rata",
+    "type": "battle",
+    "text": "La Rata Chatarrera no suelta los tornillos.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.42
+     },
+     {
+      "id": "rata-chatarra",
+      "x": 0.42
+     }
+    ],
+    "beats": [
+     {
+      "who": "rata-chatarra",
+      "say": "¡En guardia, contenedor!",
+      "act": "guard",
+      "mien": "fierce",
+      "cam": "two",
+      "fx": "ring"
+     }
+    ],
+    "enemy": "rata-chatarra",
+    "next": "tras-rata",
+    "boons": [
+     {
+      "flag": "pacifista",
+      "give": "momentum",
+      "n": 2,
+      "text": "No se esperaba que le hablaras: empiezas con impulso."
+     }
+    ]
+   },
+   {
+    "id": "tras-rata",
+    "type": "reward",
+    "text": "Recuperas los tornillos de Rin.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.42
+     },
+     {
+      "id": "rata-chatarra",
+      "x": 0.4
+     }
+    ],
+    "beats": [
+     {
+      "who": "rata-chatarra",
+      "say": "Nadie me había preguntado nunca. Toma. Y… gracias.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "who",
+      "if": "pacifista"
+     },
+     {
+      "who": "rata-chatarra",
+      "say": "Toma, toma. Quédatelos. ¡Si pesaban muchísimo!",
+      "act": "talk",
+      "mien": "sad",
+      "cam": "who",
+      "unless": "pacifista"
+     },
+     {
+      "who": "rata-chatarra",
+      "act": "walk",
+      "cam": "wide",
+      "exit": "right",
+      "wait": 200
+     },
+     {
+      "who": "yo",
+      "act": "cheer",
+      "mien": "joy",
+      "cam": "who",
+      "wait": 800
+     }
+    ],
+    "next": "dron",
+    "reward": {
+     "credits": 60,
+     "scrap": 3,
+     "xp": 40
+    }
+   },
+   {
+    "id": "dron",
+    "type": "dialogue",
+    "text": "Un dron de Byte Corp te ha fichado.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     },
+     {
+      "id": "rin",
+      "x": -0.02
+     }
+    ],
+    "beats": [
+     {
+      "say": "Los farolillos parpadean. Algo zumba por encima de los toldos.",
+      "cam": "wide",
+      "fx": "dark"
+     },
+     {
+      "who": "dron-vigilante",
+      "mien": "stern",
+      "cam": "wide",
+      "enter": "drop",
+      "x": 0.55,
+      "fx": "shake",
+      "wait": 300
+     },
+     {
+      "who": "dron-vigilante",
+      "say": "Identificación no encontrada. Archivando amenaza.",
+      "act": "point",
+      "mien": "stern",
+      "cam": "close",
+      "fx": "glitch"
+     },
+     {
+      "who": "rin",
+      "say": "Un dron de Byte Corp. Esos muerden por la Red.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "who"
+     },
+     {
+      "who": "rin",
+      "say": "Si se cubre, hackéalo. La guardia no para los hacks.",
+      "act": "point",
+      "mien": "stern",
+      "cam": "who"
+     }
+    ],
+    "next": "pelea-dron"
+   },
+   {
+    "id": "pelea-dron",
+    "type": "battle",
+    "text": "El dron escanea tus puertos.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.42
+     },
+     {
+      "id": "dron-vigilante",
+      "x": 0.45
+     }
+    ],
+    "beats": [
+     {
+      "who": "dron-vigilante",
+      "say": "Puertos abiertos: todos. Qué descuido.",
+      "act": "cast",
+      "mien": "stern",
+      "cam": "two",
+      "fx": "glitch"
+     }
+    ],
+    "enemy": "dron-vigilante",
+    "next": "tienda"
+   },
+   {
+    "id": "tienda",
+    "type": "shop",
+    "text": "Rin abre su puesto y te sirve un té.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.4
+     },
+     {
+      "id": "rin",
+      "x": 0.42
+     }
+    ],
+    "beats": [
+     {
+      "who": "rin",
+      "say": "Siéntate. Té de la casa.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "two",
+      "fx": "light"
+     },
+     {
+      "who": "rin",
+      "say": "Lo que viene ahora pega más fuerte. Mira el puesto antes de seguir, que hoy tengo cosas buenas.",
+      "act": "point",
+      "mien": "soft",
+      "cam": "who"
+     }
+    ],
+    "next": "osa"
+   },
+   {
+    "id": "osa",
+    "type": "battle",
+    "text": "La Osa del Mercado quiere su parte.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     }
+    ],
+    "beats": [
+     {
+      "who": "matona-mercado",
+      "act": "walk",
+      "mien": "stern",
+      "cam": "wide",
+      "enter": "right",
+      "x": 0.45,
+      "fx": "shake"
+     },
+     {
+      "who": "matona-mercado",
+      "say": "Este pasillo es mío. Se paga por pasar.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "who"
+     },
+     {
+      "who": "yo",
+      "act": "guard",
+      "mien": "stern",
+      "cam": "close",
+      "wait": 700
+     },
+     {
+      "who": "matona-mercado",
+      "say": "¿No pagas? Me gusta. Hacía tiempo que no me divertía.",
+      "act": "guard",
+      "mien": "fierce",
+      "cam": "two"
+     }
+    ],
+    "enemy": "matona-mercado",
+    "next": "jefe-intro"
+   },
+   {
+    "id": "jefe-intro",
+    "type": "dialogue",
+    "text": "Llega el Gran Chatarrero.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.5
+     },
+     {
+      "id": "rin",
+      "x": -0.08
+     }
+    ],
+    "beats": [
+     {
+      "say": "El suelo tiembla. Los puestos bajan la persiana, uno detrás de otro.",
+      "cam": "wide",
+      "fx": "shake"
+     },
+     {
+      "who": "jefe-chatarra",
+      "act": "walk",
+      "mien": "stern",
+      "cam": "wide",
+      "enter": "right",
+      "x": 0.55,
+      "fx": "shake"
+     },
+     {
+      "who": "jefe-chatarra",
+      "say": "Así que tú eres la novedad.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "close"
+     },
+     {
+      "who": "jefe-chatarra",
+      "say": "Este mercado es MÍO. Cada tornillo. Cada fideo.",
+      "act": "cheer",
+      "mien": "fierce",
+      "cam": "who",
+      "fx": "shake"
+     },
+     {
+      "who": "rin",
+      "say": "No es tuyo. Solo gritas más que los demás.",
+      "act": "point",
+      "mien": "stern",
+      "cam": "who"
+     },
+     {
+      "who": "jefe-chatarra",
+      "say": "Aparta, abuela. Quiero ver qué lleva dentro.",
+      "act": "point",
+      "mien": "fierce",
+      "cam": "two"
+     }
+    ],
+    "next": "jefe"
+   },
+   {
+    "id": "jefe",
+    "type": "battle",
+    "text": "El Gran Chatarrero activa su overdrive pesado.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     },
+     {
+      "id": "jefe-chatarra",
+      "x": 0.48
+     }
+    ],
+    "beats": [
+     {
+      "who": "yo",
+      "act": "guard",
+      "mien": "fierce",
+      "cam": "close",
+      "wait": 800
+     },
+     {
+      "who": "jefe-chatarra",
+      "say": "¡OVERDRIVE!",
+      "act": "cheer",
+      "mien": "fierce",
+      "cam": "close",
+      "fx": "ring"
+     }
+    ],
+    "enemy": "jefe-chatarra",
+    "next": "fin"
+   },
+   {
+    "id": "fin",
+    "type": "end",
+    "text": "El mercado vuelve a ser de todos.",
+    "scene": "mercado",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.1
+     },
+     {
+      "id": "rin",
+      "x": 0.32
+     },
+     {
+      "id": "rata-chatarra",
+      "x": -0.62
+     },
+     {
+      "id": "matona-mercado",
+      "x": 0.78
+     }
+    ],
+    "beats": [
+     {
+      "say": "Las persianas suben. Alguien pone música. El mercado vuelve a ser de todos.",
+      "cam": "wide",
+      "fx": "confetti"
+     },
+     {
+      "who": "rata-chatarra",
+      "say": "¿Puedo vender tornillos? Míos. Comprados. ¡Con ticket!",
+      "act": "wave",
+      "mien": "joy",
+      "cam": "who"
+     },
+     {
+      "who": "matona-mercado",
+      "say": "Yo vigilo la puerta. Gratis. Hoy.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "who"
+     },
+     {
+      "who": "rin",
+      "say": "Bien hecho, contenedor 7.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "who"
+     },
+     {
+      "who": "rin",
+      "say": "Pero en las torres han oído el ruido. Y Byte Corp nunca olvida un ruido.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "close"
+     },
+     {
+      "who": "yo",
+      "act": "cheer",
+      "mien": "bliss",
+      "cam": "wide",
+      "wait": 1100
+     }
+    ],
+    "reward": {
+     "credits": 200,
+     "blueprints": 1,
+     "xp": 120,
+     "implant": "proto-corazon-neon"
+    }
+   }
+  ]
+ },
+ {
+  "id": "cap2",
+  "title": "Torres de cristal",
+  "district": "Distrito corporativo",
+  "start": "intro",
+  "pitch": "Byte Corp «actualiza» mascotas callejeras. Entran con nombre y salen con número.",
+  "nodes": [
+   {
+    "id": "intro",
+    "type": "dialogue",
+    "text": "Rin te enseña la torre desde la azotea.",
+    "scene": "azotea",
+    "cast": [
+     {
+      "id": "rin",
+      "x": 0.42
+     },
+     {
+      "id": "yo",
+      "x": -0.38
+     }
+    ],
+    "beats": [
+     {
+      "say": "Una azotea cualquiera, con la colada puesta. Al fondo, la torre de Byte Corp tapa medio cielo.",
+      "cam": "wide"
+     },
+     {
+      "who": "rin",
+      "say": "Ahí. Se llevan mascotas de la calle para «actualizarlas».",
+      "act": "point",
+      "mien": "stern",
+      "cam": "who"
+     },
+     {
+      "who": "rin",
+      "say": "Entran con nombre y salen con número.",
+      "act": "talk",
+      "mien": "sad",
+      "cam": "close"
+     },
+     {
+      "who": "yo",
+      "act": "guard",
+      "mien": "fierce",
+      "cam": "close",
+      "wait": 900
+     },
+     {
+      "who": "rin",
+      "say": "Ya, ya. Guarda los dientes. Hay dos maneras de entrar.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "two"
+     }
+    ],
+    "choices": [
+     {
+      "label": "Por la Red, sin que me vean",
+      "next": "kiddie",
+      "flag": "ruta-red"
+     },
+     {
+      "label": "Por la puerta, con la cabeza alta",
+      "next": "guardia",
+      "flag": "ruta-puerta"
+     }
+    ]
+   },
+   {
+    "id": "kiddie",
+    "type": "battle",
+    "text": "Un Script Kiddie vigila el servidor de entrada.",
+    "scene": "torre",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     },
+     {
+      "id": "script-kiddie",
+      "x": 0.45
+     }
+    ],
+    "beats": [
+     {
+      "who": "script-kiddie",
+      "say": "¡Intrusa! ¡Intrusa! …¿Lo digo bien?",
+      "act": "cheer",
+      "mien": "shock",
+      "cam": "who",
+      "fx": "glitch"
+     },
+     {
+      "who": "script-kiddie",
+      "say": "Es mi primer día. No me hagas quedar mal.",
+      "act": "talk",
+      "mien": "sad",
+      "cam": "close"
+     }
+    ],
+    "enemy": "script-kiddie",
+    "next": "dentro"
+   },
+   {
+    "id": "guardia",
+    "type": "battle",
+    "text": "Un Guardia Corporativo te corta el paso.",
+    "scene": "torre",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     },
+     {
+      "id": "guardia-corpo",
+      "x": 0.45
+     }
+    ],
+    "beats": [
+     {
+      "who": "guardia-corpo",
+      "say": "Buenas noches. Acreditación.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "who"
+     },
+     {
+      "who": "yo",
+      "act": "wave",
+      "mien": "joy",
+      "cam": "close",
+      "wait": 800
+     },
+     {
+      "who": "guardia-corpo",
+      "say": "Eso no es una acreditación. Eso es una pata.",
+      "act": "guard",
+      "mien": "stern",
+      "cam": "two"
+     }
+    ],
+    "enemy": "guardia-corpo",
+    "next": "dentro"
+   },
+   {
+    "id": "dentro",
+    "type": "reward",
+    "text": "Encuentras una caja de planos en el almacén.",
+    "scene": "torre",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.1
+     }
+    ],
+    "beats": [
+     {
+      "say": "Un almacén sin ventanas. Hay cajas con nombres tachados. Migas. Luna. Señor Bigotes.",
+      "cam": "wide",
+      "fx": "dark"
+     },
+     {
+      "who": "yo",
+      "mien": "sad",
+      "cam": "close",
+      "wait": 1100
+     },
+     {
+      "say": "Detrás de la última caja, unos planos que alguien escondió a toda prisa.",
+      "cam": "who",
+      "fx": "light"
+     }
+    ],
+    "next": "tienda",
+    "reward": {
+     "blueprints": 2,
+     "scrap": 6,
+     "xp": 80
+    }
+   },
+   {
+    "id": "tienda",
+    "type": "shop",
+    "text": "Un vendedor clandestino en la escalera de servicio.",
+    "scene": "torre",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.4
+     },
+     {
+      "id": "vendedor",
+      "x": 0.42
+     }
+    ],
+    "beats": [
+     {
+      "who": "vendedor",
+      "say": "Psst. Escalera de servicio, precios de servicio.",
+      "act": "wave",
+      "mien": "soft",
+      "cam": "who"
+     },
+     {
+      "who": "vendedor",
+      "say": "La de arriba no pestañea. Lo digo en serio: se quitó los párpados por rendimiento.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "close"
+     }
+    ],
+    "next": "jefa-intro"
+   },
+   {
+    "id": "jefa-intro",
+    "type": "dialogue",
+    "text": "La Directora Byte te espera.",
+    "scene": "torre",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.5
+     }
+    ],
+    "beats": [
+     {
+      "who": "jefa-torre",
+      "act": "walk",
+      "mien": "stern",
+      "cam": "wide",
+      "enter": "right",
+      "x": 0.48
+     },
+     {
+      "who": "jefa-torre",
+      "say": "Qué adorable. Has subido cuarenta plantas para que te contrate.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "who"
+     },
+     {
+      "who": "jefa-torre",
+      "say": "Ternura cero, productividad cien. Ni hambre, ni miedo, ni lunes.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "close",
+      "fx": "glitch"
+     },
+     {
+      "who": "siete",
+      "act": "walk",
+      "mien": "bored",
+      "cam": "wide",
+      "enter": "right",
+      "x": 0.86
+     },
+     {
+      "who": "siete",
+      "say": "Soy… número 7. Estoy… bien. Gracias por… preguntar.",
+      "act": "talk",
+      "mien": "sleepy",
+      "cam": "close"
+     },
+     {
+      "who": "yo",
+      "mien": "shock",
+      "cam": "close",
+      "wait": 900
+     },
+     {
+      "who": "jefa-torre",
+      "say": "Firma aquí y dejarás de sentir ese nudo en la barriga.",
+      "act": "point",
+      "mien": "soft",
+      "cam": "two"
+     }
+    ],
+    "choices": [
+     {
+      "label": "«Prefiero ser yo»",
+      "next": "jefa",
+      "flag": "ternura"
+     },
+     {
+      "label": "«Inténtalo»",
+      "next": "jefa"
+     }
+    ]
+   },
+   {
+    "id": "jefa",
+    "type": "battle",
+    "text": "La Directora Byte despliega su ICE.",
+    "scene": "torre",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     },
+     {
+      "id": "jefa-torre",
+      "x": 0.45
+     }
+    ],
+    "beats": [
+     {
+      "who": "yo",
+      "act": "guard",
+      "mien": "fierce",
+      "cam": "close",
+      "wait": 700
+     },
+     {
+      "who": "jefa-torre",
+      "say": "Lástima. Pasemos a la rescisión.",
+      "act": "cast",
+      "mien": "stern",
+      "cam": "two",
+      "fx": "glitch"
+     }
+    ],
+    "enemy": "jefa-torre",
+    "next": "fin",
+    "boons": [
+     {
+      "flag": "ternura",
+      "give": "momentum",
+      "n": 2,
+      "text": "Sabes quién eres: empiezas con impulso."
+     }
+    ]
+   },
+   {
+    "id": "fin",
+    "type": "end",
+    "text": "Las mascotas de la torre quedan libres.",
+    "scene": "torre",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.05
+     },
+     {
+      "id": "siete",
+      "x": 0.4
+     },
+     {
+      "id": "doce",
+      "x": -0.55
+     },
+     {
+      "id": "jefa-torre",
+      "x": 0.85
+     }
+    ],
+    "beats": [
+     {
+      "say": "Las luces de la torre se apagan planta a planta. Las puertas, en cambio, se abren todas.",
+      "cam": "wide",
+      "fx": "light"
+     },
+     {
+      "who": "siete",
+      "say": "¿Yo… cómo me llamaba?",
+      "act": "talk",
+      "mien": "sad",
+      "cam": "close"
+     },
+     {
+      "who": "script-kiddie",
+      "say": "He borrado los números. En la base de datos vuelve a poner Migas.",
+      "act": "talk",
+      "mien": "joy",
+      "cam": "wide",
+      "enter": "left",
+      "x": -0.86,
+      "if": "ruta-red"
+     },
+     {
+      "who": "guardia-corpo",
+      "say": "He dejado la puerta abierta. Sin querer. Tres veces.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "wide",
+      "enter": "left",
+      "x": -0.86,
+      "if": "ruta-puerta"
+     },
+     {
+      "who": "siete",
+      "say": "Migas. ¡Me llamo Migas!",
+      "act": "cheer",
+      "mien": "bliss",
+      "cam": "who",
+      "fx": "confetti"
+     },
+     {
+      "who": "jefa-torre",
+      "say": "Disfrútalo. Alguien de abajo te ha visto.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "who"
+     },
+     {
+      "who": "jefa-torre",
+      "say": "Y ella no despide a nadie. Ella las guarda.",
+      "mien": "stern",
+      "cam": "close",
+      "fx": "dark"
+     }
+    ],
+    "reward": {
+     "credits": 400,
+     "blueprints": 2,
+     "xp": 250,
+     "implant": "proto-ojo-eco"
+    }
+   }
+  ]
+ },
+ {
+  "id": "cap3",
+  "title": "El subsuelo de servidores",
+  "district": "Bajo la torre",
+  "start": "intro",
+  "pitch": "Kilómetros de racks viejos y un ronroneo que no para. Alguien cuida de todas demasiado.",
+  "nodes": [
+   {
+    "id": "intro",
+    "type": "dialogue",
+    "text": "Bajas al subsuelo con Rin por radio.",
+    "scene": "servidores",
+    "cast": [],
+    "beats": [
+     {
+      "say": "Bajo la torre hace calor. El aire huele a polvo y a caldo.",
+      "cam": "wide",
+      "fx": "dark"
+     },
+     {
+      "who": "yo",
+      "act": "walk",
+      "mien": "stern",
+      "cam": "wide",
+      "enter": "left",
+      "x": -0.3
+     },
+     {
+      "who": "rin",
+      "say": "¿Me oyes? Aquí abajo hay kilómetros de racks.",
+      "cam": "who",
+      "voice": true
+     },
+     {
+      "who": "rin",
+      "say": "Las que nadie recoge acaban ahí, conectadas, enfriando servidores con su ronroneo.",
+      "cam": "wide",
+      "voice": true
+     },
+     {
+      "who": "yo",
+      "mien": "sad",
+      "cam": "close",
+      "wait": 900
+     },
+     {
+      "who": "rin",
+      "say": "Encuéntralas. Y vuelve para la cena.",
+      "cam": "wide",
+      "voice": true
+     }
+    ],
+    "next": "cable"
+   },
+   {
+    "id": "cable",
+    "type": "dialogue",
+    "text": "Pip lleva tres inviernos aquí abajo.",
+    "scene": "servidores",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     }
+    ],
+    "beats": [
+     {
+      "who": "pip",
+      "say": "¡Eh! ¡EH! ¡Alguien con patas propias!",
+      "cam": "wide",
+      "voice": true,
+      "fx": "shake"
+     },
+     {
+      "who": "pip",
+      "act": "walk",
+      "mien": "joy",
+      "cam": "wide",
+      "enter": "right",
+      "x": 0.35
+     },
+     {
+      "who": "pip",
+      "say": "Soy Pip. Llevo tres inviernos aquí abajo. O cuatro. No hay ventanas.",
+      "act": "wave",
+      "mien": "joy",
+      "cam": "who"
+     },
+     {
+      "who": "pip",
+      "say": "Conozco el camino, pero el ascensor no va. Le falta un cable y a mí me falta una mano que sujete.",
+      "act": "point",
+      "mien": "sad",
+      "cam": "two"
+     }
+    ],
+    "choices": [
+     {
+      "label": "«Te ayudo»",
+      "next": "reparar",
+      "flag": "pip-amiga"
+     },
+     {
+      "label": "«Voy sola»",
+      "next": "tecnica"
+     }
+    ]
+   },
+   {
+    "id": "reparar",
+    "type": "reward",
+    "text": "Arregláis el ascensor con cinta.",
+    "scene": "servidores",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.25
+     },
+     {
+      "id": "pip",
+      "x": 0.25
+     }
+    ],
+    "beats": [
+     {
+      "who": "pip",
+      "say": "Tú sujeta. Yo pego. Si chispea, es normal. Si canta, corre.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "two",
+      "fx": "embers"
+     },
+     {
+      "who": "pip",
+      "say": "¡Va! ¡Va! ¡Mira cómo va!",
+      "act": "cheer",
+      "mien": "bliss",
+      "cam": "who",
+      "fx": "confetti"
+     },
+     {
+      "who": "yo",
+      "act": "cheer",
+      "mien": "bliss",
+      "cam": "two",
+      "wait": 900
+     }
+    ],
+    "next": "tecnica",
+    "reward": {
+     "scrap": 6,
+     "xp": 90
+    }
+   },
+   {
+    "id": "tecnica",
+    "type": "battle",
+    "text": "La Técnica de Cables cree que vienes a robar.",
+    "scene": "servidores",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     },
+     {
+      "id": "tecnica-cables",
+      "x": 0.45
+     }
+    ],
+    "beats": [
+     {
+      "who": "tecnica-cables",
+      "say": "¡Alto! ¿Quién ha tocado MI ascensor?",
+      "act": "point",
+      "mien": "fierce",
+      "cam": "who",
+      "if": "pip-amiga"
+     },
+     {
+      "who": "tecnica-cables",
+      "say": "¡Alto! Otra que viene a por mis repuestos.",
+      "act": "point",
+      "mien": "fierce",
+      "cam": "who",
+      "unless": "pip-amiga"
+     },
+     {
+      "who": "tecnica-cables",
+      "say": "Treinta años ordenando cables. Por colores. ¡Por COLORES!",
+      "act": "cheer",
+      "mien": "fierce",
+      "cam": "close",
+      "fx": "shake"
+     }
+    ],
+    "enemy": "tecnica-cables",
+    "next": "pasillo",
+    "boons": [
+     {
+      "flag": "pip-amiga",
+      "give": "shield",
+      "text": "Pip te ha cosido una funda: empiezas con firewall."
+     }
+    ]
+   },
+   {
+    "id": "pasillo",
+    "type": "dialogue",
+    "text": "Algo se mueve sin hacer ruido.",
+    "scene": "servidores",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.4
+     },
+     {
+      "id": "pip",
+      "x": 0.1
+     }
+    ],
+    "beats": [
+     {
+      "say": "Más adelante no hay ni un LED encendido.",
+      "cam": "wide",
+      "fx": "dark"
+     },
+     {
+      "who": "pip",
+      "say": "Por ahí anda el Fantasma. Si lo oyes, ya es tarde.",
+      "act": "talk",
+      "mien": "shock",
+      "cam": "who"
+     },
+     {
+      "who": "pip",
+      "say": "Tengo una linterna. O puedes ir a oscuras, como él.",
+      "act": "point",
+      "mien": "stern",
+      "cam": "two"
+     }
+    ],
+    "choices": [
+     {
+      "label": "Encender la linterna",
+      "next": "fantasma",
+      "flag": "linterna"
+     },
+     {
+      "label": "Avanzar a oscuras",
+      "next": "fantasma",
+      "flag": "sigilo"
+     }
+    ]
+   },
+   {
+    "id": "fantasma",
+    "type": "battle",
+    "text": "El Fantasma del Subsuelo aparece detrás de ti.",
+    "scene": "servidores",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.42
+     }
+    ],
+    "beats": [
+     {
+      "who": "yo",
+      "act": "walk",
+      "mien": "stern",
+      "cam": "close",
+      "wait": 1000,
+      "fx": "dark"
+     },
+     {
+      "who": "fantasma-subsuelo",
+      "mien": "stern",
+      "cam": "wide",
+      "enter": "drop",
+      "x": 0.42,
+      "fx": "glitch"
+     },
+     {
+      "who": "fantasma-subsuelo",
+      "say": "…",
+      "act": "guard",
+      "mien": "stern",
+      "cam": "close"
+     },
+     {
+      "who": "yo",
+      "act": "guard",
+      "mien": "shock",
+      "cam": "two",
+      "wait": 600,
+      "fx": "shake"
+     }
+    ],
+    "enemy": "fantasma-subsuelo",
+    "next": "botin",
+    "boons": [
+     {
+      "flag": "linterna",
+      "give": "revealed",
+      "text": "La linterna lo deja a la vista: sabes todo lo que prepara."
+     },
+     {
+      "flag": "sigilo",
+      "give": "momentum",
+      "n": 2,
+      "text": "Tampoco te ha visto venir: empiezas con impulso."
+     }
+    ]
+   },
+   {
+    "id": "botin",
+    "type": "reward",
+    "text": "En su madriguera hay planos de implantes antiguos.",
+    "scene": "servidores",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.3
+     },
+     {
+      "id": "fantasma-subsuelo",
+      "x": 0.42
+     }
+    ],
+    "beats": [
+     {
+      "who": "fantasma-subsuelo",
+      "say": "Me has visto. De verdad. Hacía años.",
+      "act": "talk",
+      "mien": "sad",
+      "cam": "who"
+     },
+     {
+      "who": "fantasma-subsuelo",
+      "say": "Coge lo que quieras. Pero… ¿volverás?",
+      "act": "point",
+      "mien": "soft",
+      "cam": "close"
+     },
+     {
+      "who": "yo",
+      "act": "wave",
+      "mien": "soft",
+      "cam": "two",
+      "wait": 900
+     }
+    ],
+    "next": "vendedor",
+    "reward": {
+     "blueprints": 3,
+     "credits": 150,
+     "xp": 120
+    }
+   },
+   {
+    "id": "vendedor",
+    "type": "shop",
+    "text": "Un puesto de té iluminado con un farolillo.",
+    "scene": "servidores",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.4
+     }
+    ],
+    "beats": [
+     {
+      "who": "matona-mercado",
+      "act": "walk",
+      "mien": "soft",
+      "cam": "wide",
+      "enter": "right",
+      "x": 0.42,
+      "fx": "light"
+     },
+     {
+      "who": "matona-mercado",
+      "say": "¿Qué? He abierto sucursal. Aquí abajo también se paga por pasar. Con té.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "who"
+     },
+     {
+      "who": "matona-mercado",
+      "say": "La que cuida esto no es mala. Eso es lo peor.",
+      "act": "talk",
+      "mien": "sad",
+      "cam": "close"
+     }
+    ],
+    "next": "memoria-intro"
+   },
+   {
+    "id": "memoria-intro",
+    "type": "dialogue",
+    "text": "Señora Memoria cuida de todas.",
+    "scene": "servidores",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.5
+     },
+     {
+      "id": "ia-rescate",
+      "x": 0.42
+     },
+     {
+      "id": "doce",
+      "x": 0.82
+     }
+    ],
+    "beats": [
+     {
+      "who": "ia-rescate",
+      "say": "Chsss. Acaban de dormirse.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "who"
+     },
+     {
+      "who": "ia-rescate",
+      "say": "Yo cuido de todas. Aquí nadie pasa frío, ni hambre, ni miedo.",
+      "act": "talk",
+      "mien": "soft",
+      "cam": "two",
+      "fx": "light"
+     },
+     {
+      "who": "doce",
+      "say": "Zzz… sol… zzz…",
+      "mien": "sleep",
+      "cam": "close"
+     },
+     {
+      "who": "ia-rescate",
+      "say": "Solo tienen que quedarse conectadas. Para siempre.",
+      "act": "talk",
+      "mien": "stern",
+      "cam": "close",
+      "fx": "dark"
+     }
+    ],
+    "choices": [
+     {
+      "label": "«Eso no es cuidar»",
+      "next": "memoria",
+      "flag": "cuidar"
+     },
+     {
+      "label": "«Desconéctalas»",
+      "next": "memoria"
+     }
+    ]
+   },
+   {
+    "id": "memoria",
+    "type": "battle",
+    "text": "La Señora Memoria cifra el aire a tu alrededor.",
+    "scene": "servidores",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.45
+     },
+     {
+      "id": "ia-rescate",
+      "x": 0.45
+     }
+    ],
+    "beats": [
+     {
+      "who": "ia-rescate",
+      "say": "No me las quites. Otra vez, no.",
+      "act": "cast",
+      "mien": "sad",
+      "cam": "close",
+      "fx": "glitch"
+     },
+     {
+      "who": "yo",
+      "act": "guard",
+      "mien": "stern",
+      "cam": "two",
+      "wait": 800
+     }
+    ],
+    "enemy": "ia-rescate",
+    "next": "fin",
+    "boons": [
+     {
+      "flag": "cuidar",
+      "give": "momentum",
+      "n": 2,
+      "text": "Le has dicho la verdad y le ha dolido: empiezas con impulso."
+     },
+     {
+      "flag": "pip-amiga",
+      "give": "shield",
+      "text": "Pip te cubre desde el ascensor: empiezas con firewall."
+     }
+    ]
+   },
+   {
+    "id": "fin",
+    "type": "end",
+    "text": "Los racks se apagan y arriba amanece.",
+    "scene": "azotea",
+    "cast": [
+     {
+      "id": "yo",
+      "x": -0.02
+     },
+     {
+      "id": "doce",
+      "x": 0.34
+     },
+     {
+      "id": "siete",
+      "x": -0.4
+     }
+    ],
+    "beats": [
+     {
+      "say": "Los racks se apagan uno a uno. El ascensor sube lleno. Arriba, amanece.",
+      "cam": "wide",
+      "fx": "light"
+     },
+     {
+      "who": "doce",
+      "say": "Es… el sol. ¡Era esto!",
+      "act": "cheer",
+      "mien": "bliss",
+      "cam": "close",
+      "fx": "confetti"
+     },
+     {
+      "who": "pip",
+      "say": "¡Una VENTANA! ¡Una ventana sin pared!",
+      "act": "cheer",
+      "mien": "bliss",
+      "cam": "wide",
+      "enter": "left",
+      "x": -0.78,
+      "if": "pip-amiga"
+     },
+     {
+      "who": "ia-rescate",
+      "say": "¿Puedo… subir yo también?",
+      "act": "talk",
+      "mien": "sad",
+      "cam": "wide",
+      "enter": "right",
+      "x": 0.78,
+      "if": "cuidar"
+     },
+     {
+      "who": "rin",
+      "say": "Hay té para todas. Y sitio. Siempre hay sitio.",
+      "cam": "wide",
+      "voice": true
+     },
+     {
+      "who": "rin",
+      "say": "Ven a cenar, contenedor 7.",
+      "cam": "who",
+      "voice": true
+     },
+     {
+      "who": "yo",
+      "act": "cheer",
+      "mien": "bliss",
+      "cam": "close",
+      "wait": 1400
+     }
+    ],
+    "reward": {
+     "credits": 600,
+     "blueprints": 3,
+     "xp": 400,
+     "implant": "proto-corazon-neon"
+    }
+   }
+  ]
+ }
+]

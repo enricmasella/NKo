@@ -1,0 +1,20 @@
+[
+  { "id": "ping", "name": "Ping", "kind": "recon", "ram": 1, "price": 40, "effect": { "status": "revealed", "turns": 2 }, "description": "Revela al rival: no puede esquivar." },
+  { "id": "port-scan", "name": "Port scan", "kind": "recon", "ram": 2, "price": 90, "effect": { "status": "marked", "turns": 2 }, "description": "Encuentra sus puertos abiertos: recibe +25 % de daño." },
+  { "id": "sniffer", "name": "Sniffer", "kind": "recon", "ram": 2, "price": 120, "effect": { "status": "revealed", "turns": 3, "damage": 2 }, "description": "Escucha su tráfico." },
+  { "id": "exploit", "name": "Exploit", "kind": "damage", "ram": 3, "price": 100, "effect": { "damage": 12 }, "description": "Aprovecha un fallo: daño directo." },
+  { "id": "buffer-overflow", "name": "Buffer overflow", "kind": "damage", "ram": 5, "price": 260, "effect": { "damage": 22 }, "description": "Desborda su memoria." },
+  { "id": "worm", "name": "Worm", "kind": "damage", "ram": 4, "price": 220, "effect": { "damage": 6, "status": "burn", "turns": 3 }, "description": "Daño por turno durante 3 turnos." },
+  { "id": "logic-bomb", "name": "Logic bomb", "kind": "damage", "ram": 6, "price": 380, "effect": { "damage": 30 }, "description": "Una bomba de código muy gorda." },
+  { "id": "sobrecalentar", "name": "Sobrecalentar", "kind": "damage", "ram": 3, "price": 140, "effect": { "damage": 5, "status": "burn", "turns": 2 }, "description": "Sube la temperatura de sus implantes." },
+  { "id": "ddos", "name": "DDoS", "kind": "control", "ram": 3, "price": 150, "effect": { "status": "slow", "turns": 2 }, "description": "Lag: una acción menos y más lento." },
+  { "id": "blue-screen", "name": "Blue screen", "kind": "control", "ram": 6, "price": 420, "effect": { "status": "stun", "turns": 1 }, "description": "Pantalla azul: pierde su próximo turno." },
+  { "id": "ransomware", "name": "Ransomware", "kind": "control", "ram": 5, "price": 360, "effect": { "status": "locked", "turns": 2 }, "description": "Bloquea su cyberdeck." },
+  { "id": "spoofing", "name": "Spoofing", "kind": "control", "ram": 4, "price": 240, "effect": { "status": "marked", "turns": 3, "damage": 4 }, "description": "Le engaña para que baje la guardia." },
+  { "id": "firewall", "name": "Firewall", "kind": "defense", "ram": 2, "price": 80, "effect": { "status": "shield", "turns": 3, "self": true }, "description": "Bloquea el próximo hack." },
+  { "id": "ice", "name": "ICE", "kind": "defense", "ram": 3, "price": 200, "effect": { "status": "ice", "turns": 3, "self": true }, "description": "Quien te hackee se quema." },
+  { "id": "honeypot", "name": "Honeypot", "kind": "defense", "ram": 3, "price": 210, "effect": { "status": "shield", "turns": 4, "self": true }, "description": "Un cebo que se traga el próximo hack." },
+  { "id": "antivirus", "name": "Antivirus", "kind": "defense", "ram": 2, "price": 120, "effect": { "status": "shield", "turns": 2, "self": true, "damage": 0 }, "description": "Limpia y protege." },
+  { "id": "zero-day", "name": "Zero-day", "kind": "ultimate", "ram": 8, "price": 900, "effect": { "damage": 40, "ignoreDefense": true }, "description": "Ignora todas las defensas. Una vez por batalla." },
+  { "id": "rootkit", "name": "Rootkit", "kind": "ultimate", "ram": 8, "price": 950, "effect": { "status": "stun", "turns": 2, "ignoreDefense": true, "damage": 10 }, "description": "Controlas su sistema dos turnos." }
+]

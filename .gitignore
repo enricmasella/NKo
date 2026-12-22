@@ -11,3 +11,8 @@ target/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+apps/desktop/web/
+apps/desktop/release/
+apps/server/supabase/functions/_shared/nko.js
+apps/server/supabase/.temp/
+.artifact-web/

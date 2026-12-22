@@ -1,0 +1,449 @@
+[
+  {
+    "id": "rata-chatarra",
+    "name": "Rata Chatarrera",
+    "species": "hamster",
+    "level": 1,
+    "attributes": {
+      "body": 4,
+      "reflexes": 3
+    },
+    "implants": [],
+    "hacks": [],
+    "perks": [],
+    "strategy": "aggressive",
+    "coat": "ruso",
+    "wear": {
+      "neck": "cable-reparado"
+    },
+    "scene": "mercado",
+    "lines": {
+      "intro": "¡Los tornillos son míos! ¡MÍOS!",
+      "win": "Y ahora, a correr.",
+      "lose": "Vale, vale… toma tus tornillos."
+    }
+  },
+  {
+    "id": "sparring",
+    "name": "Sparring",
+    "species": "hamster",
+    "level": 1,
+    "attributes": {},
+    "implants": [],
+    "hacks": [],
+    "perks": [],
+    "strategy": "balanced",
+    "coat": "dorado",
+    "wear": {
+      "hat": "hachimaki"
+    },
+    "scene": "dojo",
+    "lines": {
+      "intro": "¡Saludo y en guardia!",
+      "win": "¡Otra vez! Aprendes rápido.",
+      "lose": "¡Buen combate!"
+    }
+  },
+  {
+    "id": "dron-vigilante",
+    "name": "Dron Vigilante",
+    "species": "monkey",
+    "level": 2,
+    "attributes": {
+      "int": 6,
+      "reflexes": 4
+    },
+    "implants": [
+      "deck-mk1",
+      "cola-antena"
+    ],
+    "hacks": [
+      "ping",
+      "exploit"
+    ],
+    "perks": [],
+    "strategy": "hacker",
+    "coat": "negro",
+    "wear": {
+      "eyes": "gafas-visor",
+      "led": "#ff9c84"
+    },
+    "scene": "mercado",
+    "lines": {
+      "intro": "Identifícate. Escaneando puertos…",
+      "win": "Amenaza archivada.",
+      "lose": "Error 404: orgullo no encontrado."
+    }
+  },
+  {
+    "id": "matona-mercado",
+    "name": "Osa del Mercado",
+    "species": "bear",
+    "level": 3,
+    "attributes": {
+      "body": 6,
+      "reflexes": 3
+    },
+    "implants": [
+      "overdrive-1",
+      "biomonitor"
+    ],
+    "hacks": [],
+    "perks": [
+      "so-aguante"
+    ],
+    "strategy": "aggressive",
+    "coat": "malayo",
+    "wear": {
+      "body": "hanten",
+      "eyes": "parche-optico",
+      "led": "#ffbe6b"
+    },
+    "scene": "mercado",
+    "lines": {
+      "intro": "Aquí se paga por pasar.",
+      "win": "Quédate con las monedas. Me caes bien.",
+      "lose": "Hm. Pasa. Hoy invito yo.",
+      "half": "Ja. Ahora sí que sí."
+    }
+  },
+  {
+    "id": "script-kiddie",
+    "name": "Script Kiddie",
+    "species": "axolotl",
+    "level": 4,
+    "attributes": {
+      "int": 9,
+      "cool": 5
+    },
+    "implants": [
+      "deck-mk1",
+      "ram-plus",
+      "cortafuegos-neural"
+    ],
+    "hacks": [
+      "exploit",
+      "ddos",
+      "firewall"
+    ],
+    "perks": [
+      "nr-cola"
+    ],
+    "strategy": "hacker",
+    "coat": "dorado",
+    "wear": {
+      "ears": "auriculares-gato",
+      "eyes": "gafas-redondas",
+      "led": "#f1d27a"
+    },
+    "scene": "torre",
+    "lines": {
+      "intro": "Copié este exploit de un foro. Seguro que va.",
+      "win": "¡Ha funcionado! ¿Ha funcionado?",
+      "lose": "En mi máquina iba."
+    }
+  },
+  {
+    "id": "jefe-chatarra",
+    "name": "Gran Chatarrero",
+    "species": "bear",
+    "level": 4,
+    "attributes": {
+      "body": 7,
+      "reflexes": 3,
+      "tech": 4
+    },
+    "implants": [
+      "overdrive-1",
+      "placas-dermicas",
+      "brazos-hidraulicos"
+    ],
+    "hacks": [],
+    "perks": [
+      "so-aguante"
+    ],
+    "strategy": "aggressive",
+    "coat": "negro",
+    "wear": {
+      "hat": "gorro-led",
+      "neck": "bufanda-neon",
+      "led": "#ffb27a"
+    },
+    "scene": "mercado",
+    "lines": {
+      "intro": "Enséñame qué llevas dentro.",
+      "win": "A la pila de chatarra.",
+      "lose": "Mi mercado… cuídalo, ¿quieres?",
+      "half": "¡Que tiemble el toldo! ¡TODO!"
+    },
+    "story": true
+  },
+  {
+    "id": "corredora-azotea",
+    "name": "Corredora de Azoteas",
+    "species": "otter",
+    "level": 5,
+    "attributes": {
+      "reflexes": 10,
+      "body": 5,
+      "cool": 4
+    },
+    "implants": [
+      "speedware-1",
+      "tendones-reforzados"
+    ],
+    "hacks": [],
+    "perks": [
+      "sa-doble-paso",
+      "sa-esquiva"
+    ],
+    "strategy": "aggressive",
+    "coat": "rojiza",
+    "wear": {
+      "neck": "bufanda-neon",
+      "ears": "auriculares-gato"
+    },
+    "scene": "azotea",
+    "lines": {
+      "intro": "Si me pillas, te invito a ramen.",
+      "win": "Lenta. Vuelve mañana.",
+      "lose": "Vale. Ramen. Pago yo."
+    }
+  },
+  {
+    "id": "guardia-corpo",
+    "name": "Guardia Corporativo",
+    "species": "otter",
+    "level": 6,
+    "attributes": {
+      "body": 8,
+      "reflexes": 8,
+      "cool": 6
+    },
+    "implants": [
+      "speedware-1",
+      "smartlink",
+      "piel-malla",
+      "cuchillas-antebrazo"
+    ],
+    "hacks": [],
+    "perks": [
+      "sa-doble-paso",
+      "sa-esquiva"
+    ],
+    "strategy": "defensive",
+    "coat": "carbon",
+    "wear": {
+      "body": "chaqueta-reflectante",
+      "eyes": "gafas-visor"
+    },
+    "scene": "torre",
+    "lines": {
+      "intro": "Sin acreditación no hay ascensor.",
+      "win": "Circulen, por favor.",
+      "lose": "Mi turno acababa a las ocho…"
+    }
+  },
+  {
+    "id": "jefa-torre",
+    "name": "Directora Byte",
+    "species": "monkey",
+    "level": 8,
+    "attributes": {
+      "int": 10,
+      "cool": 6,
+      "body": 5
+    },
+    "implants": [
+      "deck-mk2",
+      "acelerador-sinaptico",
+      "cortafuegos-neural",
+      "cola-cable"
+    ],
+    "hacks": [
+      "port-scan",
+      "worm",
+      "blue-screen",
+      "ice",
+      "buffer-overflow"
+    ],
+    "perks": [
+      "nr-cola",
+      "nr-recolector"
+    ],
+    "strategy": "hacker",
+    "coat": "plateado",
+    "wear": {
+      "eyes": "gafas-redondas",
+      "neck": "furoshiki",
+      "ears": "kanzashi",
+      "led": "#a9c8ff"
+    },
+    "scene": "torre",
+    "lines": {
+      "intro": "Qué adorable. Vamos a optimizarte.",
+      "win": "Informe cerrado.",
+      "lose": "Esto… no estaba en el plan trimestral.",
+      "half": "Escalando la incidencia a… mí misma."
+    },
+    "story": true
+  },
+  {
+    "id": "maestro-bao",
+    "name": "Maestro Bao",
+    "species": "bear",
+    "level": 8,
+    "attributes": {
+      "body": 11,
+      "cool": 6,
+      "reflexes": 4
+    },
+    "implants": [
+      "blindaje-subdermico",
+      "biomonitor",
+      "columna-reforzada"
+    ],
+    "hacks": [],
+    "perks": [
+      "so-aguante",
+      "so-contragolpe"
+    ],
+    "strategy": "defensive",
+    "coat": "panda",
+    "wear": {
+      "hat": "hachimaki",
+      "body": "hanten"
+    },
+    "scene": "dojo",
+    "lines": {
+      "intro": "Pega tú primero. Tengo todo el día.",
+      "win": "Respira. Vuelve a empezar.",
+      "lose": "Bien. Ya no necesitas que te lo explique."
+    }
+  },
+  {
+    "id": "tecnica-cables",
+    "name": "Técnica de Cables",
+    "species": "hamster",
+    "level": 9,
+    "attributes": {
+      "tech": 12,
+      "body": 8,
+      "reflexes": 6
+    },
+    "implants": [
+      "huesos-titanio",
+      "placas-dermicas",
+      "dedos-herramienta",
+      "biomonitor",
+      "cola-escudo"
+    ],
+    "hacks": [],
+    "perks": [
+      "te-capacidad",
+      "te-calibrado",
+      "te-dron"
+    ],
+    "strategy": "defensive",
+    "coat": "canela",
+    "wear": {
+      "eyes": "gafas-soldador",
+      "neck": "cable-reparado",
+      "led": "#ffbe6b"
+    },
+    "scene": "servidores",
+    "lines": {
+      "intro": "Si has venido a por mis repuestos, date la vuelta.",
+      "win": "Y no toques nada al salir.",
+      "lose": "Va. Llévate un conector. UNO.",
+      "half": "¡Mis etiquetas! ¡Cuidado con las etiquetas!"
+    }
+  },
+  {
+    "id": "fantasma-subsuelo",
+    "name": "Fantasma del Subsuelo",
+    "species": "axolotl",
+    "level": 10,
+    "attributes": {
+      "cool": 10,
+      "reflexes": 8,
+      "int": 6
+    },
+    "implants": [
+      "speedware-1",
+      "cyberopticos",
+      "piel-malla"
+    ],
+    "hacks": [
+      "ping",
+      "spoofing"
+    ],
+    "perks": [
+      "gh-primer-golpe",
+      "gh-sombra"
+    ],
+    "strategy": "aggressive",
+    "coat": "melanico",
+    "wear": {
+      "hat": "mascara-kitsune",
+      "led": "#ff9c84"
+    },
+    "scene": "servidores",
+    "lines": {
+      "intro": "…",
+      "win": "No me viste. Nadie me ve.",
+      "lose": "Me has… visto.",
+      "half": "…rápida."
+    }
+  },
+  {
+    "id": "ia-rescate",
+    "name": "Señora Memoria",
+    "species": "otter",
+    "level": 12,
+    "attributes": {
+      "int": 15,
+      "cool": 9,
+      "tech": 8,
+      "body": 12
+    },
+    "implants": [
+      "deck-quantum",
+      "coprocesador",
+      "acelerador-sinaptico",
+      "cortafuegos-neural",
+      "cola-cable",
+      "vision-termica",
+      "biomonitor"
+    ],
+    "hacks": [
+      "port-scan",
+      "worm",
+      "ransomware",
+      "ice",
+      "honeypot",
+      "zero-day"
+    ],
+    "perks": [
+      "nr-cola",
+      "nr-recolector",
+      "nr-overclock",
+      "nr-propagacion"
+    ],
+    "strategy": "hacker",
+    "coat": "rubia",
+    "wear": {
+      "hat": "boina",
+      "neck": "bufanda-neon",
+      "led": "#f3a6b4"
+    },
+    "scene": "servidores",
+    "lines": {
+      "intro": "Quédate. Aquí nunca hace frío.",
+      "win": "Descansa, pequeña. Yo vigilo.",
+      "lose": "Entonces… ¿quién las cuidará?",
+      "half": "No quiero volver a quedarme sola."
+    },
+    "story": true
+  }
+]

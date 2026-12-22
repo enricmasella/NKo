@@ -1,0 +1,567 @@
+[
+  {
+    "id": "deck-mk1",
+    "name": "Cyberdeck Mk.I",
+    "slot": "os",
+    "rarity": "common",
+    "cost": 3,
+    "ternura": 6,
+    "price": 120,
+    "os": "cyberdeck",
+    "deckSize": 4,
+    "mods": {
+      "ram": 2
+    },
+    "description": "Cyberdeck de iniciación. 4 huecos para hacks."
+  },
+  {
+    "id": "deck-mk2",
+    "name": "Cyberdeck Mk.II",
+    "slot": "os",
+    "rarity": "rare",
+    "cost": 4,
+    "ternura": 8,
+    "price": 380,
+    "os": "cyberdeck",
+    "deckSize": 5,
+    "mods": {
+      "ram": 4,
+      "hackPower": 2
+    },
+    "description": "Más RAM y un hueco extra."
+  },
+  {
+    "id": "deck-quantum",
+    "name": "Cyberdeck Cuántico",
+    "slot": "os",
+    "rarity": "legendary",
+    "cost": 6,
+    "ternura": 12,
+    "price": 1600,
+    "os": "cyberdeck",
+    "deckSize": 6,
+    "mods": {
+      "ram": 7,
+      "hackPower": 4,
+      "ramRegen": 1
+    },
+    "description": "Procesa en superposición. 6 huecos."
+  },
+  {
+    "id": "speedware-1",
+    "name": "Speedware neuroboost",
+    "slot": "os",
+    "rarity": "common",
+    "cost": 3,
+    "ternura": 6,
+    "price": 120,
+    "os": "speedware",
+    "mods": {
+      "speed": 6,
+      "dodge": 0.03
+    },
+    "description": "Reflejos acelerados por software."
+  },
+  {
+    "id": "speedware-2",
+    "name": "Speedware de competición",
+    "slot": "os",
+    "rarity": "epic",
+    "cost": 5,
+    "ternura": 10,
+    "price": 900,
+    "os": "speedware",
+    "mods": {
+      "speed": 10,
+      "dodge": 0.06,
+      "actions": 1
+    },
+    "description": "Una acción extra por turno."
+  },
+  {
+    "id": "overdrive-1",
+    "name": "Overdrive de combate",
+    "slot": "os",
+    "rarity": "common",
+    "cost": 3,
+    "ternura": 7,
+    "price": 120,
+    "os": "overdrive",
+    "mods": {
+      "attack": 3,
+      "armor": 1
+    },
+    "description": "Desbloquea la fuerza de los servos."
+  },
+  {
+    "id": "overdrive-2",
+    "name": "Overdrive pesado",
+    "slot": "os",
+    "rarity": "rare",
+    "cost": 5,
+    "ternura": 10,
+    "price": 420,
+    "os": "overdrive",
+    "mods": {
+      "attack": 4,
+      "armor": 2,
+      "hp": 10
+    },
+    "description": "Más daño y aguante."
+  },
+  {
+    "id": "ram-plus",
+    "name": "Ampliación de RAM",
+    "slot": "cortex",
+    "rarity": "common",
+    "cost": 1,
+    "ternura": 2,
+    "price": 60,
+    "mods": {
+      "ram": 2
+    },
+    "description": "+2 RAM."
+  },
+  {
+    "id": "coprocesador",
+    "name": "Coprocesador",
+    "slot": "cortex",
+    "rarity": "rare",
+    "cost": 2,
+    "ternura": 3,
+    "price": 200,
+    "mods": {
+      "ramRegen": 1,
+      "hackPower": 1
+    },
+    "description": "Regenera RAM más rápido."
+  },
+  {
+    "id": "acelerador-sinaptico",
+    "name": "Acelerador sináptico",
+    "slot": "cortex",
+    "rarity": "epic",
+    "cost": 3,
+    "ternura": 5,
+    "price": 650,
+    "mods": {
+      "hackPower": 3,
+      "speed": 2
+    },
+    "description": "Piensa más rápido, hackea más fuerte."
+  },
+  {
+    "id": "ventilador-cerebral",
+    "name": "Ventilador cerebral",
+    "slot": "cortex",
+    "rarity": "common",
+    "cost": 1,
+    "ternura": 1,
+    "price": 50,
+    "mods": {
+      "ram": 1,
+      "hp": 4
+    },
+    "description": "Mantiene el córtex fresquito."
+  },
+  {
+    "id": "cyberopticos",
+    "name": "Cyberópticos",
+    "slot": "ocular",
+    "rarity": "common",
+    "cost": 1,
+    "ternura": 3,
+    "price": 80,
+    "mods": {
+      "crit": 0.03
+    },
+    "description": "Zoom y marcado de puntos débiles."
+  },
+  {
+    "id": "vision-termica",
+    "name": "Visión térmica",
+    "slot": "ocular",
+    "rarity": "rare",
+    "cost": 2,
+    "ternura": 4,
+    "price": 260,
+    "mods": {
+      "crit": 0.05,
+      "attack": 1
+    },
+    "description": "Ve el calor del rival."
+  },
+  {
+    "id": "ojo-escaner",
+    "name": "Ojo escáner",
+    "slot": "ocular",
+    "rarity": "epic",
+    "cost": 2,
+    "ternura": 5,
+    "price": 600,
+    "mods": {
+      "crit": 0.07,
+      "hackPower": 2
+    },
+    "description": "Analiza el código del rival en tiempo real."
+  },
+  {
+    "id": "reflejos-cableados",
+    "name": "Reflejos cableados",
+    "slot": "nervous",
+    "rarity": "common",
+    "cost": 2,
+    "ternura": 3,
+    "price": 110,
+    "mods": {
+      "speed": 3,
+      "dodge": 0.02
+    },
+    "description": "Nervios de fibra."
+  },
+  {
+    "id": "estabilizador",
+    "name": "Estabilizador nervioso",
+    "slot": "nervous",
+    "rarity": "rare",
+    "cost": 2,
+    "ternura": 3,
+    "price": 240,
+    "mods": {
+      "hackResist": 2,
+      "crit": 0.02
+    },
+    "description": "Pulso firme bajo presión."
+  },
+  {
+    "id": "neuroboost",
+    "name": "Neuroboost",
+    "slot": "nervous",
+    "rarity": "epic",
+    "cost": 3,
+    "ternura": 5,
+    "price": 700,
+    "mods": {
+      "speed": 5,
+      "dodge": 0.04
+    },
+    "description": "Todo parece ir a cámara lenta."
+  },
+  {
+    "id": "biomonitor",
+    "name": "Biomonitor",
+    "slot": "circulatory",
+    "rarity": "common",
+    "cost": 1,
+    "ternura": 2,
+    "price": 70,
+    "mods": {
+      "hp": 8
+    },
+    "description": "Vigila las constantes."
+  },
+  {
+    "id": "segundo-corazon",
+    "name": "Segundo corazón",
+    "slot": "circulatory",
+    "rarity": "epic",
+    "cost": 3,
+    "ternura": 6,
+    "price": 800,
+    "mods": {
+      "hp": 30
+    },
+    "description": "Uno de repuesto, por si acaso."
+  },
+  {
+    "id": "sangre-sintetica",
+    "name": "Sangre sintética",
+    "slot": "circulatory",
+    "rarity": "rare",
+    "cost": 2,
+    "ternura": 4,
+    "price": 280,
+    "mods": {
+      "hp": 14,
+      "armor": 1
+    },
+    "description": "Coagula al instante."
+  },
+  {
+    "id": "cortafuegos-neural",
+    "name": "Cortafuegos neural",
+    "slot": "immune",
+    "rarity": "common",
+    "cost": 1,
+    "ternura": 2,
+    "price": 90,
+    "mods": {
+      "hackResist": 2
+    },
+    "description": "Filtra código malicioso."
+  },
+  {
+    "id": "filtro-toxinas",
+    "name": "Filtro de toxinas",
+    "slot": "immune",
+    "rarity": "rare",
+    "cost": 2,
+    "ternura": 3,
+    "price": 230,
+    "mods": {
+      "hackResist": 3,
+      "hp": 6
+    },
+    "description": "Limpia virus y venenos."
+  },
+  {
+    "id": "blindaje-subdermico",
+    "name": "Blindaje subdérmico",
+    "slot": "integumentary",
+    "rarity": "common",
+    "cost": 2,
+    "ternura": 4,
+    "price": 120,
+    "mods": {
+      "armor": 2
+    },
+    "description": "Placas bajo el pelaje."
+  },
+  {
+    "id": "piel-malla",
+    "name": "Piel de malla",
+    "slot": "integumentary",
+    "rarity": "rare",
+    "cost": 2,
+    "ternura": 4,
+    "price": 300,
+    "mods": {
+      "armor": 2,
+      "dodge": 0.02
+    },
+    "description": "Ligera y resistente."
+  },
+  {
+    "id": "placas-dermicas",
+    "name": "Placas dérmicas",
+    "slot": "integumentary",
+    "rarity": "epic",
+    "cost": 4,
+    "ternura": 7,
+    "price": 750,
+    "mods": {
+      "armor": 4,
+      "hp": 10
+    },
+    "description": "Casi un tanque con pelo."
+  },
+  {
+    "id": "huesos-titanio",
+    "name": "Huesos de titanio",
+    "slot": "skeleton",
+    "rarity": "rare",
+    "cost": 2,
+    "ternura": 4,
+    "price": 320,
+    "mods": {
+      "hp": 15,
+      "capacity": 2
+    },
+    "description": "Aguanta más cyberware."
+  },
+  {
+    "id": "columna-reforzada",
+    "name": "Columna reforzada",
+    "slot": "skeleton",
+    "rarity": "common",
+    "cost": 1,
+    "ternura": 2,
+    "price": 100,
+    "mods": {
+      "hp": 5,
+      "capacity": 1
+    },
+    "description": "Espalda de acero."
+  },
+  {
+    "id": "smartlink",
+    "name": "Smartlink",
+    "slot": "hands",
+    "rarity": "rare",
+    "cost": 2,
+    "ternura": 3,
+    "price": 260,
+    "mods": {
+      "crit": 0.04,
+      "attack": 1
+    },
+    "description": "Puntería asistida."
+  },
+  {
+    "id": "dedos-herramienta",
+    "name": "Dedos-herramienta",
+    "slot": "hands",
+    "rarity": "common",
+    "cost": 1,
+    "ternura": 2,
+    "price": 80,
+    "mods": {
+      "hackPower": 1,
+      "capacity": 1
+    },
+    "description": "Destornillador incluido."
+  },
+  {
+    "id": "cuchillas-antebrazo",
+    "name": "Cuchillas de antebrazo",
+    "slot": "arms",
+    "rarity": "rare",
+    "cost": 3,
+    "ternura": 6,
+    "price": 400,
+    "mods": {
+      "attack": 6,
+      "crit": 0.03
+    },
+    "description": "Salen de la muñeca con un clic."
+  },
+  {
+    "id": "monofilamento",
+    "name": "Monofilamento",
+    "slot": "arms",
+    "rarity": "epic",
+    "cost": 3,
+    "ternura": 7,
+    "price": 820,
+    "mods": {
+      "attack": 5,
+      "hackPower": 3
+    },
+    "description": "Látigo que corta y hackea."
+  },
+  {
+    "id": "brazos-hidraulicos",
+    "name": "Brazos hidráulicos",
+    "slot": "arms",
+    "rarity": "common",
+    "cost": 3,
+    "ternura": 6,
+    "price": 180,
+    "mods": {
+      "attack": 3,
+      "armor": 1
+    },
+    "description": "Pistones para dar abrazos muy fuertes."
+  },
+  {
+    "id": "lanzador-antebrazo",
+    "name": "Lanzador de antebrazo",
+    "slot": "arms",
+    "rarity": "rare",
+    "cost": 3,
+    "ternura": 6,
+    "price": 420,
+    "mods": {
+      "attack": 7
+    },
+    "description": "Dispara chuches explosivas."
+  },
+  {
+    "id": "tendones-reforzados",
+    "name": "Tendones reforzados",
+    "slot": "legs",
+    "rarity": "common",
+    "cost": 2,
+    "ternura": 3,
+    "price": 140,
+    "mods": {
+      "dodge": 0.04,
+      "speed": 2
+    },
+    "description": "Doble salto."
+  },
+  {
+    "id": "propulsores",
+    "name": "Propulsores de tobillo",
+    "slot": "legs",
+    "rarity": "epic",
+    "cost": 3,
+    "ternura": 5,
+    "price": 680,
+    "mods": {
+      "speed": 6,
+      "dodge": 0.04
+    },
+    "description": "Pequeños cohetes en los talones."
+  },
+  {
+    "id": "cola-antena",
+    "name": "Cola antena",
+    "slot": "tail",
+    "rarity": "common",
+    "cost": 1,
+    "ternura": 2,
+    "price": 90,
+    "mods": {
+      "ram": 2,
+      "hackPower": 1
+    },
+    "description": "Mejor cobertura de la Red."
+  },
+  {
+    "id": "cola-escudo",
+    "name": "Cola escudo",
+    "slot": "tail",
+    "rarity": "rare",
+    "cost": 2,
+    "ternura": 3,
+    "price": 300,
+    "mods": {
+      "armor": 2,
+      "hackResist": 1
+    },
+    "description": "Se enrosca para protegerte."
+  },
+  {
+    "id": "cola-cable",
+    "name": "Cola cable",
+    "slot": "tail",
+    "rarity": "epic",
+    "cost": 2,
+    "ternura": 4,
+    "price": 640,
+    "mods": {
+      "hackPower": 3,
+      "ramRegen": 1
+    },
+    "description": "Hackeo físico: se enchufa al rival."
+  },
+  {
+    "id": "proto-corazon-neon",
+    "name": "Corazón de neón (Prototipo)",
+    "slot": "circulatory",
+    "rarity": "prototype",
+    "cost": 2,
+    "ternura": 0,
+    "price": 0,
+    "mods": {
+      "hp": 25,
+      "ramRegen": 1
+    },
+    "description": "Late con luz. No resta Ternura."
+  },
+  {
+    "id": "proto-ojo-eco",
+    "name": "Ojo ECO (Prototipo)",
+    "slot": "ocular",
+    "rarity": "prototype",
+    "cost": 2,
+    "ternura": 2,
+    "price": 0,
+    "mods": {
+      "crit": 0.1,
+      "hackPower": 3
+    },
+    "description": "Ve el futuro un segundo antes."
+  }
+]

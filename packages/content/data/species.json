@@ -1,0 +1,42 @@
+[
+  { "id": "bear", "name": "Oso", "trait": "Media luna en el pecho y orejas redondas grandes", "bonus": { "hp": 15, "armor": 1 },
+    "coats": [
+      { "id": "pardo", "name": "Pardo", "fur": "#a8744a", "belly": "#e3bf8f", "accent": "#2bb5a8" },
+      { "id": "negro", "name": "Negro", "fur": "#2e2a2f", "belly": "#cdb08a", "accent": "#2bb5a8" },
+      { "id": "polar", "name": "Polar", "fur": "#f1ece0", "belly": "#ffffff", "accent": "#2bb5a8" },
+      { "id": "panda", "name": "Panda", "fur": "#f4f1ea", "belly": "#26232a", "accent": "#2bb5a8" },
+      { "id": "malayo", "name": "Malayo", "fur": "#3b2a22", "belly": "#e1b04a", "accent": "#2bb5a8" }
+    ] },
+  { "id": "hamster", "name": "Hámster", "trait": "Mofletes elásticos que se hinchan al comer", "bonus": { "speed": 3, "dodge": 0.02 },
+    "coats": [
+      { "id": "dorado", "name": "Dorado", "fur": "#e8b878", "belly": "#fbecd2", "accent": "#ff7a6b" },
+      { "id": "blanco", "name": "Blanco", "fur": "#f7f3ee", "belly": "#ffffff", "accent": "#ff7a6b" },
+      { "id": "ruso", "name": "Ruso gris", "fur": "#a9a6a3", "belly": "#ece9e4", "accent": "#ff7a6b" },
+      { "id": "panda", "name": "Panda", "fur": "#2a2729", "belly": "#f6f2ec", "accent": "#ff7a6b" },
+      { "id": "canela", "name": "Canela", "fur": "#cf8a55", "belly": "#f6dcc0", "accent": "#ff7a6b" }
+    ] },
+  { "id": "otter", "name": "Nutria", "trait": "Hocico redondo con bigotes y su piedra favorita", "bonus": { "hackResist": 2, "ramRegen": 1 },
+    "coats": [
+      { "id": "marron", "name": "Marrón", "fur": "#9a6a45", "belly": "#ead2b2", "accent": "#e2b33c" },
+      { "id": "chocolate", "name": "Chocolate", "fur": "#4b3127", "belly": "#c9c4bd", "accent": "#e2b33c" },
+      { "id": "rubia", "name": "Rubia", "fur": "#d9b98a", "belly": "#f7ead6", "accent": "#e2b33c" },
+      { "id": "carbon", "name": "Gris carbón", "fur": "#4a4a4f", "belly": "#f2f0ec", "accent": "#e2b33c" },
+      { "id": "rojiza", "name": "Rojiza", "fur": "#8c4a32", "belly": "#efd3b8", "accent": "#e2b33c" }
+    ] },
+  { "id": "monkey", "name": "Mono", "trait": "Cola en espiral que usa como tercera mano", "bonus": { "crit": 0.03, "attack": 1 },
+    "coats": [
+      { "id": "marron", "name": "Marrón", "fur": "#9b6b44", "belly": "#f0cfa6", "accent": "#a98bf0" },
+      { "id": "dorado", "name": "Dorado", "fur": "#d99a3e", "belly": "#f6dcae", "accent": "#a98bf0" },
+      { "id": "negro", "name": "Negro", "fur": "#2b2a2e", "belly": "#cfccc8", "accent": "#a98bf0" },
+      { "id": "plateado", "name": "Plateado", "fur": "#e7e6ea", "belly": "#f5c9cf", "accent": "#a98bf0" },
+      { "id": "rojizo", "name": "Rojizo", "fur": "#9b4a2e", "belly": "#f3dbb9", "accent": "#a98bf0" }
+    ] },
+  { "id": "axolotl", "name": "Ajolote", "trait": "Branquias que cambian de color según el ánimo", "bonus": { "hp": 5, "hackPower": 2 },
+    "coats": [
+      { "id": "leucistico", "name": "Leucístico", "fur": "#f6dcd8", "belly": "#fbecea", "accent": "#5fd3a6" },
+      { "id": "salvaje", "name": "Salvaje", "fur": "#76764a", "belly": "#a3a072", "accent": "#5fd3a6" },
+      { "id": "dorado", "name": "Dorado albino", "fur": "#f4dc94", "belly": "#fbefc6", "accent": "#5fd3a6" },
+      { "id": "melanico", "name": "Melánico", "fur": "#34313a", "belly": "#4a4652", "accent": "#5fd3a6" },
+      { "id": "cobre", "name": "Cobre", "fur": "#c99467", "belly": "#e6c4a2", "accent": "#5fd3a6" }
+    ] }
+]
