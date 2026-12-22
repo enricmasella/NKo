@@ -105,9 +105,10 @@ export function Pet(p: PetProps) {
     if (!spr) return;
     const s = springs.current, sp = p.species, still = !!p.frozen, reduce = prefersReducedMotion(), earAt = ((): [Pt, Pt] => { const y = sp === "axolotl" ? 330 : B.crown + 50, [l, r] = skull(sp, y); return [[l + 24, y], [r - 24, y]]; })(), hipT: Pt = B.tail?.path[0] ?? B.rump, neck: Pt = [B.axis, B.chin[4]![1] - 26];
 
+    const was = new WeakMap<Element, string>(); // solo se toca lo que ha cambiado: el navegador no repinta de más
     /** Lleva el valor de los muelles al dibujo. */
     const draw = (t: number, breath: number, wag: number, lid: number) => {
-      const sq = s.sq.value, sy = sq + breath, sx = 1 + (1 - sq) * 0.6 - breath * 0.5, hop = Math.min(0, s.hop.value * 0.1) + s.y.value, set = (k: Limb, v: string) => g.current[k]?.setAttribute("transform", v);
+      const sq = s.sq.value, sy = sq + breath, sx = 1 + (1 - sq) * 0.6 - breath * 0.5, hop = Math.min(0, s.hop.value * 0.1) + s.y.value, set = (k: Limb, v: string) => { const el = g.current[k]; if (el && was.get(el) !== v) { was.set(el, v); el.setAttribute("transform", v); } };
       root.current?.setAttribute("transform", `translate(${(100 + s.x.value).toFixed(2)} ${(190 + hop).toFixed(2)}) rotate(${s.roll.value.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-100 -190)`);
       const sh = 1 + Math.min(0, hop) / 60; shadow.current?.setAttribute("transform", `translate(${(100 + s.x.value).toFixed(2)} 192) scale(${(sx * sh).toFixed(3)} ${sh.toFixed(3)}) translate(-100 -192)`);
       set("head", `translate(${(s.hx.value * 7).toFixed(1)} ${(s.hy.value * 6 - breath * 160).toFixed(1)}) ${rot(s.tilt.value * 0.5 + s.nod.value, neck)}`);
@@ -127,7 +128,7 @@ export function Pet(p: PetProps) {
 
     // Fuera de cuadro (la cámara está en otro objeto) no se repinta.
     let seen = true; const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([e]) => { seen = e!.isIntersecting; }); if (svg.current) io?.observe(svg.current);
-    let stop: () => void = () => {}, last = performance.now(), nextBlink = last + 1500 + Math.random() * 3000, lastPointer = last, nextHop = last + 4000, nextIdle = last + 9000 + Math.random() * 8000, nextEar = last + 3000 + Math.random() * 5000, blinkStart = -1, blinkK = 1, px = 0, py = 0, x0 = 0;
+    let stop: () => void = () => {}, last = performance.now(), nextBlink = last + 1500 + Math.random() * 3000, lastPointer = last, nextHop = last + 4000, nextIdle = last + 9000 + Math.random() * 8000, nextEar = last + 3000 + Math.random() * 5000, blinkStart = -1, blinkK = 1, px = 0, py = 0, x0 = 0, calm = false;
     let wander = { x: 0, y: 0, until: 0 }, glance = { x: 0, y: 0, until: 0 }; const seed = Math.random() * 1000, later: number[] = [], then = (f: () => void, ms: number) => later.push(window.setTimeout(f, ms));
 
     const onMove = (e: { clientX: number; clientY: number }) => {
@@ -146,7 +147,9 @@ export function Pet(p: PetProps) {
     window.addEventListener("pointermove", onMove, { passive: true }); window.addEventListener("nko:cursor", onCursor); window.addEventListener("nko:look", onLook);
 
     const frame = (t: number) => {
-      const dt = Math.min(0.033, (t - last) / 1000); last = t;
+      // Quieta y respirando le bastan 30 fps; en cuanto algo se mueve de verdad, todos los fotogramas.
+      if (calm && t - last < 30) { stop = nextFrame(frame); return; }
+      const dt = Math.min(0.05, (t - last) / 1000); last = t;
       if (!seen) { stop = nextFrame(frame); return; }
       const { mood, look, act, dir } = now.current, temper = look.temper ?? "tranquila", sleeping = mood === "sleeping", busy = !!act;
       // Mirada: al rival o por donde anda; si no, el cursor, o vagabundeo si lleva rato quieto.
@@ -185,6 +188,7 @@ export function Pet(p: PetProps) {
       let lid = 1; if (blinkStart >= 0) { const e = t - blinkStart, k = blinkK; lid = e < 55 * k ? 1 - e / (55 * k) : e < 75 * k ? 0 : e < 175 * k ? (e - 75 * k) / (100 * k) : 1; if (e >= 175 * k) { blinkStart = -1; blinkK = 1; } }
       // Dos ondas que no se repiten igual: la cola no parece un metrónomo.
       const tt = t + seed, wag = reduce ? 0 : (Math.sin(tt / 640) * 0.7 + Math.sin(tt / 1730 + 1.3) * 0.3) * (sleeping ? 1 : mood === "happy" ? 5 : mood === "sad" ? 1.5 : 3);
+      calm = !busy && blinkStart < 0 && !now.current.reaction && now.current.mien !== "talk" && Object.values(s).every((k) => Math.abs(k.velocity) < 0.6);
       draw(t, breath, wag, sleeping ? 1 : Math.max(0.1, lid));
       stop = nextFrame(frame);
     };
