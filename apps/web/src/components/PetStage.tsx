@@ -16,7 +16,7 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
   const pet = useStore((s) => s.pet)!;
   const own = useStore((s) => s.look), trying = useStore((s) => s.trying);
   // Probador de la tienda: se ve puesta sin tocar lo que lleva de verdad.
-  const look = useMemo(() => { const slot = trying ? COSMETIC_SLOT[trying] : undefined; return slot ? { ...own, [slot]: trying, dye: {} } : own; }, [own, trying]);
+  const look = useMemo(() => { const slot = trying ? COSMETIC_SLOT[trying] : undefined; return slot ? { ...own, [slot]: trying, dye: {} } : trying ? { ...own, showCyberware: true } : own; }, [own, trying]);
   const focusing = useStore((s) => s.focus.phase === "focus");
   const ambient = shade(FIELDS[look.field], -0.12);
   const dispatch = useStore((s) => s.dispatch);
@@ -43,7 +43,7 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
 
   const coat = coatOf(pet.species, pet.coat);
   const mood = currentMood(pet.care);
-  const cyber = useMemo(() => wareOf(installed(pet.build)), [pet.build]);
+  const cyber = useMemo(() => ({ ...wareOf(installed(pet.build)), ...(trying ? wareOf([trying]) : {}) }), [pet.build, trying]);
 
   // Tamaño según la pantalla disponible (móvil vs escritorio).
   useEffect(() => {

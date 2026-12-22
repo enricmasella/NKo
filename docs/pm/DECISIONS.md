@@ -131,3 +131,9 @@
 - Decisión: revelado propio (`room3d/post.ts`): oclusión y haces en una sola pasada a media resolución. La luz horneada no sirve porque cambia con la hora.
   Las sombras solo se recalculan cuando algo cambia. En pantalla estrecha las etiquetas del 3D se cambian por un raíl abajo.
 - Impacto: sin dependencias ni descargas nuevas. Los planos de cámara y las horas se ajustan en `shots.ts` y `light.ts`.
+
+## 2026-12-22 · Mascota por piezas
+- Problema: accesorios y cyberware iban pegados encima de un dibujo entero; no seguían la forma de cada animal ni se podían mover.
+- Opciones: ajustar cada pieza a mano por especie · volver a dibujar las mascotas · cortar el calco aprobado en piezas con anatomía.
+- Decisión: cortar el calco (`rig.py`) y dibujar ropa, metal y cara con las medidas de cada especie (`pet/anatomy.ts`). El aspecto aprobado por NK no cambia.
+- Impacto: una prenda nueva se dibuja una vez y sirve para las 5 especies. `traced/` es el original; `src/pets` se regenera.

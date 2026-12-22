@@ -31,7 +31,7 @@ export function Overlay() {
   const air = useRef(prefersReducedMotion() ? { y: 0, vy: 0, falling: false } : { y: -window.innerHeight * 0.75, vy: 0, falling: true });
   const dangle = useRef(new Spring(0, 90, 7));
   const lastDragX = useRef<{ x: number; t: number } | null>(null);
-  const drag = useRef<{ dx: number; moved: boolean } | null>(null);
+  const drag = useRef<{ dx: number; moved: boolean; x0: number; y0: number } | null>(null);
   const interactive = useRef(false);
   const lastActive = useRef(performance.now());
   const size = 150 * (look.size || 1);
@@ -192,7 +192,7 @@ export function Overlay() {
 
   const down = (e: React.PointerEvent) => {
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
-    drag.current = { dx: e.clientX - x.current.value, moved: false };
+    drag.current = { dx: e.clientX - x.current.value, moved: false, x0: e.clientX, y0: e.clientY };
     air.current.falling = false; air.current.vy = 0;
     window.dispatchEvent(new Event("nko:unpeek"));
     lastDragX.current = { x: e.clientX, t: performance.now() };
@@ -200,7 +200,7 @@ export function Overlay() {
   const move = (e: React.PointerEvent) => {
     if (!drag.current) return;
     const nx = e.clientX - drag.current.dx;
-    if (Math.abs(nx - x.current.value) > 3) { drag.current.moved = true; setHeld(true); }
+    const d = drag.current; if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 5) { d.moved = true; setHeld(true); }
     x.current.value = x.current.target = nx;
     // Cuelga de la nuca: se balancea en sentido contrario al movimiento, como un gato cogido en brazos.
     const now = performance.now(), l = lastDragX.current;

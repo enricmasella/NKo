@@ -1231,7 +1231,7 @@ path.worn[transform], g.worn[transform] { animation-name: worn-fade; }
 .try-pic { height: 84px; overflow: hidden; transition: transform 320ms var(--ease-out); } .try:hover .try-pic { transform: translateY(-3px); }
 .wearable[data-on] .card-title { color: var(--seal-ink); }
 .price { display: grid; justify-items: end; gap: 3px; }
-.price-short { font-size: 12px; line-height: 1.2; color: var(--ink-3); white-space: nowrap; }
+.price-short { font-size: 12px; line-height: 1.35; color: var(--ink-3); white-space: nowrap; }
 .price-own { color: var(--accent); padding: 0 6px; }
 .item-glyph { color: var(--ink); filter: none !important; }
 @media (max-width: 760px), (max-aspect-ratio: 10/11) { .unit { display: none; } .hud-right > span:first-of-type::after { content: "c"; } }

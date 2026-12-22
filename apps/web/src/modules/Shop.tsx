@@ -19,7 +19,7 @@ export function Shop() {
   const look = useStore((s) => s.look), setLook = useStore((s) => s.setLook), trying = useStore((s) => s.trying), tryOn = useStore((s) => s.tryOn);
   const coat = coatOf(pet.species, pet.coat);
   // En ropa, la cámara va a la mascota: hace de probador.
-  useEffect(() => { shot(tab === "wear" ? "style" : null); tryOn(null); }, [tab]);
+  useEffect(() => { shot(tab === "wear" || tab === "ware" ? "style" : null); tryOn(null); }, [tab]);
   useEffect(() => () => { shot(null); tryOn(null); }, []);
   const buy = (ok: boolean, name: string) => { if (ok) toast(`comprado: ${name}`, "ok"); };
 
@@ -51,23 +51,28 @@ export function Shop() {
         </div>
       )}
 
-      {tab === "ware" && (
+      {tab === "ware" && <>
+        <p className="small muted shelf-tip">Toca una pieza para ver cómo le queda.</p>
         <div className="shelf one">
-          {content.implants.filter((i) => i.rarity !== "prototype").sort((a, b) => a.price - b.price).map((i) => {
+          {content.implants.filter((i) => i.rarity !== "prototype").sort((a, b) => a.price - b.price).map((i, n) => {
+            const on = trying === i.id;
             const bp = i.rarity === "epic" ? 1 : i.rarity === "legendary" ? 3 : 0;
             return (
-              <div key={i.id} className="shelf-item plain">
-                <div className="shelf-text">
+              <div key={i.id} className="shelf-item wearable" data-on={on || undefined}>
+                <button className="try" aria-pressed={on} onClick={() => tryOn(on ? null : i.id)}>
+                  <span className="try-pic" aria-hidden><Stagger i={n}><Pet ambient="#efe9df" species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood="happy" look={{ ...look, hat: null, neck: null, eyes: null, body: null, ears: null, showCyberware: true }} cyber={{ [i.slot]: i.rarity }} size={84} still frozen /></Stagger></span>
+                  <span className="shelf-text">
                   <span className="card-title">{i.name}</span>
                   <span className="muted small">{i.description}</span>
                   <span className="shelf-meta mono"><span className={`rar-ink rar-${i.rarity}`}>{RAR[i.rarity]}</span><span>{SLOT[i.slot]}</span><span>ocupa {i.cost}</span><span>ternura −{i.ternura}</span></span>
-                </div>
+                  </span>
+                </button>
                 <Price price={i.price} plans={bp} owned={(pet.inventory[i.id] ?? 0) > 0} name={i.name} onBuy={() => buy(dispatch({ type: "buyImplant", implantId: i.id }), i.name)} />
               </div>
             );
           })}
         </div>
-      )}
+      </>}
 
       {tab === "hacks" && (
         <div className="shelf one">
