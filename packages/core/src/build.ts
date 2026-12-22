@@ -150,13 +150,14 @@ export function combatStats(build: BuildState, level: number, content: ContentBu
   const m = sumMods([speciesBonus, ...tuned, ...perksOf(build, content).map((p) => p.mods)]);
   const over = Math.max(0, usedCapacity(build, content) - capacity(build, level, content));
   return {
-    hp: 100 + Math.round(a.body * 3) + level * 3 + Math.round(m.hp),
+    // ×1.45: un combate dura 5-7 rondas, lo justo para leer al rival y llegar a un remate.
+    hp: Math.round((100 + a.body * 3 + level * 3 + m.hp) * 1.45),
     armor: Math.floor(a.body / 3) + Math.round(m.armor),
     attack: 8 + Math.floor(a.body / 2) + Math.floor(a.reflexes / 2) + Math.floor(a.cool / 2) + Math.floor(a.tech / 3) + Math.round(m.attack) + over,
     speed: 10 + a.reflexes * 2 + Math.round(m.speed),
     ram: (deckSize(build, content) > 0 ? 6 : 0) + a.int + Math.round(m.ram),
     ramRegen: 2 + Math.floor(a.int / 5) + Math.round(m.ramRegen),
-    crit: 0.05 + a.cool * 0.016 + m.crit,
+    crit: 0.05 + a.cool * 0.021 + m.crit,
     dodge: 0.03 + a.reflexes * 0.006 + m.dodge,
     hackPower: Math.round(a.int * 1.4 + a.cool * 0.8) + Math.round(m.hackPower),
     hackResist: Math.floor(a.cool / 4) + Math.floor(a.body / 6) + Math.round(m.hackResist),
