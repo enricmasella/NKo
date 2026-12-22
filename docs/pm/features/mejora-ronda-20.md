@@ -11,7 +11,7 @@ Estado: **COMPLETED** (2026-12-22).
 - La mascota y la habitación 3D se paran mientras se pelea.
 
 ## Validación
-- Pruebas de `core`: 72, con el triángulo, el impulso, la intención y que leer al rival gana más que el automático (86 % contra 50 %). Matriz de builds puras entre el 46 % y el 59 %.
+- Pruebas de `core`: 71, con el triángulo, el impulso, la intención y que leer al rival gana más que el automático (86 % contra 50 %). Matriz de builds puras entre el 46 % y el 59 %.
 - Pelea completa en 1440, 1024 y 390 px, con teclado, contraste ≥ 4,5, sin desbordes y con animación reducida.
 - Sin probar: teléfono real; sonido escuchado por una persona.
 

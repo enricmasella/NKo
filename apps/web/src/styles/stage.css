@@ -97,7 +97,7 @@ button.lane-me { background: #f8ecd8; color: #2b1d18; cursor: pointer; animation
 
 /* ---------- lista de rivales ---------- */
 .arena-count { margin: 10px 0 0; color: var(--ink-2); }
-.rival-pic { background-size: 210% auto; background-position: 50% 78%; }
+.rival-pic { background-size: cover; background-position: 50% 100%; }
 .rival-medals { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; } .rival-medals svg { width: 18px; height: 18px; fill: rgba(20, 11, 7, 0.55); stroke: none; } .rival-medals path + path { stroke: none; }
 
 @container (max-width: 980px) {

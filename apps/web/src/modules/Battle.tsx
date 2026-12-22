@@ -26,7 +26,7 @@ export function Battle() {
           const c = coatOf(e.species, e.coat ?? content.species.find((s) => s.id === e.species)!.coats[2]!.id), far = e.level > pet.level + 3, sc = sceneOf(e.scene), m = arena[e.id]?.medals ?? 0;
           return (
             <button key={e.id} className="rival" data-far={far || undefined} onClick={() => start(e.id)} disabled={out}>
-              <span className="rival-pic" aria-hidden style={{ backgroundImage: `url(${import.meta.env.BASE_URL}scenes/${sc}-back.webp)` }}><Stagger i={i}><Pet ambient="#4a382c" species={e.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="ok" look={{ ...DEFAULT_LOOK, blush: false, ...e.wear }} cyber={wareOf(e.implants)} mien="stern" size={132} still frozen /></Stagger></span>
+              <span className="rival-pic" aria-hidden style={{ backgroundImage: `url(${import.meta.env.BASE_URL}scenes/${sc}-thumb.webp)` }}><Stagger i={i}><Pet ambient="#4a382c" species={e.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="ok" look={{ ...DEFAULT_LOOK, blush: false, ...e.wear }} cyber={wareOf(e.implants)} mien="stern" size={132} still frozen /></Stagger></span>
               <span className="rival-lv mono">nv {e.level}</span>
               <span className="rival-medals" role="img" aria-label={`${MEDALS.filter(([, bit]) => m & bit).length} de 3 medallas`}>{MEDALS.map(([t, bit]) => <span key={bit} data-on={(m & bit) > 0 || undefined}><Medal /></span>)}</span>
               <span className="rival-name">{e.name}</span>

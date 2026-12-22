@@ -70,7 +70,7 @@ function useSprite(species: string, coat: string): Sprite | undefined {
 /** Monta sus hijos unos fotogramas después: una rejilla de mascotas entra de una en una y no bloquea la puerta ni la cámara. */
 export function Stagger({ i, children }: { i: number; children: ReactNode }) {
   const [on, setOn] = useState(false);
-  useEffect(() => { let n = 14 + i * 3, id = 0; const f = () => { if (n-- > 0) id = requestAnimationFrame(f); else setOn(true); }; id = requestAnimationFrame(f); return () => cancelAnimationFrame(id); }, []);
+  useEffect(() => { let n = 16 + i * 5, id = 0; const f = () => { if (n-- > 0) id = requestAnimationFrame(f); else setOn(true); }; id = requestAnimationFrame(f); return () => cancelAnimationFrame(id); }, []);
   return on ? <>{children}</> : null;
 }
 

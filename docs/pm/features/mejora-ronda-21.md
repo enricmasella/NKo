@@ -11,6 +11,6 @@ Estado: **COMPLETED** (2026-12-22).
 - `validate.ts` comprueba reparto, pelajes y decisiones del guion.
 
 ## Validación
-- Pruebas 72 + 15 + 31 y contenido validado. Los tres capítulos jugados de principio a fin con un robot (1440 y 390 px) sin errores.
-- Simulación de cada pelea de la historia con una build normal: entre 200 combates por rival.
+- Pruebas 71 + 15 + 31 y contenido validado. Los tres capítulos jugados de principio a fin con un robot (1440 y 390 px) sin errores.
+- Simulación de cada pelea de la historia con una build normal, 200 combates por rival.
 - Sin probar: teléfono real, ni una persona jugándola entera.
