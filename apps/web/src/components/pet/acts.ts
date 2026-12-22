@@ -18,7 +18,7 @@ export function poseOf(act: Act | null | undefined, t: number, sp: SpeciesId, di
     case "cheer": return { ...REST, aL: up * 0.94 + s * 8, aR: up * 0.94 - s * 8, y: still ? -5 : -Math.abs(Math.sin(t / 150)) * 11, head: s * 3 };
     // Carga hacia atrás, golpe largo y vuelta.
     case "punch": { const k = still ? 1 : t < 130 ? -0.4 : t < 330 ? 1 : 0.1; return { ...REST, ...side(k > 0 ? 88 * k : 24, k > 0 ? 24 : 40), x: dir * 13 * k, roll: dir * 9 * k, head: dir * -4 * k }; }
-    case "kick": { const k = still ? 1 : t < 150 ? -0.35 : t < 400 ? 1 : 0.05; return { ...REST, ...side(k > 0 ? 40 : 14, k > 0 ? 62 : 20, k > 0 ? 58 * k : -10), x: dir * 9 * k, y: k > 0 ? -6 : 0, roll: dir * -13 * k, head: dir * 7 * k }; }
+    case "kick": { const k = still ? 1 : t < 150 ? -0.35 : t < 400 ? 1 : 0.05; return { ...REST, ...side(k > 0 ? 40 : 14, k > 0 ? 62 : 20, k > 0 ? 25 * k : -8), x: dir * 9 * k, y: k > 0 ? -6 : 0, roll: dir * -17 * k, head: dir * 9 * k }; }
     case "guard": return { ...REST, aL: 30, aR: 30, x: dir * -4, y: 2, roll: dir * -4, head: dir * 4 };
     case "cast": return { ...REST, ...side(98 + s * 4, 58 - s * 4), y: -3 + s * 1.2, roll: dir * 3, head: dir * -5 };
     case "talk": return { ...REST, aL: 12 + s * 7, aR: 18 + Math.sin(t / 260) * 14, head: Math.sin(t / 330) * 3 };
@@ -27,4 +27,6 @@ export function poseOf(act: Act | null | undefined, t: number, sp: SpeciesId, di
     case "down": return { ...REST, aL: 46, aR: 46, lL: 14, lR: 14, x: dir * -10, y: 8, roll: dir * -15, head: dir * -9 };
   }
 }
+/** Gestos que alargan el brazo. */
+export const REACH: ReadonlySet<Act> = new Set<Act>(["wave", "cheer", "punch", "kick", "cast", "point", "down"]);
 export const mienOfAct: Record<Act, Mien | null> = { walk: null, wave: "joy", cheer: "bliss", punch: "fierce", kick: "fierce", guard: "stern", cast: "stern", talk: "talk", point: "stern", eat: "yum", down: "hurt" };

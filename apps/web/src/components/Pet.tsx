@@ -2,13 +2,13 @@
  * La mascota: su dibujo por piezas (scripts/trace-pets), la cara (pet/Face), la ropa (pet/Wear) y el cyberware (pet/Cyber), movidos con muelles.
  * Todo va en las unidades del dibujo (unos 800 × 1200); el grupo exterior lo lleva a una caja de 200 con los pies en y = 191.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Mood, SpeciesId } from "@nko/core";
 import { Spring, prefersReducedMotion, nextFrame } from "../hooks/spring";
 import type { Look } from "../look";
 import { mix, shade } from "./color";
-import { BODY, n1, skull, type Part, type PartId, type Pt, type Sprite } from "./pet/anatomy";
-import { mienOfAct, poseOf, type Act } from "./pet/acts";
+import { BODY, flipArmOf, freeArm, n1, skull, type Body, type Part, type PartId, type Pt, type Sprite } from "./pet/anatomy";
+import { REACH, mienOfAct, poseOf, type Act } from "./pet/acts";
 import { CyberArm, CyberBack, CyberHead, CyberLeg, CyberNeck, CyberOver, CyberTail, CyberTorso, gillsLit, type CyberSet } from "./pet/Cyber";
 import { Face, mienOf, type Mien } from "./pet/Face";
 import { WearArm, WearEyes, WearHat, WearNeck, WearOver, WearTorso, chinLine, needsChin, type Ctx } from "./pet/Wear";
@@ -82,6 +82,9 @@ export function Pet(p: PetProps) {
   const uid = useId().replace(/[^\w-]/g, ""), spr = useSprite(p.species, p.coatId), B = BODY[p.species], ref = (k: Limb) => (el: SVGGElement | null) => { g.current[k] = el; };
   const now = useRef({ ...p, at: 0 }), first = now.current.act !== p.act || now.current.actKey !== p.actKey;
   now.current = { ...p, at: first ? performance.now() : now.current.at };
+
+  // Al terminar un gesto, el brazo suelto se queda hasta que baja del todo.
+  const [loose, setLoose] = useState<Act | null>(null); useEffect(() => { if (p.act) { setLoose(p.act); return; } const t = setTimeout(() => setLoose(null), 520); return () => clearTimeout(t); }, [p.act]);
 
   const springs = useRef({
     gx: new Spring(0, 120, 16), gy: new Spring(0, 120, 16), hx: new Spring(0, 45, 11), hy: new Spring(0, 45, 11), // la cabeza sigue a los ojos con retraso
@@ -194,17 +197,18 @@ export function Pet(p: PetProps) {
     <svg ref={svg} viewBox="-10 -10 220 220" width={size} height={size} className={p.className} style={p.style} role="img" aria-label={p.title ?? "mascota"}>
       <radialGradient id={`${uid}-sh`}><stop offset="0.35" stopColor={mix("#000000", amb, 0.3)} stopOpacity="0.4" /><stop offset="1" stopColor={mix("#000000", amb, 0.3)} stopOpacity="0" /></radialGradient>
       <ellipse ref={shadow} className="pet-shadow" cx={100 - (p.light ?? -1) * 4} cy="192" rx={Math.min(78, B.w * k * 0.58)} ry="10" fill={`url(#${uid}-sh)`} />
-      {spr && <g ref={root}><g transform={`translate(100 191) scale(${bx} ${by}) translate(${n1(-spr.w * k / 2)} ${n1(-spr.bot * k)}) scale(${k.toFixed(5)})`}><Rig p={p} spr={spr} uid={uid} limb={ref} /></g></g>}
+      {spr && <g ref={root}><g transform={`translate(100 191) scale(${bx} ${by}) translate(${n1(-spr.w * k / 2)} ${n1(-spr.bot * k)}) scale(${k.toFixed(5)})`}><Rig p={p} spr={spr} uid={uid} limb={ref} act={p.act ?? loose} /></g></g>}
       {spr && p.mood === "sleeping" && <g className="zzz" fill="none" stroke={spr.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M150 22 h10 l-10 10 h10" /><path d="M166 6 h7 l-7 7 h7" opacity="0.7" /></g>}
     </svg>
   );
 }
 
 /** El dibujo, de atrás hacia delante. Cada grupo con `limb` lo mueve Pet. */
-function Rig({ p, spr, uid, limb }: { p: PetProps; spr: Sprite; uid: string; limb: (k: Limb) => (el: SVGGElement | null) => void }) {
-  const sp = p.species, b = BODY[sp], { look, mood } = p, tint = (c: string) => (p.grade ? mix(c, p.ambient ?? c, p.grade) : c), line = tint(spr.line), cy: CyberSet = look.showCyberware ? p.cyber : {};
-  const c: Ctx = { sp, b, line, led: look.led, uid, parts: spr.parts, eyes: spr.eyes, look, focusing: p.focusing, asleep: mood === "sleeping" };
-  const part = (id: PartId) => { const q = spr.parts[id]; return q ? <Shape q={q} line={line} tint={tint} /> : null; };
+function Rig({ p, spr, uid, limb, act }: { p: PetProps; spr: Sprite; uid: string; act: Act | null; limb: (k: Limb) => (el: SVGGElement | null) => void }) {
+  const sp = p.species, base = BODY[sp], b: Body = act && base.reach && REACH.has(act) ? { ...base, arm: base.reach, armR: flipArmOf(base, base.reach) } : base, free = !!act, { look, mood } = p, tint = (c: string) => (p.grade ? mix(c, p.ambient ?? c, p.grade) : c), line = tint(spr.line), cy: CyberSet = look.showCyberware ? p.cyber : {};
+  const parts = useMemo(() => { const { armL, armR } = spr.parts; return free && armL && armR ? { ...spr.parts, armL: freeArm(b.arm, armL, spr.line), armR: freeArm(b.armR, armR, spr.line) } : spr.parts; }, [spr, free, b]);
+  const c: Ctx = { sp, b, line, led: look.led, uid, parts, eyes: spr.eyes, look, focusing: p.focusing, asleep: mood === "sleeping" };
+  const part = (id: PartId) => { const q = parts[id]; return q ? <Shape q={q} line={line} tint={tint} /> : null; };
   const mien: Mien = p.mien ?? (p.reaction === "eat" ? "yum" : p.reaction === "pet" ? "bliss" : p.reaction === "hit" ? "hurt" : p.reaction === "jump" ? "joy" : p.act && mienOfAct[p.act]) ?? mienOf(mood);
   const mud = shade(p.fur, -0.55), ears = (["earL", "earR"] as const).map((e) => <g key={e} ref={limb(e)}>{gillsLit(c, cy) && spr.parts[e] && <path d={spr.parts[e].s} fill={look.led} stroke={look.led} strokeWidth="26" strokeLinejoin="round" opacity="0.4" className="led-pulse" />}{part(e)}</g>);
   return (
@@ -215,6 +219,7 @@ function Rig({ p, spr, uid, limb }: { p: PetProps; spr: Sprite; uid: string; lim
       {mood === "dirty" && <g fill={mud} opacity="0.45"><ellipse cx={b.axis - 70} cy={b.hem - 60} rx="38" ry="20" /><ellipse cx={b.axis - 18} cy={b.hem - 36} rx="15" ry="10" /><ellipse cx={b.axis + 88} cy={b.hem - 150} rx="26" ry="15" /></g>}
       <CyberTorso c={c} cy={cy} /><WearTorso c={c} />
       {(["armL", "armR"] as const).map((a) => <g key={a} ref={limb(a)}>{part(a)}<WearArm c={c} side={a} /><CyberArm c={c} cy={cy} side={a} /></g>)}
+      {free && !look.body && !cy.arms && !cy.skeleton && spr.parts.torso && <><clipPath id={`${uid}-t`}><path d={spr.parts.torso.i} /></clipPath><g clipPath={`url(#${uid}-t)`}>{([["armL", b.arm], ["armR", b.armR]] as const).map(([k, a]) => <circle key={k} cx={a.a[0]} cy={a.a[1]} r={a.w[0] * 1.1 + 3} fill={tint(spr.parts[k]?.f ?? spr.fur)} />)}</g></>}
       {spr.parts.prop && <g ref={limb("prop")} className="pet-prop">{part("prop")}</g>}
       <CyberNeck c={c} cy={cy} /><WearNeck c={c} />
       <g ref={limb("head")}>

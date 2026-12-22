@@ -229,6 +229,8 @@ def path(mask, sigma=2.4, eps=0.75, area=90):
 
 
 # ---------- montaje ----------
+# centro de la mano izquierda (el mismo que en anatomy.ts)
+HAND = {"bear": (112, 924), "hamster": (262, 780), "otter": (312, 812), "monkey": (184, 884), "axolotl": (198, 678)}
 def rig(sp, coat):
     j = json.load(open(os.path.join(SRC, f"{sp}-{BASE[sp] if sp == 'monkey' else coat}.json"), encoding="utf8")); b = json.load(open(os.path.join(SRC, f"{sp}-{BASE[sp]}.json"), encoding="utf8"))
     A = PARTS[sp]; sx, sy = j["w"] / b["w"], j["h"] / b["h"]; shape = (int(j["h"] * S) + 2, int(j["w"] * S) + 2)
@@ -325,10 +327,13 @@ def rig(sp, coat):
     hid = arms[0] | arms[1] | prop; T = np.where(body & ~hid, lab, -1)
     for lg in legs: T[lg & ~dilate(~lg, BLEED + 10)] = -1
     up = head_zone & ~erode(head_zone, 46) & P([(chin[1][0], 0), (chin[-2][0], 0), (chin[-2][0], H), (chin[1][0], H)]) & inside; T[up & (lab > 0)] = lab[up & (lab > 0)]
-    rest = (T == 0) & dilate(hid, 18) & erode(inside, 27); T[rest] = -1
+    rest = (T == 0) & dilate(hid, 18) & erode(inside, 27)
+    # sombras que echaban la mano o la piedra: fuera, que al levantar el brazo no quede su huella
+    n2 = np.bincount(T[T > 0], minlength=len(cols)); main = [int(q) for q in n2.argsort()[::-1][:2]]
+    rest |= (T > 0) & ~np.isin(T, main) & dilate(hid, 40) & erode(inside, 27) & ~dilate(head_zone, 34); T[rest] = -1
     hole = (hid | rest) & inside & (T < 0)
     # lo escondido se completa con el color visible más cercano; el costado, con su línea
-    src = np.where(T > 0, T, -1).astype(np.int16); ker = np.ones((3, 3), np.uint8)
+    src = np.where(np.isin(T, main), T, -1).astype(np.int16); ker = np.ones((3, 3), np.uint8)
     for _ in range(400):
         need = hole & (src < 0)
         if not need.any(): break
@@ -338,11 +343,16 @@ def rig(sp, coat):
     if A["side"]:
         l = A["side"]; r = mirror(l, A["axis"])[::-1]; full = P(l + r[::-1]); T[hole & full] = (np.where(src > 0, src, fur) if not A["belly"] else np.full(shape, fur))[hole & full]
         rim = full & ~erode(full, 21); T[hole & rim & ~up] = 0
+        # el costado que tapaba el brazo, con una sola línea continua y sin restos por fuera
+        rows = np.zeros(shape, bool); rows[int((l[0][1] + 24) * sy * S):int((l[-1][1] - 6) * sy * S)] = True; near = rows & dilate(arms[0] | arms[1], 16) & ~tail
+        T[near & ~full] = -1; T[near & full & ~erode(full, 18) & ~up] = 0
     else: T[hole] = np.where(src > 0, src, fur)[hole]
     T[rest & (src > 0)] = src[rest & (src > 0)]
     if A["belly"]:
         z = P(A["belly"]); belly = np.bincount(lab[z & body & ~hid & (lab > 0)], minlength=len(cols)); T[hid & hole & z & (T != 0)] = int(belly.argmax())
     T = np.where((T >= 0), T, -1); T = smooth_labels(T, len(cols), 2.2)
+    # frontera pelaje/barriga bajo los brazos: suave, sin el recorte de las manos
+    ok = np.isin(T, main); soft = smooth_labels(np.where(ok, T, -1), len(cols), 16); z = dilate(hid, 10) & ok & (soft > 0) & np.isin(soft, main); T[z] = soft[z]
 
     parts = {}
     if tail.any():
@@ -350,7 +360,10 @@ def rig(sp, coat):
         K[root & (K < 0)] = np.bincount(K[K > 0], minlength=len(cols)).argmax(); parts["tail"] = part(None, own=K)
     parts["torso"] = part(None, own=T, base=fur)
     for n, m in zip(("legL", "legR"), legs): parts[n] = part(m & body & ~hid)
-    for n, m in zip(("armL", "armR"), arms): parts[n] = part(m & ~prop & ~erode(head_zone, 4) & inside)
+    for n, m, x in zip(("armL", "armR"), arms, (HAND[sp][0], 2 * A["axis"] - HAND[sp][0])):
+        parts[n] = part(m & ~prop & ~erode(head_zone, 4) & inside); z = np.zeros(shape, np.uint8); cv2.circle(z, (int(x * sx * S), int(HAND[sp][1] * sy * S)), int(26 * S), 1, -1)
+        v = lab[(z > 0) & m & (lab > 0)]; k = cols[int(np.bincount(v, minlength=len(cols)).argmax())] if v.size else parts[n]["f"]
+        if k != parts[n]["f"] and not any(l["f"] == k and l.get("k") for l in parts[n]["l"]): parts[n]["h"] = k   # color de la mano
     if prop.any(): parts["prop"] = part(prop)
     hd = head_zone & inside; e0 = ears[0] | ears[1]; Hd = np.where(hd & ~e0, lab, -1); bl = hd & e0 & dilate(hd & ~e0, BLEED) & (lab > 0); Hd[bl] = np.bincount(Hd[(Hd > 0) & dilate(e0, 30)], minlength=len(cols)).argmax(); parts["head"] = part(None, own=Hd, base=fur)
     for n, m in zip(("earL", "earR"), ears): parts[n] = part(m & hd)
@@ -366,6 +379,7 @@ def rig(sp, coat):
         to = dict(zip(MONKEY["marron"][:7] + ("#rim", "#eee2e1"), MONKEY[coat] + (MONKEY[coat][1],)))
         for q in parts.values():
             q["f"] = to[q["f"]]
+            if "h" in q: q["h"] = to[q["h"]]
             for l in q["l"]: l["f"] = to[l["f"]]
         j = {**j, "line": MONKEY[coat][0], "eyes": [{**e, "lid": MONKEY[coat][1]} for e in j["eyes"]]}; cols = [to.get(c, c) for c in cols]
     legsm = (legs[0] | legs[1]) & body & inside
