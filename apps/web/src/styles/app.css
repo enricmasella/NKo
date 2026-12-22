@@ -712,7 +712,7 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .price-tag:hover:not(:disabled) { transform: none; } }
 .tea-steam { animation: steam 3.2s ease-in-out infinite; }
-.suzu-bell { transform-box: fill-box; transform-origin: 50% 0; }
+.suzu-bell, .scarf-tail { transform-box: fill-box; transform-origin: 50% 0; }
 @media (prefers-reduced-motion: reduce) { .tea-steam { animation: none; } }
 .zabuton { position: absolute; left: 50%; bottom: -4%; transform: translateX(-50%); z-index: -1; pointer-events: none; }
 

@@ -130,7 +130,7 @@ export function WearNeck({ c }: { c: Ctx }) {
     const f = k("#c25b5b"), d = k("#98413f"), x = ax + 84, len = Math.min(190, (c.b.hem - y) * 0.6);
     return (
       <>{collar}<Drop k={id}>
-        <g className="scarf-tail" style={{ transformOrigin: `${x}px ${y + 40}px` }}>
+        <g className="scarf-tail">
           <path d={`M${x - 40} ${y + 30}L${x - 30} ${y + 46 + len}L${x + 54} ${y + 38 + len}L${x + 44} ${y + 24}Z`} fill={f} {...out} />
           <path d={`M${x - 26} ${y + len}L${x + 48} ${y - 8 + len}`} stroke={c.led} strokeWidth="9" /><path d={`M${x - 30} ${y + 22 + len}L${x + 51} ${y + 14 + len}`} stroke={d} strokeWidth="12" />
           <path d={`M${x - 22} ${y + 50 + len}v22M${x + 4} ${y + 48 + len}v22M${x + 30} ${y + 45 + len}v22M${x + 50} ${y + 42 + len}v20`} stroke={c.line} strokeWidth="13" strokeLinecap="round" />
@@ -154,7 +154,7 @@ export function WearNeck({ c }: { c: Ctx }) {
   if (id === "suzu") return (
     <>{collar}<Drop k={id}>
       <path d={wrap(c, 30, 34, 24, 6)} fill={k("#c8553d")} {...out} strokeWidth="16" /><path d={under(c, 20, 12)} fill="none" stroke={k("#e58a6d")} strokeWidth="6" opacity="0.8" />
-      <g className="suzu-bell" style={{ transformOrigin: `${ax}px ${y + 22}px` }}>
+      <g className="suzu-bell">
         <circle cx={ax} cy={y + 60} r="38" fill={k("#e6c25c")} stroke={c.line} strokeWidth="15" /><path d={`M${ax - 36} ${y + 56}Q${ax} ${y + 68} ${ax + 36} ${y + 56}`} fill="none" stroke={c.line} strokeWidth="9" /><circle cx={ax} cy={y + 74} r="8" fill={c.line} /><path d={`M${ax} ${y + 76}v20`} stroke={c.line} strokeWidth="8" /><path d={`M${ax - 20} ${y + 42}q8 -12 20 -10`} fill="none" stroke="#fff6d5" strokeWidth="8" strokeLinecap="round" />
       </g>
     </Drop></>
