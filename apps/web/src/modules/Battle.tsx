@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { ACTIVE_ABILITIES, STATUS_LABEL, type Action, type Fighter, type StatusId } from "@nko/core";
 import { useStore } from "../store";
 import { content, coatOf } from "../content";
+import { installed, wareOf } from "../ware";
 import { Pet, Stagger } from "../components/Pet";
 import { DEFAULT_LOOK } from "../look";
 import { prefersReducedMotion } from "../hooks/spring";
 import type { LogEntry, SlotId } from "@nko/core";
 
-const slotsOf = (ids: string[]) => { const c: Partial<Record<SlotId, boolean>> = {}; for (const id of ids) { const im = content.implants.find((x) => x.id === id); if (im) c[im.slot as SlotId] = true; } return c; };
 
 export function Battle() {
   const battle = useStore((s) => s.battle);
@@ -26,7 +26,7 @@ export function Battle() {
             const c = coatOf(e.species, content.species.find((s) => s.id === e.species)!.coats[2]!.id), far = e.level > pet.level + 3;
             return (
               <button key={e.id} className="rival" data-far={far || undefined} onClick={() => start(e.id)} disabled={pet.care.sleeping || pet.care.away}>
-                <span className="rival-pic" aria-hidden><Stagger i={i}><Pet ambient="#4a382c" species={e.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={slotsOf(e.implants)} size={132} still frozen /></Stagger></span>
+                <span className="rival-pic" aria-hidden><Stagger i={i}><Pet ambient="#4a382c" species={e.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={wareOf(e.implants)} size={132} still frozen /></Stagger></span>
                 <span className="rival-lv mono">nv {e.level}</span>
                 <span className="rival-name">{e.name}</span>
                 <span className="rival-kind">{far ? "aún te queda grande" : e.hacks.length ? `netrunner, ${e.hacks.length} hacks` : e.implants.length ? `cuerpo a cuerpo, ${e.implants.length} implantes` : "cuerpo a cuerpo"}</span>
@@ -72,8 +72,8 @@ function Fight() {
         {!b.state.done && <button className="btn sm ghost" onClick={auto}>resolver automático</button>}
       </header>
       <Arena me={me} foe={foe} beat={beat} done={b.state.done} winner={b.state.winner}
-        mine={<Pet ambient="#efe9df" species={me.species} fur={myCoat.fur} belly={myCoat.belly} accent={myCoat.accent} coatId={myCoat.id} mood={b.state.done && b.state.winner !== 0 ? "sad" : "happy"} look={useStore.getState().look} cyber={slotsOf(Object.values(pet.build.implants).flat() as string[])} size={120} still />}
-        theirs={<Pet ambient="#efe9df" species={foe.species} fur={foeCoat.fur} belly={foeCoat.belly} accent={foeCoat.accent} coatId={foeCoat.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={slotsOf(enemy?.implants ?? [])} size={120} still />} />
+        mine={<Pet ambient="#efe9df" species={me.species} fur={myCoat.fur} belly={myCoat.belly} accent={myCoat.accent} coatId={myCoat.id} mood={b.state.done && b.state.winner !== 0 ? "sad" : "happy"} look={useStore.getState().look} cyber={wareOf(installed(pet.build))} size={120} still />}
+        theirs={<Pet ambient="#efe9df" species={foe.species} fur={foeCoat.fur} belly={foeCoat.belly} accent={foeCoat.accent} coatId={foeCoat.id} mood="ok" look={{ ...DEFAULT_LOOK, eyeShape: "sleepy", blush: false }} cyber={wareOf(enemy?.implants ?? [])} size={120} still />} />
 
       {!b.state.done ? (
         <section className="card">

@@ -203,7 +203,7 @@ export function Pet(p: PetProps) {
 /** El dibujo, de atrás hacia delante. Cada grupo con `limb` lo mueve Pet. */
 function Rig({ p, spr, uid, limb }: { p: PetProps; spr: Sprite; uid: string; limb: (k: Limb) => (el: SVGGElement | null) => void }) {
   const sp = p.species, b = BODY[sp], { look, mood } = p, tint = (c: string) => (p.grade ? mix(c, p.ambient ?? c, p.grade) : c), line = tint(spr.line), cy: CyberSet = look.showCyberware ? p.cyber : {};
-  const c: Ctx = { sp, b, line, led: look.led, uid, parts: spr.parts, eyes: spr.eyes, look, focusing: p.focusing };
+  const c: Ctx = { sp, b, line, led: look.led, uid, parts: spr.parts, eyes: spr.eyes, look, focusing: p.focusing, asleep: mood === "sleeping" };
   const part = (id: PartId) => { const q = spr.parts[id]; return q ? <Shape q={q} line={line} tint={tint} /> : null; };
   const mien: Mien = p.mien ?? (p.reaction === "eat" ? "yum" : p.reaction === "pet" ? "bliss" : p.reaction === "hit" ? "hurt" : p.reaction === "jump" ? "joy" : p.act && mienOfAct[p.act]) ?? mienOf(mood);
   const mud = shade(p.fur, -0.55), ears = (["earL", "earR"] as const).map((e) => <g key={e} ref={limb(e)}>{gillsLit(c, cy) && spr.parts[e] && <path d={spr.parts[e].s} fill={look.led} stroke={look.led} strokeWidth="26" strokeLinejoin="round" opacity="0.4" className="led-pulse" />}{part(e)}</g>);
@@ -220,7 +220,7 @@ function Rig({ p, spr, uid, limb }: { p: PetProps; spr: Sprite; uid: string; lim
       <g ref={limb("head")}>
         {part("head")}{(needsChin(look) || cy.nervous || cy.skeleton) && <path d={chinLine(sp)} fill="none" stroke={line} strokeWidth="15" strokeLinecap="round" />}
         {mood === "dirty" && <g fill={mud} opacity="0.45"><ellipse cx={b.axis - 150} cy={b.band + 10} rx="30" ry="17" /><ellipse cx={b.axis + 172} cy={b.mouth.y - 8} rx="22" ry="14" /><ellipse cx={b.axis + 134} cy={b.mouth.y + 22} rx="10" ry="8" /></g>}
-        <Face body={b} eyes={spr.eyes} line={line} look={look} mien={mien} eyeL={limb("eyeL")} eyeR={limb("eyeR")} jaw={limb("jaw")} cheeks={limb("cheeks")} uid={uid} />
+        <Face body={b} eyes={spr.eyes} line={line} look={look} mien={mien} eyeL={limb("eyeL")} eyeR={limb("eyeR")} jaw={limb("jaw")} cheeks={limb("cheeks")} uid={uid} busyR={!!cy.ocular || look.eyes === "parche-optico"} />
         <CyberHead c={c} cy={cy} lens={limb("lens")} /><WearEyes c={c} /><WearHat c={c} />
         {ears}<CyberOver c={c} cy={cy} /><WearOver c={c} />
       </g>

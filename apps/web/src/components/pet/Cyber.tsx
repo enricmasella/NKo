@@ -135,7 +135,7 @@ export function CyberArm({ c, cy, side }: P & { side: "armL" | "armR" }) {
     const m = metal(cy.hands), back: Pt = [2 * a.c[0] - a.b[0], 2 * a.c[1] - a.b[1]];
     out.push(
       <g key="hand">
-        <clipPath id={`${u}h`}><path d={behind(a.c, back)} /></clipPath>
+        <clipPath id={`${u}r`}><circle cx={a.h[0]} cy={a.h[1]} r={w2 * 1.9} /></clipPath><clipPath id={`${u}h`} clipPath={`url(#${u}r)`}><path d={behind(a.c, back)} /></clipPath>
         <g clipPath={`url(#${u}h)`}><Recolor part={p} line={line} fill={m.base} dark={m.dark} /></g>
         {[-1, 0, 1].map((k) => <circle key={k} cx={n1(a.h[0] + k * w2 * 0.44)} cy={n1(a.h[1] - 14 + Math.abs(k) * 4)} r="7" fill={m.deep} stroke={line} strokeWidth="5" />)}
         <path d={across(a.c, a.b, w2 + 12, 36, 8)} fill={m.dark} stroke={line} strokeWidth="16" strokeLinejoin="round" /><path d={across(a.c, a.b, w2 - 6, 2, 8)} stroke={c.led} strokeWidth="7" className="led-pulse" />
@@ -199,7 +199,7 @@ export function CyberHead({ c, cy, lens }: P & { lens: Ref<SVGGElement> }) {
         <path d={`M${n1(x - R * 0.5)} ${n1(y - R * 1.22)}L${n1(x + R * 0.9)} ${n1(y - R * 1.42)}L${n1(far - 14)} ${n1(y - R * 1.02)}L${n1(far)} ${n1(y + R * 0.3)}L${n1(x + R * 1.18)} ${n1(y + R * 1.06)}L${n1(x - R * 0.2)} ${n1(y + R * 1.26)}Z`} fill={m.base} stroke={line} strokeWidth="17" />
         <path d={`M${n1(x + R * 1.2)} ${n1(y - R * 0.98)}L${n1(far - 26)} ${n1(y - R * 0.72)}M${n1(x + R * 1.32)} ${n1(y + R * 0.02)}L${n1(far - 14)} ${n1(y - R * 0.12)}`} stroke={line} strokeWidth="8" strokeLinecap="round" /><path d={`M${n1(x - R * 0.2)} ${n1(y - R * 1.02)}L${n1(x + R * 0.7)} ${n1(y - R * 1.16)}`} stroke={m.light} strokeWidth="9" strokeLinecap="round" />
         <circle cx={x} cy={y} r={n1(R)} fill={m.dark} stroke={line} strokeWidth="16" /><circle cx={x} cy={y} r={n1(R * 0.7)} fill={shade(m.deep, -0.35)} stroke={line} strokeWidth="9" />
-        <g ref={lens}><circle cx={x} cy={y} r={n1(R * 0.62)} fill={c.led} opacity="0.22" /><circle cx={x} cy={y} r={n1(R * 0.38)} fill={c.led} className="led-pulse" /><circle cx={x} cy={y} r={n1(R * 0.17)} fill={shade(m.deep, -0.5)} /></g>
+        <g ref={lens} opacity={c.asleep ? 0.3 : 1}><circle cx={x} cy={y} r={n1(R * 0.62)} fill={c.led} opacity="0.22" /><circle cx={x} cy={y} r={n1(R * 0.38)} fill={c.led} className="led-pulse" /><circle cx={x} cy={y} r={n1(R * 0.17)} fill={shade(m.deep, -0.5)} /></g>
         <path d={`M${n1(x - R * 0.44)} ${n1(y - R * 0.2)}Q${n1(x - R * 0.36)} ${n1(y - R * 0.46)} ${n1(x - R * 0.08)} ${n1(y - R * 0.5)}`} fill="none" stroke="#ffffff" strokeWidth="9" strokeLinecap="round" opacity="0.9" /><Bolt x={x + R * 0.2} y={y + R * 1.02} m={m} line={line} r={6} /><Bolt x={far - 24} y={y + R * 0.1} m={m} line={line} r={6} />
       </g>,
     );
@@ -209,16 +209,16 @@ export function CyberHead({ c, cy, lens }: P & { lens: Ref<SVGGElement> }) {
 
 /** Módulo de comunicaciones: por encima de la oreja, en el lado izquierdo. */
 export function CyberOver({ c, cy }: P) {
-  if (!cy.os) return null;
-  const m = metal(cy.os), [x, y] = c.b.port, { line } = c;
+  if (!cy.os || c.sp === "axolotl") return null; // en el ajolote, el sistema vive en las branquias (gillsLit)
+  const m = metal(cy.os), phones = c.look.ears === "auriculares-gato", [x, y] = phones ? [c.b.cup[0] - 4, c.b.cup[1] - 8] as const : c.b.port, { line } = c;
   return (
     <g transform={`translate(${x} ${y})`} strokeLinejoin="round">
       <path d="M-14 -44L-40 -152" stroke={line} strokeWidth="25" strokeLinecap="round" /><path d="M-14 -44L-40 -152" stroke={m.dark} strokeWidth="9" strokeLinecap="round" />
-      <path d="M-34 -52H22Q36 -52 38 -38L42 40Q42 56 26 56H-26Q-40 56 -41 42L-46 -38Q-46 -52 -34 -52Z" fill={m.base} stroke={line} strokeWidth="17" /><path d="M-28 -34H6" stroke={m.light} strokeWidth="10" strokeLinecap="round" />
-      <rect x="-28" y="-14" width="52" height="30" rx="8" fill={m.deep} stroke={line} strokeWidth="8" /><path d="M-18 2h12l6 -8l8 14l5 -6h4" fill="none" stroke={c.led} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><path d="M-22 34h30" stroke={line} strokeWidth="7" strokeLinecap="round" />
+      {!phones && <><path d="M-34 -52H22Q36 -52 38 -38L42 40Q42 56 26 56H-26Q-40 56 -41 42L-46 -38Q-46 -52 -34 -52Z" fill={m.base} stroke={line} strokeWidth="17" /><path d="M-28 -34H6" stroke={m.light} strokeWidth="10" strokeLinecap="round" />
+      <rect x="-28" y="-14" width="52" height="30" rx="8" fill={m.deep} stroke={line} strokeWidth="8" /><path d="M-18 2h12l6 -8l8 14l5 -6h4" fill="none" stroke={c.led} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><path d="M-22 34h30" stroke={line} strokeWidth="7" strokeLinecap="round" /></>}
       <Led x={-41} y={-158} r={11} c={c} />
     </g>
   );
 }
-/** En el ajolote, el sistema operativo vive en las branquias: el borde se enciende. */
+/** Branquias con el borde encendido. */
 export const gillsLit = (c: Ctx, cy: CyberSet) => c.sp === "axolotl" && !!cy.os;

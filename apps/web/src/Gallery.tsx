@@ -1,6 +1,6 @@
 import { content } from "./content";
 import type { SlotId } from "@nko/core";
-import { Pet } from "./components/Pet";
+import { Pet, type Act } from "./components/Pet";
 import { COSMETIC_SLOT, DEFAULT_LOOK, MARKS, type Look, type Mark } from "./look";
 
 const CYBER: SlotId[] = ["os", "cortex", "ocular", "circulatory", "nervous", "immune", "integumentary", "skeleton", "hands", "arms", "legs", "tail"];
@@ -12,14 +12,15 @@ const CYBER: SlotId[] = ["os", "cortex", "ocular", "circulatory", "nervous", "im
  *   #gallery=cyber       cyberware × especies             (&n=0..)
  *   #gallery=coats:ID    una pieza (accesorio o ranura) en todos los pelajes
  *   #gallery=mix         combinaciones difíciles
+ *   #gallery=act         gestos                        (&n=0..2, &dress, &ware)
  *   #gallery=mood        ánimos y gestos con todo puesto
  */
 export function Gallery() {
   const h = location.hash.slice(1).split("&"), mode = (h[0]!.split("=")[1] ?? "") as string, n = Number(h.find((x) => x.startsWith("n="))?.slice(2) ?? 0), size = Number(h.find((x) => x.startsWith("s="))?.slice(2) ?? 210);
   const bg = h.includes("dark") ? "#3a2c22" : "#efe4d2";
-  const pet = (sp: string, coatI: number, look: Partial<Look>, cyber: Partial<Record<SlotId, boolean>>, mood: "happy" | "sleeping" | "sad" = "happy", key = "", focusing = false) => {
+  const pet = (sp: string, coatI: number, look: Partial<Look>, cyber: Partial<Record<SlotId, boolean>>, mood: "happy" | "sleeping" | "sad" = "happy", key = "", focusing = false, act?: Act) => {
     const s = content.species.find((x) => x.id === sp)!, c = s.coats[Math.min(coatI, s.coats.length - 1)]!;
-    return <Pet key={key || sp + coatI} species={s.id} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood={mood} look={{ ...DEFAULT_LOOK, ...look }} cyber={cyber} size={size} still frozen ambient={bg} focusing={focusing} />;
+    return <Pet key={key || sp + coatI} species={s.id} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood={mood} look={{ ...DEFAULT_LOOK, ...look }} cyber={cyber} size={size} still frozen ambient={bg} focusing={focusing} act={act} />;
   };
   const wear = (id: string): Partial<Look> => (id in MARKS ? { mark: id as Mark } : COSMETIC_SLOT[id] ? { [COSMETIC_SLOT[id]!]: id } : {});
   const species = content.species.map((s) => s.id);
@@ -34,6 +35,7 @@ export function Gallery() {
     ["soldador+cascos+cable", { eyes: "gafas-soldador", ears: "auriculares-gato", neck: "cable-reparado", mark: "corazon" }, { ocular: true, os: true, legs: true }],
     ["foco+parche", { eyes: "parche-optico", neck: "furoshiki" }, { skeleton: true, tail: true }],
   ] as [string, Partial<Look>, Partial<Record<SlotId, boolean>>][]).map(([l, look, cy], k) => [l, species.map((s) => pet(s, k % 3, look, cy, "happy", s, l.startsWith("foco")))]);
+  else if (mode === "act") rows = (["walk", "wave", "cheer", "punch", "kick", "guard", "cast", "point", "eat", "talk", "down"] as Act[]).slice(n * 4, n * 4 + 4).map((a) => [a, species.map((s) => pet(s, 0, h.includes("dress") ? { body: "chaqueta-reflectante", neck: "bufanda-neon", hat: "gorro-led" } : {}, h.includes("ware") ? { arms: true, legs: true, hands: true, skeleton: true } : {}, "happy", s, false, a))]);
   else if (mode === "mood") rows = (["happy", "sleeping", "sad"] as const).map((m) => [m, species.map((s) => pet(s, 0, { hat: "boina", eyes: "gafas-redondas", neck: "bufanda-neon" }, { ocular: true, arms: true, legs: true }, m))]);
   else rows = content.species.map((s) => [s.id, s.coats.map((_, i) => pet(s.id, i, { blush: false }, {}))]);
   return (

@@ -9,7 +9,7 @@ import { DYES, type Look, type Slot } from "../../look";
 import { dyeColor, shade } from "../color";
 import { across, at, bandPath, behind, lerpPt, n1, onBand, onChin, skull, through, trunk, type Arm, type Body, type Eye, type Part, type Pt, type Sprite } from "./anatomy";
 
-export interface Ctx { sp: SpeciesId; b: Body; line: string; led: string; uid: string; parts: Sprite["parts"]; eyes: Eye[]; look: Look; focusing?: boolean }
+export interface Ctx { sp: SpeciesId; b: Body; line: string; led: string; uid: string; parts: Sprite["parts"]; eyes: Eye[]; look: Look; focusing?: boolean; asleep?: boolean }
 
 const OUT = 20, IN = 12;
 /** Color de tela: el suyo, o teñido si la prenda de ese hueco lleva tinte. */
@@ -65,7 +65,7 @@ export function WearTorso({ c }: { c: Ctx }) {
     const sashiko: string[] = []; for (let y = cy + 90, r = 0; y < b.hem - 34; y += 46, r++) { const [l, q] = trunk(c.sp, y); for (let x = l + 26 + (r % 2) * 22; x < q - 18; x += 44) if (Math.abs(x - ax) > g * 1.5) sashiko.push(`M${n1(x - 8)} ${n1(y)}h16`); }
     return (
       <Drop k={id}>
-        <clipPath id={u}><path d={H.clip + open} clipRule="evenodd" /></clipPath><clipPath id={`${u}h`}><path d={H.clip} /></clipPath>
+        <clipPath id={`${u}h`}><path d={H.clip} /></clipPath><clipPath id={u} clipPath={`url(#${u}h)`}><path d={`M-400 -400H1400V1600H-400Z${open}`} clipRule="evenodd" /></clipPath>
         <g clipPath={`url(#${u})`}><Recolor part={t} line={c.line} fill={f} dark={d} out={26} /><path d={sashiko.join("")} stroke={shade(f, 0.55)} strokeWidth="6" strokeLinecap="round" opacity="0.8" /></g>
         <g clipPath={`url(#${u})`}><path d={H.curve} fill="none" stroke={c.line} strokeWidth="34" /><path d={H.curve} fill="none" stroke={k("#e9e2d2")} strokeWidth="15" /></g>
         <g clipPath={`url(#${u}h)`} fill="none">
@@ -265,9 +265,9 @@ export function WearOver({ c }: { c: Ctx }) {
     out.push(<g className="worn" key="cups">{([[b.cup[0], 1], [2 * b.axis - b.cup[0], -1]] as const).map(([x, s]) => <g key={s} transform={`translate(${x} ${b.cup[1]}) scale(${s} 1)`}><rect x={-R * 0.5} y={-R} width={R * 1.02} height={R * 2} rx={R * 0.5} fill={f} stroke={c.line} strokeWidth="18" /><rect x={R * 0.24} y={-R * 0.84} width={R * 0.42} height={R * 1.68} rx={R * 0.2} fill={shade(f, -0.3)} stroke={c.line} strokeWidth="12" /><circle cx={-R * 0.08} r={R * 0.34} fill={c.led} opacity="0.3" /><circle cx={-R * 0.08} r={R * 0.2} fill={c.led} className="led-pulse" /></g>)}</g>);
   }
   if (c.look.ears === "kanzashi") {
-    const k = cloth(c, "ears"), y = b.band - 58, x = skull(c.sp, y)[0] + 34, petal = k("#f2b6c0"), deep = k("#c96f7e");
+    const k = cloth(c, "ears"), y = b.band - 92, x = skull(c.sp, y)[0] + 16, petal = k("#f2b6c0"), deep = k("#c96f7e");
     out.push(
-      <g className="worn" key="kanzashi" transform={`translate(${n1(x)} ${n1(y)})`}>
+      <g className="worn" key="kanzashi" transform={`translate(${n1(x)} ${n1(y)}) scale(0.94)`}>
         <path d="M-4 0L66 62" stroke={c.line} strokeWidth="22" strokeLinecap="round" /><path d="M-4 0L66 62" stroke={k("#a87f58")} strokeWidth="9" strokeLinecap="round" />
         <g className="kanzashi-drops">{[-34, -14, 6].map((dx, i) => <g key={dx}><path d={`M${dx} 24v${64 + i * 20}`} stroke={c.line} strokeWidth="6" />{[0, 1, 2].slice(0, 2 + (i > 0 ? 1 : 0)).map((j) => <ellipse key={j} cx={dx} cy={48 + j * 28 + i * 6} rx="11" ry="13" fill={j % 2 ? k("#fbe3e6") : petal} stroke={c.line} strokeWidth="7" />)}</g>)}</g>
         {[0, 72, 144, 216, 288].map((a) => <path key={a} d="M0 0C-34 -22 -30 -62 -7 -62L0 -54L7 -62C30 -62 34 -22 0 0Z" fill={petal} stroke={c.line} strokeWidth="12" strokeLinejoin="round" transform={`rotate(${a})`} />)}

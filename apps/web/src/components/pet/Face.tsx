@@ -20,7 +20,7 @@ export type Mien = keyof typeof EXPRESSIONS;
 
 export const mienOf = (m: Mood): Mien => (m === "sleeping" ? "sleep" : m === "sleepy" ? "sleepy" : m === "sad" ? "sad" : m === "hungry" ? "hungry" : m === "dirty" ? "bored" : "calm");
 
-export function Face({ body, eyes, line, look, mien, eyeL, eyeR, jaw, cheeks, uid }: { body: Body; eyes: Eye[]; line: string; look: Look; mien: Mien; eyeL: Ref<SVGGElement>; eyeR: Ref<SVGGElement>; jaw: Ref<SVGGElement>; cheeks: Ref<SVGGElement>; uid: string }) {
+export function Face({ body, eyes, line, look, mien, eyeL, eyeR, jaw, cheeks, uid, busyR }: { /** el lado derecho lo ocupa un implante: la marca va al otro */ busyR?: boolean; body: Body; eyes: Eye[]; line: string; look: Look; mien: Mien; eyeL: Ref<SVGGElement>; eyeR: Ref<SVGGElement>; jaw: Ref<SVGGElement>; cheeks: Ref<SVGGElement>; uid: string }) {
   const ex = EXPRESSIONS[mien];
   return (
     <g>
@@ -28,7 +28,7 @@ export function Face({ body, eyes, line, look, mien, eyeL, eyeR, jaw, cheeks, ui
       <g ref={cheeks}>
         {look.blush && eyes.map((e, i) => <ellipse key={i} cx={e.x + (i ? 40 : -40)} cy={e.y + e.ry * 2.05} rx="42" ry="22" fill={luminance(e.lid) < 0.3 ? "#c8636a" : "#f08c8c"} opacity="0.42" />)}
       </g>
-      {look.mark && eyes[0] && eyes[1] && <CheekMark id={look.mark} l={[eyes[0].x - 32, eyes[0].y + eyes[0].ry * 2.05]} r={[eyes[1].x + 32, eyes[1].y + eyes[1].ry * 2.05]} dark={luminance(eyes[0].lid) < 0.3} />}
+      {look.mark && eyes[0] && eyes[1] && <CheekMark swap={busyR} id={look.mark} l={[eyes[0].x - 32, eyes[0].y + eyes[0].ry * 2.05]} r={[eyes[1].x + 32, eyes[1].y + eyes[1].ry * 2.05]} dark={luminance(eyes[0].lid) < 0.3} />}
       {eyes.map((e, i) => <g key={i} transform={`translate(${e.x} ${e.y})`}><g ref={i ? eyeR : eyeL}><EyeShape e={e} side={i ? 1 : -1} kind={ex.eyes} line={line} look={look} /></g></g>)}
       {ex.brows !== "none" && eyes.map((e, i) => <BrowLine key={i} e={e} side={i ? 1 : -1} kind={ex.brows} line={line} />)}
       <Lip body={body} kind={ex.lips} line={line} jaw={jaw} uid={uid} />
@@ -95,7 +95,8 @@ function Lip({ body, kind, line, jaw, uid }: { body: Body; kind: Lips; line: str
 }
 
 /** Marca en las mejillas, pintada como el resto: plano y con contorno suave. */
-function CheekMark({ id, l, r, dark }: { id: Mark; l: Pt; r: Pt; dark: boolean }) {
+function CheekMark({ id, l, r: right, dark, swap }: { id: Mark; l: Pt; r: Pt; dark: boolean; swap?: boolean }) {
+  const r = swap && (id === "corazon" || id === "estrella") ? l : right;
   const ink = dark ? "#e9d6bd" : "#6a4433";
   if (id === "pecas") return <g className="worn" fill={ink} opacity="0.62">{[l, r].map((p, i) => <g key={i}><circle cx={p[0] - 30} cy={p[1] - 6} r="7.5" /><circle cx={p[0]} cy={p[1] + 10} r="7.500" /><circle cx={p[0] + 30} cy={p[1] - 8} r="7.500" /></g>)}</g>;
   if (id === "rayas") return <g className="worn" stroke="#c8553d" strokeWidth="13" strokeLinecap="round">{[l, r].map((p, i) => <path key={i} d={`M${p[0] - 34} ${p[1] - 14}q34 8 68 0M${p[0] - 28} ${p[1] + 14}q28 7 56 0`} fill="none" />)}</g>;

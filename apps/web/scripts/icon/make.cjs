@@ -4,7 +4,7 @@
  * El .ico de Windows: python scripts/icon/ico.py
  */
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path");
-const root = path.join(__dirname, "../.."), spr = JSON.parse(fs.readFileSync(path.join(root, "src/pets/bear-pardo.json"), "utf8"));
+const root = path.join(__dirname, "../.."), spr = JSON.parse(fs.readFileSync(path.join(root, "scripts/trace-pets/traced/bear-pardo.json"), "utf8"));
 const paths = spr.layers.map((l, i) => `<path d="${l.d}" fill="${l.f}" fill-rule="evenodd"${i ? ` stroke="${l.f}" stroke-width="2.4"` : ""}/>`).join("");
 const eyes = spr.eyes.map((e) => `<circle cx="${e.x - e.rx * 0.28}" cy="${e.y - e.ry * 0.34}" r="${e.rx * 0.32}" fill="#fffaf2"/><circle cx="${e.x + e.rx * 0.3}" cy="${e.y + e.ry * 0.3}" r="${e.rx * 0.14}" fill="#fffaf2" opacity=".8"/>`).join("");
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><radialGradient id="g" cx=".5" cy=".34" r=".8"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#d98f55"/><stop offset="1" stop-color="#7c3f2b"/></radialGradient><clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#c)"><rect width="512" height="512" fill="url(#g)"/><g transform="translate(${256 - spr.w * 0.26} 104) scale(.52)"><g>${paths}${eyes}</g></g></g></svg>`;

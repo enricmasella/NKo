@@ -5,6 +5,7 @@ import { useStore } from "../store";
 import { COSMETIC_SLOT, FIELDS } from "../look";
 import { shade } from "./color";
 import { coatOf } from "../content";
+import { installed, wareOf } from "../ware";
 import { Pet } from "./Pet";
 import { Spring, prefersReducedMotion } from "../hooks/spring";
 import { vibrate } from "../native";
@@ -42,8 +43,7 @@ export function PetStage({ size: maxSize = 240 }: { size?: number }) {
 
   const coat = coatOf(pet.species, pet.coat);
   const mood = currentMood(pet.care);
-  const cyber: Partial<Record<SlotId, boolean>> = {};
-  for (const [slot, ids] of Object.entries(pet.build.implants)) if (ids && ids.length) cyber[slot as SlotId] = true;
+  const cyber = useMemo(() => wareOf(installed(pet.build)), [pet.build]);
 
   // Tamaño según la pantalla disponible (móvil vs escritorio).
   useEffect(() => {

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { createRng, currentMood, pickPhrase, ternura, type SlotId } from "@nko/core";
+import { createRng, currentMood, pickPhrase, ternura } from "@nko/core";
 import { useStore } from "./store";
 import { content, coatOf } from "./content";
 import { Pet } from "./components/Pet";
+import { installed, wareOf } from "./ware";
 import { Spring, prefersReducedMotion, power, nextFrame } from "./hooks/spring";
 import { bridge } from "./bridge";
 import { usefulLine, watchBlocks, watchNight } from "./coach";
@@ -18,6 +19,7 @@ export function Overlay() {
   const [poke, setPoke] = useState(0);
   const [reaction, setReaction] = useState<"pet" | "jump" | null>(null);
   const [walking, setWalking] = useState(false);
+  const [held, setHeld] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const ground = useRef<HTMLDivElement>(null);
   const [day, setDay] = useState(() => dayLight());
@@ -116,7 +118,7 @@ export function Overlay() {
       const speed = Math.abs(v) / MAX;
       phase += dt * (4 + speed * 5);
       if (box.current) {
-        const bob = reduce ? 0 : -Math.abs(Math.sin(phase * Math.PI)) * 5 * speed;
+        const bob = reduce ? 0 : -Math.abs(Math.sin(phase * Math.PI)) * 2 * speed; // el paso lo dan las piernas
         const lean = reduce ? 0 : (v / MAX) * 4;
         const y = yDrag.current ?? a.y;
         const swing = reduce ? 0 : dangle.current.value;
@@ -186,8 +188,7 @@ export function Overlay() {
 
   if (!pet || pet.care.away || pet.location === "mobile") return null;
   const coat = coatOf(pet.species, pet.coat);
-  const cyber: Partial<Record<SlotId, boolean>> = {};
-  for (const [slot, ids] of Object.entries(pet.build.implants)) if (ids?.length) cyber[slot as SlotId] = true;
+  const cyber = wareOf(installed(pet.build));
 
   const down = (e: React.PointerEvent) => {
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
@@ -199,7 +200,7 @@ export function Overlay() {
   const move = (e: React.PointerEvent) => {
     if (!drag.current) return;
     const nx = e.clientX - drag.current.dx;
-    if (Math.abs(nx - x.current.value) > 3) drag.current.moved = true;
+    if (Math.abs(nx - x.current.value) > 3) { drag.current.moved = true; setHeld(true); }
     x.current.value = x.current.target = nx;
     // Cuelga de la nuca: se balancea en sentido contrario al movimiento, como un gato cogido en brazos.
     const now = performance.now(), l = lastDragX.current;
@@ -209,7 +210,7 @@ export function Overlay() {
   };
   const up = () => {
     const d = drag.current;
-    drag.current = null;
+    drag.current = null; setHeld(false);
     dangle.current.target = 0;
     if (yDrag.current !== null && yDrag.current < -4) { air.current = { y: yDrag.current, vy: 0, falling: true }; }
     yDrag.current = null;
@@ -227,7 +228,7 @@ export function Overlay() {
         {bubble && <div className="bubble" style={{ bottom: size - 6, position: "absolute", whiteSpace: "normal", width: "max-content", maxWidth: 260 }}>{bubble}</div>}
         {(pet.care.sleeping) && <div className="zzz" aria-hidden><span>z</span><span>z</span><span>z</span></div>}
         <div style={{ transform: "scaleX(var(--turn, 1))", transformOrigin: "50% 100%", filter: day.filter }}>
-          <Pet ambient="#7d8a86" species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={currentMood(pet.care)} look={look} cyber={cyber} poke={poke} reaction={reaction} size={size} />
+          <Pet ambient="#7d8a86" species={pet.species} fur={coat.fur} belly={coat.belly} accent={coat.accent} coatId={coat.id} mood={currentMood(pet.care)} look={look} cyber={cyber} poke={poke} reaction={reaction} act={held ? "cheer" : walking ? "walk" : null} mien={held ? "shock" : null} dir={1} size={size} />
         </div>
       </div>
     </div>
