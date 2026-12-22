@@ -1,6 +1,6 @@
 # Arquitectura — NKo
 
-> Estado: **plan v2, aprobado por NK** (2026-12-20). No hay código todavía.
+> Estado: **plan v2, aprobado por NK** (2026-12-20). El estado del código está en [`STATE.md`](STATE.md).
 > Diseño del juego (builds, implantes, hacks, historia, batallas): [`GAME_DESIGN.md`](GAME_DESIGN.md). Orden de trabajo: [`ROADMAP.md`](ROADMAP.md).
 
 NKo es una mascota virtual **cute cyberpunk**, gratuita y de código abierto, que además es un **juego de estrategia con builds**:

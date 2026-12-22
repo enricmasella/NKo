@@ -6,8 +6,8 @@
 
 - **Nombre**: NKo
 - **Objetivo**: mascota cute cyberpunk open source (escritorio + móvil) que también es juego de estrategia con builds, historia y PvP
-- **Stack real**: sin código aún. Plan: React + Vite, Electron, Capacitor, Supabase (ver `docs/pm/ARCHITECTURE.md`, `docs/pm/GAME_DESIGN.md`)
-- **Comandos**: dev `…` · build `…` · test `…` · lint `…`
+- **Stack real**: React + Vite + three.js, Electron, Capacitor, Supabase (sin proyecto creado aún) (ver `docs/pm/ARCHITECTURE.md`, `docs/pm/GAME_DESIGN.md`)
+- **Comandos**: dev `pnpm dev` · escritorio `pnpm desktop` · build `pnpm build` · test `pnpm test` · tipos `pnpm typecheck`
 - **Despliegue**: …
 
 ## Roles
