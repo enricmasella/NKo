@@ -2,9 +2,9 @@
  * La mascota: su dibujo por piezas (scripts/trace-pets), la cara (pet/Face), la ropa (pet/Wear) y el cyberware (pet/Cyber), movidos con muelles.
  * Todo va en las unidades del dibujo (unos 800 × 1200); el grupo exterior lo lleva a una caja de 200 con los pies en y = 191.
  */
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Mood, SpeciesId } from "@nko/core";
-import { Spring, prefersReducedMotion, nextFrame } from "../hooks/spring";
+import { Spring, power, prefersReducedMotion, nextFrame } from "../hooks/spring";
 import type { Look } from "../look";
 import { mix, shade } from "./color";
 import { BODY, flipArmOf, freeArm, n1, skull, type Body, type Part, type PartId, type Pt, type Sprite } from "./pet/anatomy";
@@ -48,6 +48,8 @@ export interface PetProps {
   light?: -1 | 1;
   /** Cuánto se tiñe el pelaje con el color del entorno (0-0.3). */
   grade?: number;
+  /** Sale en una escena a pantalla completa (las de la habitación se paran mientras). */
+  stage?: boolean;
   /** En modo foco lleva una hachimaki (cinta de estudiar). */
   focusing?: boolean;
 }
@@ -77,9 +79,10 @@ const squat = (sp: SpeciesId) => (sp === "hamster" ? [1.1, 0.95] as const : [1.1
 const rot = (d: number, p: Pt) => `rotate(${d.toFixed(2)} ${p[0]} ${p[1]})`;
 type Limb = "head" | "armL" | "armR" | "legL" | "legR" | "tail" | "earL" | "earR" | "eyeL" | "eyeR" | "jaw" | "cheeks" | "lens" | "prop" | "bell" | "scarf";
 
-export function Pet(p: PetProps) {
+export const Pet = memo(function Pet(p: PetProps) {
   const svg = useRef<SVGSVGElement>(null), root = useRef<SVGGElement>(null), shadow = useRef<SVGEllipseElement>(null), g = useRef<Partial<Record<Limb, SVGGElement | null>>>({});
-  const uid = useId().replace(/[^\w-]/g, ""), spr = useSprite(p.species, p.coatId), B = BODY[p.species], ref = (k: Limb) => (el: SVGGElement | null) => { g.current[k] = el; };
+  const uid = useId().replace(/[^\w-]/g, ""), spr = useSprite(p.species, p.coatId), B = BODY[p.species];
+  const refs = useRef<Partial<Record<Limb, (el: SVGGElement | null) => void>>>({}), ref = useCallback((k: Limb) => (refs.current[k] ??= (el) => { g.current[k] = el; }), []);
   const now = useRef({ ...p, at: 0 }), first = now.current.act !== p.act || now.current.actKey !== p.actKey;
   now.current = { ...p, at: first ? performance.now() : now.current.at };
 
@@ -150,7 +153,7 @@ export function Pet(p: PetProps) {
       // Quieta y respirando le bastan 30 fps; en cuanto algo se mueve de verdad, todos los fotogramas.
       if (calm && t - last < 30) { stop = nextFrame(frame); return; }
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
-      if (!seen) { stop = nextFrame(frame); return; }
+      if (!seen || (power.covered && !now.current.stage)) { stop = nextFrame(frame); return; }
       const { mood, look, act, dir } = now.current, temper = look.temper ?? "tranquila", sleeping = mood === "sleeping", busy = !!act;
       // Mirada: al rival o por donde anda; si no, el cursor, o vagabundeo si lleva rato quieto.
       let tx = px, ty = py;
@@ -196,24 +199,24 @@ export function Pet(p: PetProps) {
     return () => { stop(); io?.disconnect(); later.forEach(clearTimeout); window.removeEventListener("pointermove", onMove); window.removeEventListener("nko:cursor", onCursor); window.removeEventListener("nko:look", onLook); };
   }, [spr, p.still, p.frozen, p.species, p.frozen && p.act, p.frozen && p.dir]);
 
+  const mien: Mien = p.mien ?? (p.reaction === "eat" ? "yum" : p.reaction === "pet" ? "bliss" : p.reaction === "hit" ? "hurt" : p.reaction === "jump" ? "joy" : p.act && mienOfAct[p.act]) ?? mienOf(p.mood), on = p.act ?? loose, arms = !on ? "rest" : REACH.has(on) ? "reach" : "free";
   const amb = p.ambient ?? "#a9d4c1", size = p.size ?? 220, k = spr ? Math.min(184 / (spr.bot - spr.top), 214 / spr.w) : 0.15, [bx, by] = squat(p.species);
   return (
     <svg ref={svg} viewBox="-10 -10 220 220" width={size} height={size} className={p.className} style={p.style} role="img" aria-label={p.title ?? "mascota"}>
       <radialGradient id={`${uid}-sh`}><stop offset="0.35" stopColor={mix("#000000", amb, 0.3)} stopOpacity="0.4" /><stop offset="1" stopColor={mix("#000000", amb, 0.3)} stopOpacity="0" /></radialGradient>
       <ellipse ref={shadow} className="pet-shadow" cx={100 - (p.light ?? -1) * 4} cy="192" rx={Math.min(78, B.w * k * 0.58)} ry="10" fill={`url(#${uid}-sh)`} />
-      {spr && <g ref={root}><g transform={`translate(100 191) scale(${bx} ${by}) translate(${n1(-spr.w * k / 2)} ${n1(-spr.bot * k)}) scale(${k.toFixed(5)})`}><Rig p={p} spr={spr} uid={uid} limb={ref} act={p.act ?? loose} /></g></g>}
+      {spr && <g ref={root}><g transform={`translate(100 191) scale(${bx} ${by}) translate(${n1(-spr.w * k / 2)} ${n1(-spr.bot * k)}) scale(${k.toFixed(5)})`}><Rig species={p.species} fur={p.fur} look={p.look} cyber={p.cyber} mood={p.mood} spr={spr} uid={uid} limb={ref} grade={p.grade} ambient={p.ambient} focusing={p.focusing} mien={mien} arms={arms} /></g></g>}
       {spr && p.mood === "sleeping" && <g className="zzz" fill="none" stroke={spr.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M150 22 h10 l-10 10 h10" /><path d="M166 6 h7 l-7 7 h7" opacity="0.7" /></g>}
     </svg>
   );
-}
+});
 
-/** El dibujo, de atrás hacia delante. Cada grupo con `limb` lo mueve Pet. */
-function Rig({ p, spr, uid, limb, act }: { p: PetProps; spr: Sprite; uid: string; act: Act | null; limb: (k: Limb) => (el: SVGGElement | null) => void }) {
-  const sp = p.species, base = BODY[sp], b: Body = act && base.reach && REACH.has(act) ? { ...base, arm: base.reach, armR: flipArmOf(base, base.reach) } : base, free = !!act, { look, mood } = p, tint = (c: string) => (p.grade ? mix(c, p.ambient ?? c, p.grade) : c), line = tint(spr.line), cy: CyberSet = look.showCyberware ? p.cyber : {};
+/** El dibujo, de atrás hacia delante. Cada grupo con `limb` lo mueve Pet; solo se vuelve a montar si cambia lo que se ve. */
+const Rig = memo(function Rig({ spr, uid, limb, arms, mien, ...p }: Pick<PetProps, "species" | "fur" | "look" | "cyber" | "mood" | "grade" | "ambient" | "focusing"> & { spr: Sprite; uid: string; arms: "rest" | "free" | "reach"; mien: Mien; limb: (k: Limb) => (el: SVGGElement | null) => void }) {
+  const sp = p.species, base = BODY[sp], b: Body = arms === "reach" && base.reach ? { ...base, arm: base.reach, armR: flipArmOf(base, base.reach) } : base, free = arms !== "rest", { look, mood } = p, tint = (c: string) => (p.grade ? mix(c, p.ambient ?? c, p.grade) : c), line = tint(spr.line), cy: CyberSet = look.showCyberware ? p.cyber : {};
   const parts = useMemo(() => { const { armL, armR } = spr.parts; return free && armL && armR ? { ...spr.parts, armL: freeArm(b.arm, armL, spr.line), armR: freeArm(b.armR, armR, spr.line) } : spr.parts; }, [spr, free, b]);
   const c: Ctx = { sp, b, line, led: look.led, uid, parts, eyes: spr.eyes, look, focusing: p.focusing, asleep: mood === "sleeping" };
   const part = (id: PartId) => { const q = parts[id]; return q ? <Shape q={q} line={line} tint={tint} /> : null; };
-  const mien: Mien = p.mien ?? (p.reaction === "eat" ? "yum" : p.reaction === "pet" ? "bliss" : p.reaction === "hit" ? "hurt" : p.reaction === "jump" ? "joy" : p.act && mienOfAct[p.act]) ?? mienOf(mood);
   const mud = shade(p.fur, -0.55), ears = (["earL", "earR"] as const).map((e) => <g key={e} ref={limb(e)}>{gillsLit(c, cy) && spr.parts[e] && <path d={spr.parts[e].s} fill={look.led} stroke={look.led} strokeWidth="26" strokeLinejoin="round" opacity="0.4" className="led-pulse" />}{part(e)}</g>);
   return (
     <>
@@ -235,7 +238,7 @@ function Rig({ p, spr, uid, limb, act }: { p: PetProps; spr: Sprite; uid: string
       </g>
     </>
   );
-}
+});
 
 function Shape({ q, line, tint }: { q: Part; line: string; tint: (c: string) => string }) {
   const f = tint(q.f);

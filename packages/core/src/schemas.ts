@@ -138,6 +138,14 @@ export const Enemy = z.object({
   implants: z.array(z.string()),
   hacks: z.array(z.string()),
   perks: z.array(z.string()),
+  /** Cómo pelea, cómo viste, dónde se le encuentra y qué dice. */
+  strategy: z.enum(["balanced", "aggressive", "hacker", "defensive"]).optional(),
+  coat: z.string().optional(),
+  wear: z.partialRecord(z.enum(["hat", "neck", "eyes", "body", "ears", "led"]), z.string()).optional(),
+  scene: z.string().optional(),
+  lines: z.object({ intro: z.string(), win: z.string(), lose: z.string() }).optional(),
+  /** Solo sale en la historia. */
+  story: z.boolean().optional(),
 });
 export type Enemy = z.infer<typeof Enemy>;
 

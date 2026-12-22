@@ -29,6 +29,7 @@ const VIEWS = Object.fromEntries(Object.entries(LOADERS).map(([k, l]) => [k, laz
 // Los ya cargados se pintan directamente: React.lazy, aunque esté descargado, enseña el hueco unos 300 ms.
 const READY: Partial<Record<Module, () => React.ReactElement>> = {};
 const loadModule = (m: Module) => LOADERS[m]().then((x) => { READY[m] = x.default; });
+const Fight = lazy(() => import("./modules/Fight"));
 let prefetched = false;
 function prefetchModules() {
   if (prefetched) return;
@@ -192,6 +193,7 @@ function Device() {
         </div>
         <main className="module" key={s.module}><Suspense fallback={null}><View /></Suspense></main>
       </section>
+      {s.battle && <Suspense fallback={<div className="fight" />}><Fight key={s.battle.state.seed} /></Suspense>}
       <BreakCoach />
       <Brief night={night} />
       <FirstSteps />

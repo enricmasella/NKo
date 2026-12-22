@@ -227,8 +227,6 @@ button { cursor: pointer; }
 /* Combate */
 .hp { height: 10px; background: var(--track); border-radius: 2px; overflow: hidden; }
 .hp > i { display: block; height: 100%; width: 100%; background: var(--ok); transform-origin: left; transform: scaleX(var(--v, 0)); transition: transform 500ms var(--ease-out), background-color 300ms; }
-.log { font-family: var(--mono); font-size: 12px; line-height: 1.6; max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; background: var(--sheet); }
-.log .me { color: var(--accent); } .log .them { color: var(--bad); } .log .sys { color: var(--ink-3); }
 .shake { animation: shake 360ms var(--ease-out); }
 @keyframes shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
 
@@ -565,32 +563,6 @@ input[type="checkbox"] { width: 16px; height: 16px; }
 .handoff-warn p { margin: 0; color: var(--ink); }
 
 /* ---------- Combate: dojo con tatami ---------- */
-.arena { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 170px auto; column-gap: 12px; margin: 4px 0 16px;
-  background-color: #efe6d4; background-image: linear-gradient(transparent 74%, rgba(138, 102, 73, 0.18) 74%, rgba(138, 102, 73, 0.18) 76%, transparent 76%); padding: 12px 12px 8px; }
-.arena-tag { grid-row: 1; display: grid; gap: 4px; padding: 8px 10px; background-color: var(--sheet); font-size: 14px; position: relative; }
-.arena-tag::before { content: ""; position: absolute; top: -12px; left: 50%; width: 1.5px; height: 12px; background: var(--ink-3); }
-.arena-tag[data-side="them"] { grid-column: 2; transform: rotate(0.6deg); }
-.arena-tag[data-side="me"] { grid-column: 1; transform: rotate(-0.6deg); }
-.arena-fighter { grid-row: 2; position: relative; display: grid; place-items: end center; transition: opacity 400ms, transform 500ms var(--ease-out); }
-.arena-fighter[data-side="me"] { grid-column: 1; }
-.arena-fighter[data-side="them"] { grid-column: 2; }
-.arena-fighter .flip { transform: scaleX(-1); }
-.arena-fighter .shield { position: absolute; bottom: 8px; width: 120px; height: 130px; opacity: 0; transition: opacity 200ms; pointer-events: none; }
-.arena-fighter.guard .shield { opacity: 1; }
-.arena-fighter.overclock::after { content: ""; position: absolute; bottom: 10px; width: 90px; height: 10px; border-radius: 50%; background: var(--led, #7fe0c8); opacity: 0.6; filter: blur(4px); }
-.arena-fighter.down { opacity: 0.55; transform: translateY(6px) rotate(-4deg); }
-.arena-fighter.won { animation: won 900ms var(--ease-out) 2; }
-@keyframes won { 40% { transform: translateY(-16px); } }
-.arena-wire { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 60px; align-self: start; margin-top: 30px; overflow: visible; pointer-events: none; }
-.wire { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 6; animation: wire 600ms linear both; }
-.wire.rev { animation-direction: reverse; }
-@keyframes wire { from { stroke-dashoffset: 120; opacity: 0; } 20% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 0.2; } }
-.dmg { position: absolute; top: 52%; font: 700 26px/1 var(--font); color: var(--seal-ink); pointer-events: none; animation: dmg 700ms var(--ease-out) both; }
-.dmg[data-side="me"] { left: 22%; }
-.dmg[data-side="them"] { right: 22%; }
-@keyframes dmg { from { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-30px); } }
-.arena-caption { grid-column: 1 / -1; grid-row: 3; margin: 6px 0 0; font-size: 12px; color: var(--ink-2); text-align: center; min-height: 1.4em; }
-@media (prefers-reduced-motion: reduce) { .wire, .dmg, .arena-fighter.won { animation: none; } .arena-fighter { transition: none; } }
 
 /* ---------- Historia: el distrito por el shoji y el texto en papel ---------- */
 .district { display: block; width: 100%; height: auto; margin-bottom: -6px; }
@@ -625,7 +597,6 @@ input[type="checkbox"] { width: 16px; height: 16px; }
   .fusuma .btn.sm { min-height: 40px; padding: 0 12px; font-size: 14px; }
   .fusuma .module { padding: 18px 18px calc(32px + env(safe-area-inset-bottom)); }
   .fusuma .h1 { font-size: 30px; }
-  .arena { grid-template-rows: auto 140px auto; }
 }
 .module h1:focus { outline: none; }
 
@@ -761,7 +732,6 @@ button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
 .ghost-ticket .mono { font-size: 13px; color: var(--ink); letter-spacing: 0.02em; }
 /* En pantallas estrechas el bocadillo tapa etiquetas: mientras habla, se apartan */
 @media (max-width: 400px) { .room-app:has(.bubble) .callout:not([data-on]) { opacity: 0; } }
-@container (max-width: 480px) { .grid2.arena-list { grid-template-columns: 1fr; } }
 .fusuma .module { container-type: inline-size; }
 /* Móvil/estrecho: la esfera de 210 px empujaba el reloj fuera de la pantalla. Se cambia por una regla fina bajo los dígitos. */
 .ring-bar { display: none; height: 3px; background: var(--track); margin-top: 10px; width: min(260px, 100%); }
@@ -1025,15 +995,6 @@ button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
 .rival-name { font-weight: 640; line-height: 1.25; }
 .rival-kind { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
 /* Combate: el dojo a oscuras con una luz cenital */
-.arena { grid-template-rows: auto 210px auto; padding: 14px 14px 10px; color: #f8ecd8; overflow: hidden;
-  background: linear-gradient(105deg, transparent 32%, rgba(255, 205, 140, 0.13) 40%, rgba(255, 205, 140, 0.2) 50%, rgba(255, 205, 140, 0.1) 60%, transparent 68%), radial-gradient(60% 34% at 50% 80%, #c99c62, rgba(122, 86, 56, 0.8) 60%, transparent), linear-gradient(#241812 0 62%, #3a281c 62% 62.6%, #4b3524 62.6%, #2a1c14); }
-.arena-tag { background: rgba(20, 13, 9, 0.62); color: #f8ecd8; --ink-2: #dccbb0; --line-2: rgba(248, 236, 216, 0.35); border-radius: 2px; }
-.arena-tag[data-side] { transform: none; }
-.arena-tag::before { display: none; }
-.arena-tag .hp { background: rgba(248, 236, 216, 0.2); }
-.arena-caption { color: #ecdcc0; }
-.arena .dmg { color: #ffd0b8; font-size: 34px; }
-.arena .wire { stroke: #a8f0d8; }
 /* Historia: plano panorámico a sangre y el papel debajo */
 .story-head .district { margin: -22px -28px 20px; }
 .district { position: relative; aspect-ratio: 2.35; overflow: hidden; width: auto; height: auto; background: #1d1513; }
@@ -1071,7 +1032,6 @@ button.deck-name[aria-expanded="true"]::after { transform: rotate(90deg); }
   .story-head .district { margin: -18px -18px 16px; }
   .scene-clock { right: 0; left: 0; bottom: calc(188px + env(safe-area-inset-bottom)); justify-items: center; }
   .scene-clock-n { font-size: 84px; }
-  .arena { grid-template-rows: auto 160px auto; }
 }
 /* Noche: el panel también se queda a la luz del farol (madera oscura, tinta crema) */
 .room-app[data-night="1"] :is(.fusuma, .quick, .coach) {

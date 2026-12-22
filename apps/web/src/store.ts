@@ -22,12 +22,14 @@ export type Module = "care" | "focus" | "deck" | "battle" | "story" | "shop" | "
 
 export interface Toast { id: string; text: string; tone: "ok" | "warn" | "info" }
 
-interface BattleSession { state: BattleState; enemyId: string | null; storyNode: string | null; rewarded: boolean }
+interface BattleSession { state: BattleState; enemyId: string | null; storyNode: string | null; rewarded: boolean; ghost?: boolean; coat?: string }
 
 interface Data {
   deviceId: string;
   pet: PetState | null;
   look: Look;
+  /** Victorias y medallas (máscara de bits) contra cada rival. */
+  arena: Record<string, { won: number; medals: number }>;
   events: EventEnvelope[];
   focus: FocusState;
   focusSettings: FocusSettings;
@@ -120,7 +122,8 @@ interface Actions {
   drinkWater(delta?: number): void;
   tookBreak(): void;
   // combate
-  startBattle(enemyId: string, storyNode?: string | null, opponent?: FighterInput): void;
+  startBattle(enemyId: string, storyNode?: string | null, opponent?: FighterInput, coat?: string): void;
+  recordFight(enemyId: string, medals: number): number;
   battleRound(actions?: Action[]): void;
   battleAuto(): void;
   endBattle(): void;
@@ -146,6 +149,7 @@ const initialData = (): Data => ({
   tasks: [],
   habits: [],
   wellbeing: newWellbeing(Date.now()),
+  arena: {},
   settings: { sound: true, reducedMotion: false, talkative: 2, notifications: true, realWeather: false },
   rivals: [],
   notes: [],
@@ -408,7 +412,7 @@ export const useStore = create<Store>()(
       },
       tookBreak: () => set((s) => ({ wellbeing: { ...s.wellbeing, lastBreak: Date.now() } })),
 
-      startBattle(enemyId, storyNode = null, opponent) {
+      startBattle(enemyId, storyNode = null, opponent, coat) {
         const pet = get().pet;
         if (!pet) return;
         if (pet.care.away) return get().toast("está de viaje", "warn");
@@ -417,7 +421,7 @@ export const useStore = create<Store>()(
         const foe = opponent ?? (enemy ? enemyFighter(enemy, content) : null);
         if (!foe) return;
         const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
-        set({ battle: { state: createBattle(playerFighter(pet), foe, seed, content), enemyId, storyNode, rewarded: false }, module: "battle" });
+        set({ battle: { state: createBattle(playerFighter(pet), foe, seed, content), enemyId, storyNode, rewarded: false, ghost: !!opponent, coat: coat ?? enemy?.coat }, module: storyNode ? "story" : opponent ? "net" : "battle" });
       },
       battleRound(actions) {
         const b = get().battle;
@@ -446,6 +450,12 @@ export const useStore = create<Store>()(
         }
       },
       endBattle: () => set({ battle: null }),
+      recordFight(enemyId, medals) {
+        const had = get().arena[enemyId] ?? { won: 0, medals: 0 }, fresh = medals & ~had.medals, n = [1, 2, 4].filter((b) => fresh & b).length;
+        set((s) => ({ arena: { ...s.arena, [enemyId]: { won: had.won + (medals & 1), medals: had.medals | medals } } }));
+        if (n) get().dispatch({ type: "reward", credits: n * 15 });
+        return n * 15;
+      },
       addRival: (card) => set((s) => ({ rivals: [...s.rivals.filter((r) => r.name !== card.name), card].slice(-30) })),
       removeRival: (name) => set((s) => ({ rivals: s.rivals.filter((r) => r.name !== name) })),
       resetAll: () => set({ ...initialData(), battle: null, bubble: null, module: "care" }),

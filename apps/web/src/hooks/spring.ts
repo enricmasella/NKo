@@ -33,7 +33,7 @@ export const prefersReducedMotion = () => typeof matchMedia !== "undefined" && m
  * Presupuesto de fotogramas compartido. La mascota de escritorio lo baja cuando nadie interactúa
  * (15 fps quieta, 8 fps dormida) para no gastar batería; vuelve a 60 al moverse o al pasar el ratón.
  */
-export const power = { fps: 60 };
+export const power = { fps: 60, /** hay una pelea o una escena a pantalla completa: la mascota de la habitación no se dibuja */ covered: false };
 export function nextFrame(cb: FrameRequestCallback): () => void {
   if (power.fps >= 60) { const id = requestAnimationFrame(cb); return () => cancelAnimationFrame(id); }
   let id = 0;

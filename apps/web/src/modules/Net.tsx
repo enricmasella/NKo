@@ -31,7 +31,7 @@ export function Net() {
     const card = rivals.find((r) => r.name === name);
     const r = card && parseGhost(card, content);
     if (!r || !r.ok) return toast("ese rival ya no es válido", "warn");
-    startBattle("sparring", null, r.fighter);
+    startBattle("sparring", null, r.fighter, card.coat);
   };
 
   const exportSave = () => {

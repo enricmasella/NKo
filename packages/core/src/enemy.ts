@@ -12,5 +12,5 @@ export function enemyFighter(enemy: Enemy, content: ContentBundle): FighterInput
     if (cur.length < SLOT_COUNTS[imp.slot]) build.implants[imp.slot] = [...cur, id];
   }
   build.deck = enemy.hacks.filter((h) => content.hacks.some((x) => x.id === h));
-  return { id: enemy.id, name: enemy.name, species: enemy.species, level: enemy.level, build, strategy: enemy.hacks.length > 2 ? "hacker" : "balanced" };
+  return { id: enemy.id, name: enemy.name, species: enemy.species, level: enemy.level, build, strategy: enemy.strategy ?? (enemy.hacks.length > 2 ? "hacker" : "balanced") };
 }
