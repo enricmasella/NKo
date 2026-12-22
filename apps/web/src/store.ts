@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import {
-  advancePet, applyEvent, needsBreak, parseGhost, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, setTaskDone, setGoal, goalReached, type Goal, newWellbeing,
+  advancePet, applyEvent, needsBreak, parseGhost, applyBoons, getNode, createBattle, dayKey, DEFAULT_FOCUS, enemyFighter, focusReward, newFocus, newPet, newTask, setTaskDone, setGoal, goalReached, type Goal, newWellbeing,
   pauseFocus, playRound, resumeFocus, startFocus, stopFocus, tickFocus, toggleHabit,
   type Action, type BattleState, type EventEnvelope, type FighterInput, type FocusSession, type FocusSettings, type FocusState,
   type GhostCard, type Habit, type Card, type JournalEntry, type Countdown, type DayBlock, type SleepEntry, type NightRoutine, DEFAULT_NIGHT, cleanNight, upsertSleep, type BlockKind, BLOCK_KINDS, copyPlan, editCard as editCardCore, newCard, reviewCard as reviewCardCore, upsertJournal, type PetEvent, type PetState, type SpeciesId, type Task, type Wellbeing,
@@ -22,7 +22,7 @@ export type Module = "care" | "focus" | "deck" | "battle" | "story" | "shop" | "
 
 export interface Toast { id: string; text: string; tone: "ok" | "warn" | "info" }
 
-interface BattleSession { state: BattleState; enemyId: string | null; storyNode: string | null; rewarded: boolean; ghost?: boolean; coat?: string }
+interface BattleSession { state: BattleState; enemyId: string | null; storyNode: string | null; rewarded: boolean; ghost?: boolean; coat?: string; /** ventaja ganada en la historia */ boon?: string }
 
 interface Data {
   deviceId: string;
@@ -63,6 +63,10 @@ interface UI {
   toasts: Toast[];
   bubble: { text: string; until: number } | null;
   battle: BattleSession | null;
+  /** Historia en marcha a pantalla completa (no se guarda; el punto por donde va, sí). */
+  tale: boolean;
+  /** Derrotas seguidas en cada pelea de la historia: a la siguiente se empieza con ayuda. */
+  stumbles: Record<string, number>;
   /** Pausa activa en curso (no se guarda). */
   coach: { id: string; startedAt: number | null } | null;
   lastCoachOffer: number;
@@ -124,6 +128,8 @@ interface Actions {
   // combate
   startBattle(enemyId: string, storyNode?: string | null, opponent?: FighterInput, coat?: string): void;
   recordFight(enemyId: string, medals: number): number;
+  openTale(): void;
+  closeTale(): void;
   battleRound(actions?: Action[]): void;
   battleAuto(): void;
   endBattle(): void;
@@ -182,6 +188,8 @@ export const useStore = create<Store>()(
       toasts: [],
       bubble: null,
       battle: null,
+      tale: false,
+      stumbles: {},
       coach: null,
       lastCoachOffer: Date.now(), trying: null,
 
@@ -421,7 +429,9 @@ export const useStore = create<Store>()(
         const foe = opponent ?? (enemy ? enemyFighter(enemy, content) : null);
         if (!foe) return;
         const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
-        set({ battle: { state: createBattle(playerFighter(pet), foe, seed, content), enemyId, storyNode, rewarded: false, ghost: !!opponent, coat: coat ?? enemy?.coat }, module: storyNode ? "story" : opponent ? "net" : "battle" });
+        const nd = storyNode ? getNode(content, pet.story.chapter, storyNode) : undefined, fell = storyNode ? get().stumbles[storyNode] ?? 0 : 0, boons: { give: "momentum" | "revealed" | "shield"; n?: number; text: string }[] = (nd?.boons ?? []).filter((x) => pet.story.flags.includes(x.flag));
+        if (fell) boons.push({ give: "momentum", n: Math.min(3, fell), text: "Has aprendido de la última vez: empiezas con impulso." }); if (fell > 1) boons.push({ give: "revealed", text: "Ya le conoces: ves todo lo que prepara." });
+        set({ battle: { state: applyBoons(createBattle(playerFighter(pet), foe, seed, content), boons), boon: boons.map((x) => x.text).join(" ") || undefined, enemyId, storyNode, rewarded: false, ghost: !!opponent, coat: coat ?? enemy?.coat }, module: storyNode ? "story" : opponent ? "net" : "battle" });
       },
       battleRound(actions) {
         const b = get().battle;
@@ -449,7 +459,9 @@ export const useStore = create<Store>()(
           emitReact(won ? "jump" : "hit");
         }
       },
-      endBattle: () => set({ battle: null }),
+      endBattle() { const b = get().battle; if (b?.storyNode && b.state.done) { const n = b.storyNode, k = b.state.winner === 0 ? 0 : (get().stumbles[n] ?? 0) + 1; set((s) => ({ stumbles: { ...s.stumbles, [n]: k } })); } set({ battle: null }); },
+      openTale() { const pet = get().pet; if (!pet) return; if (pet.care.away) return get().toast("está de viaje", "warn"); if (pet.care.sleeping) return get().toast("está durmiendo", "warn"); set({ tale: true, module: "story" }); },
+      closeTale: () => set({ tale: false }),
       recordFight(enemyId, medals) {
         const had = get().arena[enemyId] ?? { won: 0, medals: 0 }, fresh = medals & ~had.medals, n = [1, 2, 4].filter((b) => fresh & b).length;
         set((s) => ({ arena: { ...s.arena, [enemyId]: { won: had.won + (medals & 1), medals: had.medals | medals } } }));
@@ -466,9 +478,9 @@ export const useStore = create<Store>()(
       // La ventana overlay solo lee: nunca escribe, para no pisar el estado de la ventana principal.
       storage: createJSONStorage(() => (IS_OVERLAY ? readOnly : localStorage)),
       partialize: (s) => {
-        const { module, panel, toasts, bubble, battle, coach, lastCoachOffer, trying, ...rest } = s;
+        const { module, panel, toasts, bubble, battle, tale, stumbles, coach, lastCoachOffer, trying, ...rest } = s;
         void trying;
-        void module; void panel; void coach; void lastCoachOffer; void toasts; void bubble; void battle;
+        void module; void panel; void coach; void lastCoachOffer; void toasts; void bubble; void battle; void tale; void stumbles;
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function")) as unknown as Data;
       },
       merge: (persisted, current) => {

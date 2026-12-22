@@ -30,8 +30,9 @@
 | Mejora ronda 18 | `feat/mejora-ronda-18` | Mascota: ojos, marcas, tintes y conjuntos; buscar desde apuntar; icono propio e instalador de Windows probado. Ver `features/mejora-ronda-18.md` |
 | Mejora ronda 19 | `feat/mejora-ronda-19` | Mascota por piezas: accesorios, cyberware y cara integrados en las 5 especies, 11 gestos, probador de implantes y auditoría de uso. Ver `features/mejora-ronda-19.md` |
 | Mejora ronda 20 | `feat/mejora-ronda-20` | Peleas a pantalla completa con cruces, intención del rival, impulso y remates; cinco decorados y rivales con carácter. Ver `features/mejora-ronda-20.md` |
+| Mejora ronda 21 | `feat/mejora-ronda-21` | Historia a pantalla completa con cinemáticas, peleas enlazadas y ventajas según lo decidido; jefes reequilibrados. Ver `features/mejora-ronda-21.md` |
 
-Cada rama parte de la anterior: `feat/mejora-ronda-20` contiene todo.
+Cada rama parte de la anterior: `feat/mejora-ronda-21` contiene todo.
 
 ## Validación
 - core 44/44, server (RLS con PGlite) 15/15, web 8/8. `pnpm audit`: 0. `validate:content` OK. Typecheck core/content/web OK. `vite build` OK.

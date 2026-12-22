@@ -25,6 +25,13 @@ for (const ch of c.chapters) {
     if (n.reward?.implant && !c.implants.some((i) => i.id === n.reward?.implant)) errors.push(`${ch.id}/${n.id}: implante "${n.reward.implant}" no existe`);
   }
 }
+const people = new Set(["yo", ...c.cast.map((x) => x.id), ...c.enemies.map((e) => e.id)]), flags = new Set(c.chapters.flatMap((ch) => ch.nodes).flatMap((n) => n.choices ?? []).map((x) => x.flag).filter(Boolean));
+for (const x of [...c.cast, ...c.enemies]) if (x.coat && !c.species.find((s) => s.id === x.species)?.coats.some((k) => k.id === x.coat)) errors.push(`${x.id}: pelaje "${x.coat}" no existe`);
+for (const ch of c.chapters) for (const n of ch.nodes) {
+  for (const x of n.cast ?? []) if (!people.has(x.id)) errors.push(`${ch.id}/${n.id}: "${x.id}" no está en el reparto`);
+  for (const [i, b] of (n.beats ?? []).entries()) { if (b.who && !people.has(b.who)) errors.push(`${ch.id}/${n.id} plano ${i}: "${b.who}" no está en el reparto`); for (const f of [b.if, b.unless]) if (f && !flags.has(f)) errors.push(`${ch.id}/${n.id} plano ${i}: decisión "${f}" no existe`); }
+  for (const b of n.boons ?? []) if (!flags.has(b.flag)) errors.push(`${ch.id}/${n.id}: ventaja por "${b.flag}", que no existe`);
+}
 for (const e of c.enemies) {
   for (const id of e.implants) if (!c.implants.some((i) => i.id === id)) errors.push(`enemigo ${e.id}: implante "${id}" no existe`);
   for (const id of e.hacks) if (!c.hacks.some((h) => h.id === id)) errors.push(`enemigo ${e.id}: hack "${id}" no existe`);

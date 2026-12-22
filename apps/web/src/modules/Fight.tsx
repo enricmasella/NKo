@@ -17,7 +17,7 @@ import { sfx } from "../stage/sfx";
 type Side = 0 | 1;
 type Tone = "good" | "bad" | "plain";
 interface Pose { act: Act | null; key: number; mien: Mien | null }
-interface View { hp: [number, number]; mom: [number, number]; pose: [Pose, Pose]; line: string; word: { text: string; side: Side; tone: Tone; n: number } | null; cut: Side | null; slot: number | null; /** cuántas líneas del registro se han visto ya */ at: number; nums: { id: number; side: Side; text: string; big: boolean; heal: boolean }[] }
+interface View { hp: [number, number]; mom: [number, number]; pose: [Pose, Pose]; line: string; word: { text: string; side: Side; tone: Tone; n: number } | null; cut: Side | null; slot: number | null; /** cuántas líneas del registro se han visto ya */ at: number; /** la línea la dice el rival */ shout?: boolean; nums: { id: number; side: Side; text: string; big: boolean; heal: boolean }[] }
 type Phase = "intro" | "pick" | "play" | "end";
 const REST: Pose = { act: null, key: 0, mien: null };
 
@@ -55,7 +55,7 @@ export default function Fight() {
   const cam = useRef<Camera>(null), body = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)] as const, dock = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>(b.state.log.length ? "pick" : "intro"), [plan, setPlan] = useState<Action[]>([]), [ready, setReady] = useState(false), [fast, setFast] = useState(() => localStorage.getItem("nko:fight-fast") === "1");
   const [v, setV] = useState<View>(() => ({ hp: [me.hp, foe.hp], mom: [me.momentum, foe.momentum], pose: [REST, REST], line: "", word: null, cut: null, slot: null, at: b.state.log.length, nums: [] }));
-  const seen = useRef(b.state.log.length), skip = useRef(false), wake = useRef<(() => void) | null>(null), live = useRef(true), speed = useRef(1), n = useRef(0), best = useRef({ low: me.hp / me.stats.hp, fin: false, hit: 0 });
+  const seen = useRef(b.state.log.length), skip = useRef(false), wake = useRef<(() => void) | null>(null), live = useRef(true), speed = useRef(1), n = useRef(0), half = useRef(false), boot = useRef(0), best = useRef({ low: me.hp / me.stats.hp, fin: false, hit: 0 });
   speed.current = fast ? 1.8 : 1;
 
   // ---- esperar, con velocidad y salto ----
@@ -129,12 +129,14 @@ export default function Fight() {
 
   // ---- telón: tapa la habitación, la deja quieta y presenta a los dos ----
   useEffect(() => {
-    live.current = true; power.covered = true; const app = document.querySelector<HTMLElement>(".room-app"); if (app) app.inert = true; window.dispatchEvent(new CustomEvent("nko:visible", { detail: false }));
+    live.current = true; const id = ++boot.current, here = () => live.current && boot.current === id; power.covered = true; const app = document.querySelector<HTMLElement>(".room-app"); if (app) app.inert = true; window.dispatchEvent(new CustomEvent("nko:visible", { detail: false }));
     void (async () => {
-      await preloadScene(scene); if (!live.current) return; setReady(true); await new Promise(requestAnimationFrame); if (phase !== "intro") return;
-      cam.current?.to(0.24, -0.1, 1.5, true); pose(1, "talk", "talk"); setV((x) => ({ ...x, line: enemy?.lines?.intro && !b.ghost ? enemy.lines.intro : "¿Bailamos?" })); await wait(1800); if (!live.current) return;
-      pose(1, null, "stern"); setV((x) => ({ ...x, line: "" })); cam.current?.to(-0.24, -0.09, 1.42); pose(0, "guard", "stern"); await wait(850); if (!live.current) return;
-      cam.current?.to(0, 0, 1); pose(0, null); pose(1, null); setV((x) => ({ ...x, word: { text: "¡a pelear!", side: 0, tone: "plain", n: ++n.current } })); sfx.power(); await wait(520); skip.current = false; if (live.current) setPhase("pick");
+      await preloadScene(scene); if (!here()) return; setReady(true); await new Promise(requestAnimationFrame); if (phase !== "intro") return;
+      // En la historia ya ha hablado: solo el cara a cara.
+      if (b.storyNode) { cam.current?.to(0.24, -0.08, 1.42, true); pose(1, "guard", "fierce"); await wait(650); } else {cam.current?.to(0.24, -0.1, 1.5, true); pose(1, "talk", "talk"); setV((x) => ({ ...x, line: enemy?.lines?.intro && !b.ghost ? enemy.lines.intro : "¿Bailamos?" })); await wait(1800); }
+      if (!here()) return;
+      pose(1, null, "stern"); setV((x) => ({ ...x, line: "" })); cam.current?.to(-0.24, -0.09, 1.42); pose(0, "guard", "stern"); await wait(850); if (!here()) return;
+      cam.current?.to(0, 0, 1); pose(0, null); pose(1, null); setV((x) => ({ ...x, word: { text: "¡a pelear!", side: 0, tone: "plain", n: ++n.current }, line: b.boon ?? "" })); sfx.power(); if (b.boon) cam.current?.fx?.ring(spot(0).x, spot(0).foot, spot(0).s * 0.6, "#ffc46b", 900, true); await wait(b.boon ? 1900 : 520); setV((x) => ({ ...x, line: "" })); skip.current = false; if (here()) setPhase("pick");
     })();
     return () => { live.current = false; wake.current?.(); power.covered = false; if (app) app.inert = false; window.dispatchEvent(new CustomEvent("nko:visible", { detail: true })); };
   }, []);
@@ -144,7 +146,11 @@ export default function Fight() {
     const fresh = b.state.log.slice(seen.current); seen.current = b.state.log.length; if (!fresh.length) return;
     setPhase("play"); skip.current = false;
     void (async () => {
-      for (const e of fresh) { if (!live.current) return; await play(e); }
+      for (const e of fresh) {
+        if (!live.current) return; await play(e); const hp = e.fx?.hp[1] ?? 0;
+        // A media vida, el rival dice lo suyo.
+        if (!half.current && enemy?.lines?.half && !b.ghost && hp > 0 && hp < foe.stats.hp / 2) { half.current = true; if (!skip.current) { cam.current?.to(0.2, -0.08, 1.45); pose(1, "cheer", "fierce"); sfx.power(); const s = spot(1); cam.current?.fx?.ring(s.x, s.foot, s.s * 0.8, enemy.wear?.led ?? "#ffb27a", 800, true); setV((x) => ({ ...x, line: enemy.lines!.half!, shout: true })); await wait(1700); setV((x) => ({ ...x, line: "", shout: false })); pose(1, null); cam.current?.to(0, 0, 1); await wait(200); } }
+      }
       if (!live.current) return;
       const last = b.state.log.findLast((l) => l.fx)?.fx; if (last) setV((x) => ({ ...x, hp: last.hp, mom: last.momentum, pose: [REST, REST], cut: null, slot: null }));
       skip.current = false;
@@ -187,7 +193,7 @@ export default function Fight() {
     const f = side ? foe : me, c = side ? fc : mc, p = v.pose[side];
     return <Pet stage species={f.species} fur={c.fur} belly={c.belly} accent={c.accent} coatId={c.id} mood={phase === "end" && b.state.winner !== side ? "sad" : "happy"} look={looks[side]} cyber={ware[side]} size={100} still frozen={cut} act={cut ? null : p.act} actKey={p.key} dir={side ? -1 : 1} mien={cut ? "fierce" : p.mien} ambient={AMB[scene]} grade={0.14} title={f.name} />;
   };
-  const talking = (phase === "intro" || b.state.done) && phase !== "play" ? true : b.state.done && v.pose[b.state.winner ?? 0].act === "cheer";
+  const talking = v.line !== b.boon && ((v.shout || (phase === "intro" || b.state.done) && phase !== "play") ? true : b.state.done && v.pose[b.state.winner ?? 0].act === "cheer");
 
   return createPortal(
     <section className="fight" role="dialog" aria-modal aria-label={`combate contra ${foe.name}`} data-phase={phase} data-ready={ready || undefined}>
@@ -238,7 +244,7 @@ export default function Fight() {
 /** Cierra la pelea y, si venía de la historia, le dice cómo ha acabado. */
 function leave(won: boolean) {
   const st = useStore.getState(), node = st.battle?.storyNode; st.endBattle();
-  if (node) { st.setModule("story"); window.dispatchEvent(new CustomEvent("nko:story-battle", { detail: { won } })); }
+  if (node) { window.dispatchEvent(new CustomEvent("nko:story-battle", { detail: { won } })); }
 }
 
 /** Mientras se pelea, los cruces que se han jugado: se ve qué contestaba a qué y por cuál va. */
@@ -278,7 +284,7 @@ function Result({ won, low, fin, hit, rounds }: { won: boolean; low: number; fin
       <div className="row">
         <button className="btn primary" onClick={() => leave(won)}>{b.storyNode ? (won ? "seguir la historia" : "volver a la historia") : "salir"}</button>
         {!b.storyNode && !b.ghost && <button className="btn" onClick={again}>{won ? "otra vez" : "revancha"}</button>}
-        {!won && <button className="btn" onClick={() => { const st = useStore.getState(); st.endBattle(); st.setModule("deck"); }}>revisar build</button>}
+        {!won && <button className="btn" onClick={() => { const st = useStore.getState(); st.endBattle(); st.closeTale(); st.setModule("deck"); }}>revisar build</button>}
       </div>
     </div>
   );

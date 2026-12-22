@@ -114,6 +114,19 @@ export type ShopItem = z.infer<typeof ShopItem>;
 export const PhraseContext = z.enum(["greeting", "hungry", "sleepy", "dirty", "happy", "bored", "night", "lowTernura", "away", "battleWin", "battleLose", "idle"]);
 export const Phrases = z.record(PhraseContext, z.array(z.string()).min(1));
 
+const ACTS = ["walk", "wave", "cheer", "punch", "kick", "guard", "cast", "talk", "point", "eat", "down"] as const;
+const MIENS = ["calm", "joy", "bliss", "soft", "sleep", "sleepy", "sad", "hungry", "yum", "fierce", "stern", "hurt", "shock", "bored", "talk"] as const;
+/** Un plano de la historia: quién, qué dice, qué hace y dónde mira la cámara. Se escriben en packages/content/scripts/story.py. */
+export const Beat = z.object({
+  who: z.string().nullish(), say: z.string().max(220).optional(), act: z.enum(ACTS).optional(), mien: z.enum(MIENS).optional(), cam: z.enum(["wide", "who", "close", "two"]).optional(),
+  enter: z.enum(["left", "right", "drop"]).optional(), exit: z.enum(["left", "right"]).optional(), x: z.number().min(-1).max(1).optional(), wait: z.number().max(4000).optional(),
+  fx: z.enum(["shake", "glitch", "confetti", "ring", "embers", "dark", "light"]).optional(), voice: z.boolean().optional(), if: z.string().optional(), unless: z.string().optional(),
+});
+export type Beat = z.infer<typeof Beat>;
+/** Ventaja en la pelea según lo que se decidió antes. */
+export const Boon = z.object({ flag: z.string(), give: z.enum(["momentum", "revealed", "shield"]), n: z.number().int().min(1).max(3).optional(), text: z.string() });
+export type Boon = z.infer<typeof Boon>;
+
 export const StoryNode = z.object({
   id: z.string(),
   type: z.enum(["dialogue", "battle", "shop", "reward", "end"]),
@@ -123,11 +136,20 @@ export const StoryNode = z.object({
   reward: z.object({ credits: z.number().optional(), scrap: z.number().optional(), blueprints: z.number().optional(), implant: z.string().optional(), xp: z.number().optional() }).optional(),
   choices: z.array(z.object({ label: z.string(), next: z.string(), flag: z.string().optional() })).optional(),
   next: z.string().optional(),
+  scene: z.string().optional(),
+  cast: z.array(z.object({ id: z.string(), x: z.number() })).optional(),
+  beats: z.array(Beat).optional(),
+  boons: z.array(Boon).optional(),
 });
 export type StoryNode = z.infer<typeof StoryNode>;
 
-export const Chapter = z.object({ id: z.string(), title: z.string(), district: z.string(), start: z.string(), nodes: z.array(StoryNode) });
+export const Chapter = z.object({ id: z.string(), title: z.string(), district: z.string(), start: z.string(), pitch: z.string().optional(), nodes: z.array(StoryNode) });
 export type Chapter = z.infer<typeof Chapter>;
+
+const Wear = z.partialRecord(z.enum(["hat", "neck", "eyes", "body", "ears", "led"]), z.string());
+/** Personajes de la historia que no pelean. */
+export const CastMember = z.object({ id: z.string(), name: z.string(), species: SpeciesId, coat: z.string(), wear: Wear, size: z.number(), pitch: z.number() });
+export type CastMember = z.infer<typeof CastMember>;
 
 export const Enemy = z.object({
   id: z.string(),
@@ -141,9 +163,9 @@ export const Enemy = z.object({
   /** Cómo pelea, cómo viste, dónde se le encuentra y qué dice. */
   strategy: z.enum(["balanced", "aggressive", "hacker", "defensive"]).optional(),
   coat: z.string().optional(),
-  wear: z.partialRecord(z.enum(["hat", "neck", "eyes", "body", "ears", "led"]), z.string()).optional(),
+  wear: Wear.optional(),
   scene: z.string().optional(),
-  lines: z.object({ intro: z.string(), win: z.string(), lose: z.string() }).optional(),
+  lines: z.object({ intro: z.string(), win: z.string(), lose: z.string(), /** al quedarle media vida */ half: z.string().optional() }).optional(),
   /** Solo sale en la historia. */
   story: z.boolean().optional(),
 });
@@ -158,6 +180,7 @@ export const ContentBundle = z.object({
   shop: z.array(ShopItem),
   phrases: Phrases,
   chapters: z.array(Chapter),
+  cast: z.array(CastMember),
   enemies: z.array(Enemy),
 });
 export type ContentBundle = z.infer<typeof ContentBundle>;

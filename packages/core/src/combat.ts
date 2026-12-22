@@ -103,6 +103,13 @@ export function createBattle(a: FighterInput, b: FighterInput, seed: number, con
   return { seed, rng: seed >>> 0, round: 0, fighters: [makeFighter(a, content), makeFighter(b, content)], log: [], history: [], winner: null, done: false };
 }
 
+/** Ventajas con las que se empieza por decisiones de la historia. Solo peleas contra la máquina: no pasa por verifyBattle. */
+export function applyBoons(b: BattleState, boons: readonly { give: "momentum" | "revealed" | "shield"; n?: number }[]): BattleState {
+  const s = structuredClone(b), [me, foe] = s.fighters;
+  for (const x of boons) { if (x.give === "momentum") me.momentum = Math.min(MAX_MOMENTUM, me.momentum + (x.n ?? 1)); else if (x.give === "revealed") foe.statuses.revealed = 9; else me.statuses.shield = 5; }
+  return s;
+}
+
 const hackById = (content: ContentBundle, id: string) => content.hacks.find((h) => h.id === id);
 
 /** IA determinista: elige las acciones de un luchador para esta ronda. */

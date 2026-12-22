@@ -1,3 +1,4 @@
+import { getNode } from "@nko/core";
 import { useEffect, useState } from "react";
 import { tabKeys } from "../components/tabs";
 import { useStore } from "../store";
@@ -16,6 +17,7 @@ export function Shop() {
   const toast = useStore((s) => s.toast);
   const [tab, setTab] = useState<Tab>("supplies");
   const w = pet.wallet;
+  const openTale = useStore((s) => s.openTale), atStall = useStore((s) => !!s.pet && getNode(content, s.pet.story.chapter, s.pet.story.node)?.type === "shop");
   const look = useStore((s) => s.look), setLook = useStore((s) => s.setLook), trying = useStore((s) => s.trying), tryOn = useStore((s) => s.tryOn);
   const coat = coatOf(pet.species, pet.coat);
   // En ropa, la cámara va a la mascota: hace de probador.
@@ -26,6 +28,7 @@ export function Shop() {
   return (
     <div className="module-enter">
       <header>
+        {atStall && <button className="btn sm story-back" onClick={openTale}>volver a la historia</button>}
         <h1 className="h1">Mercado de chatarra.</h1>
         <p className="lede">Todo se consigue jugando. Lo épico y legendario pide planos.</p>
         <div className="row mono" style={{ marginTop: 12 }}><span className="chip">{w.credits} créditos</span><span className="chip">{w.scrap} chatarra</span><span className="chip">{w.blueprints} planos</span></div>

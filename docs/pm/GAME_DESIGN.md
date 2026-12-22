@@ -137,7 +137,9 @@ Las sinergias entre hacks, cyberware y perks son lo que hace interesantes las bu
 - Ciudad original: **Nekópolis** (provisional), por distritos: mercado de chatarra, torres corporativas, subsuelo de servidores, playa de neón…
 - Por capítulos; cada capítulo es un mapa de nodos: misión, diálogo, tienda, jefe, evento.
 - Las decisiones cambian el final y qué cyberware Prototipo consigues.
-- Diálogos en **Ink** (`packages/content/story/`). Se juega offline.
+- El guion se escribe por planos en `packages/content/scripts/story.py` (genera `chapters.json` y `cast.json`). Se juega offline, a pantalla completa, con las peleas dentro.
+- Algunas decisiones dan ventaja en una pelea concreta (impulso, firewall o ver lo que prepara el rival) y cambian planos y finales.
+- Si pierdes una pelea de la historia, la siguiente la empiezas con ayuda.
 - La mascota de escritorio comenta la historia.
 
 ## 8. Batallas con amigos

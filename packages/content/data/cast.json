@@ -1,0 +1,57 @@
+[
+ {
+  "id": "rin",
+  "name": "Vieja Rin",
+  "species": "hamster",
+  "coat": "blanco",
+  "wear": {
+   "eyes": "gafas-redondas",
+   "body": "hanten",
+   "ears": "kanzashi"
+  },
+  "size": 0.92,
+  "pitch": 0.8
+ },
+ {
+  "id": "pip",
+  "name": "Pip",
+  "species": "monkey",
+  "coat": "dorado",
+  "wear": {
+   "eyes": "gafas-soldador",
+   "neck": "cable-reparado"
+  },
+  "size": 0.8,
+  "pitch": 1.6
+ },
+ {
+  "id": "vendedor",
+  "name": "Vendedor de la escalera",
+  "species": "monkey",
+  "coat": "rojizo",
+  "wear": {
+   "hat": "mascara-kitsune",
+   "neck": "furoshiki"
+  },
+  "size": 1,
+  "pitch": 1.1
+ },
+ {
+  "id": "siete",
+  "name": "Número 7",
+  "species": "bear",
+  "coat": "polar",
+  "wear": {},
+  "size": 0.72,
+  "pitch": 1.7
+ },
+ {
+  "id": "doce",
+  "name": "Número 12",
+  "species": "axolotl",
+  "coat": "cobre",
+  "wear": {},
+  "size": 0.7,
+  "pitch": 1.8
+ }
+]

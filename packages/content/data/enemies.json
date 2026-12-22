@@ -81,12 +81,11 @@
     "species": "bear",
     "level": 3,
     "attributes": {
-      "body": 8,
-      "reflexes": 4
+      "body": 6,
+      "reflexes": 3
     },
     "implants": [
       "overdrive-1",
-      "blindaje-subdermico",
       "biomonitor"
     ],
     "hacks": [],
@@ -104,7 +103,8 @@
     "lines": {
       "intro": "Aquí se paga por pasar.",
       "win": "Quédate con las monedas. Me caes bien.",
-      "lose": "Hm. Pasa. Hoy invito yo."
+      "lose": "Hm. Pasa. Hoy invito yo.",
+      "half": "Ja. Ahora sí que sí."
     }
   },
   {
@@ -147,23 +147,20 @@
     "id": "jefe-chatarra",
     "name": "Gran Chatarrero",
     "species": "bear",
-    "level": 5,
+    "level": 4,
     "attributes": {
-      "body": 10,
-      "reflexes": 5,
-      "tech": 6
+      "body": 7,
+      "reflexes": 3,
+      "tech": 4
     },
     "implants": [
-      "overdrive-2",
+      "overdrive-1",
       "placas-dermicas",
-      "huesos-titanio",
       "brazos-hidraulicos"
     ],
     "hacks": [],
     "perks": [
-      "so-aguante",
-      "so-contragolpe",
-      "so-blindaje"
+      "so-aguante"
     ],
     "strategy": "aggressive",
     "coat": "negro",
@@ -176,7 +173,8 @@
     "lines": {
       "intro": "Enséñame qué llevas dentro.",
       "win": "A la pila de chatarra.",
-      "lose": "Mi mercado… cuídalo, ¿quieres?"
+      "lose": "Mi mercado… cuídalo, ¿quieres?",
+      "half": "¡Que tiemble el toldo! ¡TODO!"
     },
     "story": true
   },
@@ -252,13 +250,12 @@
     "species": "monkey",
     "level": 8,
     "attributes": {
-      "int": 13,
-      "cool": 8,
-      "body": 6
+      "int": 10,
+      "cool": 6,
+      "body": 5
     },
     "implants": [
       "deck-mk2",
-      "coprocesador",
       "acelerador-sinaptico",
       "cortafuegos-neural",
       "cola-cable"
@@ -272,8 +269,7 @@
     ],
     "perks": [
       "nr-cola",
-      "nr-recolector",
-      "nr-overclock"
+      "nr-recolector"
     ],
     "strategy": "hacker",
     "coat": "plateado",
@@ -287,7 +283,8 @@
     "lines": {
       "intro": "Qué adorable. Vamos a optimizarte.",
       "win": "Informe cerrado.",
-      "lose": "Esto… no estaba en el plan trimestral."
+      "lose": "Esto… no estaba en el plan trimestral.",
+      "half": "Escalando la incidencia a… mí misma."
     },
     "story": true
   },
@@ -358,7 +355,8 @@
     "lines": {
       "intro": "Si has venido a por mis repuestos, date la vuelta.",
       "win": "Y no toques nada al salir.",
-      "lose": "Va. Llévate un conector. UNO."
+      "lose": "Va. Llévate un conector. UNO.",
+      "half": "¡Mis etiquetas! ¡Cuidado con las etiquetas!"
     }
   },
   {
@@ -367,14 +365,13 @@
     "species": "axolotl",
     "level": 10,
     "attributes": {
-      "cool": 13,
-      "reflexes": 9,
+      "cool": 10,
+      "reflexes": 8,
       "int": 6
     },
     "implants": [
-      "speedware-2",
+      "speedware-1",
       "cyberopticos",
-      "smartlink",
       "piel-malla"
     ],
     "hacks": [
@@ -383,9 +380,7 @@
     ],
     "perks": [
       "gh-primer-golpe",
-      "gh-sangre-fria",
-      "gh-sombra",
-      "gh-marcado"
+      "gh-sombra"
     ],
     "strategy": "aggressive",
     "coat": "melanico",
@@ -397,7 +392,8 @@
     "lines": {
       "intro": "…",
       "win": "No me viste. Nadie me ve.",
-      "lose": "Me has… visto."
+      "lose": "Me has… visto.",
+      "half": "…rápida."
     }
   },
   {
@@ -408,7 +404,8 @@
     "attributes": {
       "int": 15,
       "cool": 9,
-      "tech": 8
+      "tech": 8,
+      "body": 12
     },
     "implants": [
       "deck-quantum",
@@ -416,7 +413,8 @@
       "acelerador-sinaptico",
       "cortafuegos-neural",
       "cola-cable",
-      "vision-termica"
+      "vision-termica",
+      "biomonitor"
     ],
     "hacks": [
       "port-scan",
@@ -443,7 +441,8 @@
     "lines": {
       "intro": "Quédate. Aquí nunca hace frío.",
       "win": "Descansa, pequeña. Yo vigilo.",
-      "lose": "Entonces… ¿quién las cuidará?"
+      "lose": "Entonces… ¿quién las cuidará?",
+      "half": "No quiero volver a quedarme sola."
     },
     "story": true
   }
