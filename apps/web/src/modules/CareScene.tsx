@@ -99,7 +99,7 @@ function Bath({ cam }: { cam: React.RefObject<Camera | null> }) {
     if (busy) raf.current = requestAnimationFrame(paint);
   }, [tint]);
   const kick = () => { if (!raf.current) raf.current = requestAnimationFrame(paint); };
-  useEffect(() => { live.current = true; return () => { live.current = false; cancelAnimationFrame(raf.current); }; }, []); useEffect(() => { kick(); }, [tint]);
+  useEffect(() => { live.current = true; return () => { live.current = false; cancelAnimationFrame(raf.current); raf.current = 0; }; }, []); useEffect(() => { kick(); }, [tint]);
 
   const scrub = (px: number, py: number, dist: number) => {
     if (step !== "soap") return; const w = body.current!.offsetWidth, el = cv.current!, off = (el.clientWidth - w) / 2;
@@ -127,7 +127,7 @@ function Bath({ cam }: { cam: React.RefObject<Camera | null> }) {
           <svg className="grime" viewBox="0 0 100 100" aria-hidden>{left.map((v, i) => v > 0.02 && <g key={i} transform={`translate(${SPOTS[i]![0] * 100} ${SPOTS[i]![1] * 100}) rotate(${i * 67})`} opacity={0.25 + v * 0.5} fill="#6d4f36"><path d="M-6 -1C-7 -5 -1 -6 2 -4C6 -5 8 0 5 3C4 6 -1 5 -3 4C-6 4 -7 1 -6 -1Z" /><circle cx="8" cy="-4" r="1.3" /><circle cx="-7" cy="5" r="1" /></g>)}</svg>
           <canvas ref={cv} className="foam" aria-hidden /></div>
       </Stage>
-      <div className="steam" aria-hidden><i /><i /><i /></div>
+      <div className="bathsteam" aria-hidden><i /><i /><i /></div>
     </div>
     <Hud label={step === "soap" ? "espuma" : "higiene"} v={step === "soap" ? Math.round(done * 100) : step === "rinse" ? 100 : Math.round(pet.care.stats.hygiene)} />
     {say && <p className="caring-say" key={say} aria-live="polite">{say}</p>}
@@ -190,7 +190,7 @@ function Play({ cam }: { cam: React.RefObject<Camera | null> }) {
       </Stage>
     </div>
     {game ? <div className="score" aria-live="off"><strong className="num">{hud.score}</strong><span className="lives" role="img" aria-label={`${hud.lives} vidas`}>{[0, 1, 2].map((i) => <i key={i} data-on={i < hud.lives || undefined} />)}</span>{game === "rain" && <span className="mono num">{hud.time} s</span>}</div> : <Hud label="energía" v={Math.round(pet.care.stats.energy)} />}
-    {count > 0 && <strong className="countdown num" key={count} aria-hidden>{count}</strong>}
+    {count > 0 && <strong className="count321 num" key={count} aria-hidden>{count}</strong>}
     {!game && !count && <div className="caring-dock">
       {over && <div className="game-over"><h2 aria-live="polite">{over.score} {over.score === 1 ? "punto" : "puntos"}{over.record && over.score > 0 ? ". ¡Récord!" : "."}</h2><p>{over.paid ? `+${over.paid} créditos y más ánimo.` : "Más ánimo. Hoy ya has ganado todos los créditos de los juegos."}</p></div>}
       {tired ? <p className="caring-tip">Está agotada. Déjala dormir un rato antes de volver a jugar.</p> : <div className="games">{(["ball", "rain"] as const).map((k) => <button key={k} className="game" onClick={() => void start(k)}><ItemArt id={k === "ball" ? "pelota-holo" : "croqueta-neon"} size={56} /><span><strong>{RULE[k].name}</strong><small>{RULE[k].how}</small></span><b className="mono num">récord {best[k] ?? 0}</b></button>)}</div>}
